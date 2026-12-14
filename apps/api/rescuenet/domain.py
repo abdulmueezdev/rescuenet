@@ -22,6 +22,31 @@ SCENARIOS = {
     "disaster_critical": ("disaster", "rescue", 20, True, True, True),
 }
 MAX_SEED = 2**31 - 1
+STATES = (
+    "reported",
+    "classified",
+    "dispatching",
+    "responding",
+    "resolved",
+    "cancelled",
+)
+TERMINAL = ("resolved", "cancelled")
+TRANSITIONS = {
+    "reported": ("classified", "cancelled"),
+    "classified": ("dispatching", "cancelled"),
+    "dispatching": ("responding", "cancelled"),
+    "responding": ("resolved", "cancelled"),
+    "resolved": (),
+    "cancelled": (),
+}
+
+
+def transition(current, target, ready=False):
+    if target not in TRANSITIONS.get(current, ()) or (
+        target == "responding" and not ready
+    ):
+        raise ValueError("Invalid incident transition.")
+    return target
 
 
 def generate(seed, index, scenario=None):

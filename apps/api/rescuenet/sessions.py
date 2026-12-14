@@ -19,6 +19,10 @@ COOKIE = "rescuenet"
 SESSION_LIMIT = 1000
 REPORT_LIMIT = 100
 EVENT_LIMIT = 1000
+RECOVERY_EVENT_LIMIT = 500
+RESET_LIMIT = 20
+RESET_WINDOW_LIMIT = 5
+RECOVERY_EVENTS = ("incident_resolved", "incident_cancelled", "allocation_released")
 
 
 class Problem(Exception):
@@ -134,7 +138,12 @@ def session_data(row):
         "id": str(row["id"]),
         **{k: row[k] for k in ("seed", "version", "sim_time_s", "topology_revision")},
         "expires_at": row["expires_at"].isoformat(),
-        "limits": {"incidents": REPORT_LIMIT, "events": EVENT_LIMIT},
+        "limits": {
+            "incidents": REPORT_LIMIT,
+            "events": EVENT_LIMIT,
+            "recovery_events": RECOVERY_EVENT_LIMIT,
+            "resets": RESET_LIMIT,
+        },
     }
 
 
@@ -157,13 +166,40 @@ def fingerprint(body):
     ).digest()
 
 
+def route_identity():
+    rule = request.url_rule.rule
+    for name, value in (request.view_args or {}).items():
+        rule = rule.replace(f"<uuid:{name}>", str(value))
+    return rule
+
+
+def event_usage(conn, sid):
+    return run(
+        conn,
+        """SELECT count(*) FILTER (WHERE event_type NOT IN
+             ('incident_resolved','incident_cancelled','allocation_released')) AS ordinary,
+             count(*) FILTER (WHERE event_type IN
+             ('incident_resolved','incident_cancelled','allocation_released')) AS recovery
+           FROM events WHERE session_id=:sid""",
+        sid=sid,
+    ).one()
+
+
+def ensure_event_capacity(conn, sid, ordinary=0, recovery=0):
+    used = event_usage(conn, sid)
+    if used["ordinary"] + ordinary > EVENT_LIMIT:
+        limited()
+    if used["recovery"] + recovery > RECOVERY_EVENT_LIMIT:
+        limited()
+
+
 def replay(conn, sid, key, digest):
     row = run(
         conn,
         """SELECT request_hash,status_code,response_json FROM idempotency_keys
       WHERE session_id=:sid AND route=:route AND key=:key""",
         sid=sid,
-        route=request.path,
+        route=route_identity(),
         key=key,
     ).one_or_none()
     if row is None:
@@ -181,7 +217,7 @@ def remember(conn, session, key, digest, status, data):
         """INSERT INTO idempotency_keys(session_id,route,key,request_hash,status_code,response_json,expires_at)
        VALUES(:sid,:route,:key,:digest,:status,:data,:expires)""",
         sid=session["id"],
-        route=request.path,
+        route=route_identity(),
         key=key,
         digest=digest,
         status=status,
@@ -250,42 +286,55 @@ def start():
     return response, 201
 
 
-def scoped(fn):
-    @wraps(fn)
-    def handle(**kwargs):
-        write = request.method == "POST"
-        if write:
-            check_origin()
-        require_database()
-        with transaction() as conn:
-            session = authenticated(conn, write)
-            if not write:
-                return success(fn(conn, session, **kwargs))
-            body = read_body()
-            key = request_key()
-            digest = fingerprint(body)
-            sid = session["id"]
-            cached = replay(conn, sid, key, digest)
-            if cached:
-                return success(cached[0]), cached[1]
-            if session["version"] >= 500:
-                limited()
-            recent = (datetime.now(UTC) - session["window_start"]).total_seconds() < 60
-            if recent and session["writes"] >= 120:
-                limited()
-            run(
-                conn,
-                """UPDATE demo_sessions SET writes=:writes,window_start=:start,
-                version=version+1 WHERE id=:sid""",
-                sid=sid,
-                writes=session["writes"] + 1 if recent else 1,
-                start=session["window_start"] if recent else datetime.now(UTC),
-            )
-            data, status = fn(conn, session, body)
-            remember(conn, session, key, digest, status, data)
-            return success(data), status
+def scoped(fn=None, *, emergency=None):
+    def decorate(fn):
+        @wraps(fn)
+        def handle(**kwargs):
+            write = request.method == "POST"
+            if write:
+                check_origin()
+            require_database()
+            with transaction() as conn:
+                session = authenticated(conn, write)
+                if not write:
+                    return success(fn(conn, session, **kwargs))
+                body = read_body()
+                key = request_key()
+                digest = fingerprint(body)
+                sid = session["id"]
+                cached = replay(conn, sid, key, digest)
+                if cached:
+                    return success(cached[0]), cached[1]
+                recovery = bool(emergency(body) if callable(emergency) else emergency)
+                now = datetime.now(UTC)
+                new_window = False
+                if not recovery:
+                    if session["ordinary_commands"] >= 500:
+                        limited()
+                    recent = (now - session["window_start"]).total_seconds() < 60
+                    if recent and session["writes"] >= 120:
+                        limited()
+                    new_window = not recent
+                run(
+                    conn,
+                    """UPDATE demo_sessions SET version=version+1,
+                    ordinary_commands=ordinary_commands+:ordinary,
+                    writes=CASE WHEN :new_window THEN 1 ELSE writes+:write END,
+                    window_start=CASE WHEN :new_window THEN :now ELSE window_start END
+                    WHERE id=:sid""",
+                    sid=sid,
+                    ordinary=int(not recovery),
+                    write=int(not recovery),
+                    new_window=new_window,
+                    now=now,
+                )
+                data, status = fn(conn, session, body=body, **kwargs)
+                remember(conn, session, key, digest, status, data)
+                return success(data), status
 
-    return handle
+        return handle
+
+    return decorate(fn) if fn is not None else decorate
 
 
 @api.get("/session")
@@ -295,7 +344,7 @@ def current(conn, session):
 
 
 @api.post("/session/reset")
-@scoped
+@scoped(emergency=True)
 def reset(conn, session, body):
     if (
         set(body) != {"expected_version"}
@@ -306,19 +355,32 @@ def reset(conn, session, body):
     if body["expected_version"] != session["version"]:
         raise Problem(409, "stale_version", "Refresh the session before resetting.")
     sid = session["id"]
-    run(conn, "DELETE FROM incidents WHERE session_id=:sid", sid=sid)
-    run(conn, "DELETE FROM resource_pools WHERE session_id=:sid", sid=sid)
-    seed_pools(conn, sid)
-    # Tombstones prevent delayed retries from recreating erased incidents.
+    now = datetime.now(UTC)
+    recent = (now - session["reset_window_start"]).total_seconds() < 60
+    if session["reset_count"] >= RESET_LIMIT or (
+        recent and session["resets_in_window"] >= RESET_WINDOW_LIMIT
+    ):
+        limited()
     run(
         conn,
-        """UPDATE idempotency_keys SET response_json=NULL
-       WHERE session_id=:sid AND route IN ('/api/v1/incidents','/api/v1/incidents/generate')""",
+        """UPDATE demo_sessions SET reset_count=reset_count+1,
+           resets_in_window=:count,reset_window_start=:start WHERE id=:sid""",
+        sid=sid,
+        count=session["resets_in_window"] + 1 if recent else 1,
+        start=session["reset_window_start"] if recent else now,
+    )
+    run(conn, "DELETE FROM incidents WHERE session_id=:sid", sid=sid)
+    run(conn, "DELETE FROM events WHERE session_id=:sid", sid=sid)
+    run(conn, "DELETE FROM resource_pools WHERE session_id=:sid", sid=sid)
+    seed_pools(conn, sid)
+    run(
+        conn,
+        "UPDATE idempotency_keys SET response_json=NULL WHERE session_id=:sid",
         sid=sid,
     )
     row = run(
         conn,
-        """UPDATE demo_sessions SET sim_time_s=0,topology_revision=0,generated=0
+        """UPDATE demo_sessions SET sim_time_s=0,generated=0
                     WHERE id=:sid RETURNING *""",
         sid=sid,
     ).one()

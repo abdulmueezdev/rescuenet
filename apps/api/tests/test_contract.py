@@ -33,7 +33,12 @@ def test_openapi_routes_and_status_codes(app):
     assert {
         (BASE + path, method) for path, methods in paths.items() for method in methods
     } == {
-        (rule.rule.replace("<uuid:incident_id>", "{id}"), method.lower())
+        (
+            rule.rule.replace("<uuid:incident_id>", "{id}").replace(
+                "<uuid:notification_id>", "{nid}"
+            ),
+            method.lower(),
+        )
         for rule in app.url_map.iter_rules()
         for method in rule.methods
         if method in ("GET", "POST")
@@ -48,12 +53,12 @@ def test_openapi_routes_and_status_codes(app):
                 )
 
 
-def test_every_response(app):
+def test_every_response(app, owner):
     client = app.test_client()
     covered = set()
     token = "create"
 
-    def check(path, body=None, status=200, incident=None):
+    def check(path, body=None, status=200, incident=None, notification=None):
         method = "post" if body is not None else "get"
         spec = CONTRACT["paths"][path][method]
         kwargs = {}
@@ -64,7 +69,9 @@ def test_every_response(app):
                 )
             kwargs = {"json": body, "headers": headers(token)}
         response = client.open(
-            BASE + path.format(id=incident), method=method.upper(), **kwargs
+            BASE + path.format(id=incident, nid=notification),
+            method=method.upper(),
+            **kwargs,
         )
         assert response.status_code == status
         assert response.is_json and response.cache_control.no_store
@@ -89,8 +96,57 @@ def test_every_response(app):
     check("/incidents/generate", {}, 201)
     check("/incidents")
     check("/incidents/{id}", incident=row["id"])
+    dispatched = check(
+        "/incidents/{id}/dispatch",
+        {"expected_version": 1},
+        incident=row["id"],
+    )
+    assert dispatched["status"] == "dispatching"
+    check(
+        "/incidents/{id}/notifications/{nid}/ack",
+        {"expected_version": dispatched["version"]},
+        409,
+        incident=row["id"],
+        notification=row["notifications"][0]["id"],
+    )
+    for notification in row["notifications"]:
+        owner.execute(
+            "UPDATE notifications SET status='delivered' WHERE id=%s",
+            (notification["id"],),
+        )
+    incident_version = dispatched["version"]
+    for notification in row["notifications"]:
+        check(
+            "/incidents/{id}/notifications/{nid}/ack",
+            {"expected_version": incident_version},
+            incident=row["id"],
+            notification=notification["id"],
+        )
+        incident_version += 1
+    dispatched = check(
+        "/incidents/{id}/dispatch",
+        {"expected_version": incident_version},
+        incident=row["id"],
+    )
+    incident_version = dispatched["version"]
+    responding = check(
+        "/incidents/{id}/transition",
+        {"expected_version": incident_version, "target": "responding"},
+        incident=row["id"],
+    )
+    session_version = check("/session")["version"]
+    check(
+        "/simulation/step",
+        {"expected_version": session_version, "seconds": 1},
+    )
+    check(
+        "/incidents/{id}/transition",
+        {"expected_version": responding["version"], "target": "resolved"},
+        incident=row["id"],
+    )
     check("/events")
-    check("/session/reset", {"expected_version": 2})
+    session_version = check("/session")["version"]
+    check("/session/reset", {"expected_version": session_version})
     app.config["DATABASE_URL"] = ""
     check("/ready", status=503)
     assert covered == {

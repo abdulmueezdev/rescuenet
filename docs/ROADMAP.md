@@ -7,7 +7,7 @@ Plan sequentially by dependencies, not arbitrary calendar promises. CTO owns dec
 | M00 | repo & skill discovery, dependency/security audit, docs, Flask + Vite skeleton, snapshot validate, local and preview health | first PR; no overwrite, no unreviewed install, no prod |
 | M01 | Members 1–3: native topology verification, fix three PC DHCP, routing/ACL/service/failover tests, evidence and revised snapshot | Deferred on Ubuntu until a compatible native environment is available. All evidence still required. |
 | [M02-A](../tasks/M02-A-EMERGENCY-ENGINE.md) | Member 4 · PostgreSQL, migrations, session isolation, deterministic classification, generation, pending notifications, events and idempotency | Approved M00, real PostgreSQL and contract tests |
-| M02-B | Member 4 · Lifecycle and resource allocation under locks, partial shortage, cancellation and release | Separate CTO review of M02-A and authorization. Delivery still depends on M03. |
+| [M02-B](../tasks/M02-B-RESOURCE-LIFECYCLE.md) | Member 4 · Incident lifecycle, transactional allocation, explicit shortages, cancellation, release, reset safety and bounded clock | Implementation is in [verification](M02-B.md) and submitted for CTO review. No M03 work before approval. Notification delivery remains M03. |
 | M03 | Member 4: graph, route trace, notifications, link overlay, deterministic steps, analytics | M02-B and snapshot; failover cases; not full IOS emulator |
 | M04 | Member 5: design system, dashboard, report & dispatch workflow, real backend integration, incident detail and analytics | M02/M03; live UI proof |
 | M05 | Members 4–5: network explorer, six protocol labs, original animation and readable mobile controls | M03/M04; model outputs drive animation; all P0 lessons |
@@ -27,4 +27,17 @@ Visual excellence must not postpone network and backend correctness. Optional is
 
 ## Open CTO follow-ups
 
-CTO-05, CTO-06 and CTO-07 remain open. The authorization names these IDs without descriptions or milestone mappings. Retain them for CTO clarification before assigning implementation work or closing a milestone that depends on them.
+| Finding | Definition and milestone |
+|---|---|
+| CTO-05 | Modularize growing frontend feature code during M04. |
+| CTO-06 | Preserve reviewed topology provenance, hash and revision handling during M03. |
+| CTO-07 | Verify paired frontend, API and database Vercel deployment during M06. |
+| CTO-09 | M02-B canonical, bounded idempotency route identity; migrate without losing M02-A receipts. |
+| CTO-10 | M02-B invalidate stale mutation receipts on reset; keep session, event and future topology revisions monotonic. |
+| CTO-11 | Add migration-aware readiness before public deployment. |
+| CTO-12 | M02-B reserve bounded terminal/release/reset capacity so ordinary quotas cannot strand allocations. |
+| CTO-13 | Add bounded expired-session cleanup and public traffic protection before deployment. |
+| CTO-14 | Require complete auth, origin, CSRF, version, idempotency and quota middleware for future PATCH routes during M03. |
+| CTO-15 | Resolved in M02-B-R1 (`PR #3`): reset ordinary `writes` counter to 1 on fixed 60-second window rollover atomically under the session row lock. |
+| CTO-16 | During M03, ensure route identity includes actual non-UUID path parameters such as link IDs and distinguishes operations appropriately while preserving existing receipt compatibility. |
+| CTO-17 | During M03, reset must restore the default topology, invalidate old mutation receipts and advance the topology revision so stale commands cannot become valid again. |
