@@ -1,17 +1,36 @@
 import { defineConfig } from '@playwright/test'
 
-export default defineConfig({
-  testDir: 'tests',
-  workers: 1,
-  use: { baseURL: 'http://127.0.0.1:4173', reducedMotion: 'reduce' },
-  webServer: [
-    {
-      command: 'python -m flask --app app run --no-reload',
-      cwd: '../api',
-      url: 'http://127.0.0.1:5000/api/v1/health',
-      env: { DATABASE_URL: '' },
-      reuseExistingServer: true,
-    },
-    { command: 'npm run preview -- --host 127.0.0.1 --strictPort', url: 'http://127.0.0.1:4173' },
-  ],
-})
+export function browserConfig(database: boolean) {
+  const baseURL = 'http://127.0.0.1:4173'
+  return defineConfig({
+    testDir: 'tests',
+    testMatch: database ? '**/database.spec.ts' : '**/foundation.spec.ts',
+    workers: 1,
+    use: { baseURL, reducedMotion: 'reduce' },
+    webServer: [
+      {
+        command:
+          (database
+            ? 'test -n "$RESCUENET_TEST_URL" && DATABASE_URL="$RESCUENET_TEST_URL" '
+            : 'DATABASE_URL= ') +
+          'python -m flask --app app run --no-reload --host 127.0.0.1 --port 5011',
+        cwd: '../api',
+        url: 'http://127.0.0.1:5011/api/v1/health',
+        env: {
+          ALLOWED_ORIGINS: baseURL,
+          COOKIE_SECURE: 'false',
+          FLASK_DEBUG: '0',
+          FLASK_SKIP_DOTENV: '1',
+        },
+        reuseExistingServer: false,
+      },
+      {
+        command: 'npm run preview -- --mode integration --host 127.0.0.1 --strictPort',
+        url: baseURL,
+        reuseExistingServer: false,
+      },
+    ],
+  })
+}
+
+export default browserConfig(false)

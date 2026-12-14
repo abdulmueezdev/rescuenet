@@ -1,65 +1,976 @@
 {
   "openapi": "3.1.0",
-  "info": {"title": "RescueNet foundation", "version": "1.0.0"},
+  "info": {"title": "RescueNet educational simulator", "version": "1.1.0"},
   "servers": [{"url": "/api/v1"}],
   "paths": {
-    "/health": {"get": {"responses": {
-      "200": {"description": "Flask is running", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Status"}}}}
-    }}},
-    "/ready": {"get": {"responses": {
-      "200": {"description": "Snapshot and database available", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Status"}}}},
-      "503": {"$ref": "#/components/responses/Unavailable"}
-    }}},
-    "/topology": {"get": {"responses": {
-      "200": {"description": "Sanitized Packet Tracer export, version 1", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Topology"}}}},
-      "503": {"$ref": "#/components/responses/Unavailable"}
-    }}}
-  },
-  "components": {
-    "responses": {
-      "Unavailable": {
-        "description": "Required input is missing or unavailable",
-        "content": {"application/json": {"schema": {
-          "type": "object", "required": ["request_id", "error"],
-          "properties": {
-            "request_id": {"type": "string", "format": "uuid"},
-            "error": {"type": "object", "required": ["code", "message", "fields"], "properties": {
-              "code": {"enum": ["snapshot_unavailable", "database_not_configured", "database_unavailable"]},
-              "message": {"type": "string"}, "fields": {"type": "object"}
-            }}
+    "/health": {
+      "get": {
+        "operationId": "health",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "health",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["data", "meta"],
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": ["status"],
+                      "properties": {"status": {"const": "ok"}}
+                    },
+                    "meta": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": ["request_id", "source"],
+                      "properties": {"request_id": {"type": "string", "format": "uuid"}, "source": {"const": "service"}}
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Request failed",
+            "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
           }
-        }}}
+        }
       }
     },
+    "/ready": {
+      "get": {
+        "operationId": "readiness",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "readiness",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["data", "meta"],
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": ["status"],
+                      "properties": {"status": {"const": "ready"}}
+                    },
+                    "meta": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": ["request_id", "source"],
+                      "properties": {"request_id": {"type": "string", "format": "uuid"}, "source": {"const": "service"}}
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Request failed",
+            "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+          }
+        }
+      }
+    },
+    "/topology": {
+      "get": {
+        "operationId": "topology",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "topology",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["data", "meta"],
+                  "properties": {
+                    "data": {"$ref": "#/components/schemas/Topology"},
+                    "meta": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": ["request_id", "source"],
+                      "properties": {
+                        "request_id": {"type": "string", "format": "uuid"},
+                        "source": {"const": "saved_packet_tracer_snapshot"}
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Request failed",
+            "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+          }
+        }
+      }
+    },
+    "/sessions": {
+      "post": {
+        "operationId": "startSession",
+        "security": [],
+        "responses": {
+          "201": {
+            "description": "startSession",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["data", "meta"],
+                  "properties": {
+                    "data": {"$ref": "#/components/schemas/Session"},
+                    "meta": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": ["request_id", "source"],
+                      "properties": {
+                        "request_id": {"type": "string", "format": "uuid"},
+                        "source": {"const": "educational_simulation"}
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "headers": {
+              "Set-Cookie": {
+                "description": "HttpOnly, SameSite=Lax, Secure except explicit loopback development",
+                "schema": {"type": "string"}
+              }
+            }
+          },
+          "default": {
+            "description": "Request failed",
+            "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {"application/json": {"schema": {"$ref": "#/components/schemas/SessionStart"}}}
+        },
+        "parameters": [
+          {"name": "Origin", "in": "header", "required": true, "schema": {"type": "string", "format": "uri"}},
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {"type": "string", "pattern": "^[A-Za-z0-9._:-]{1,128}$"}
+          },
+          {"name": "X-CSRF-Token", "in": "header", "required": true, "schema": {"const": "create"}}
+        ]
+      }
+    },
+    "/session": {
+      "get": {
+        "operationId": "currentSession",
+        "security": [{"DemoCookie": []}],
+        "responses": {
+          "200": {
+            "description": "currentSession",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["data", "meta"],
+                  "properties": {
+                    "data": {"$ref": "#/components/schemas/Session"},
+                    "meta": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": ["request_id", "source"],
+                      "properties": {
+                        "request_id": {"type": "string", "format": "uuid"},
+                        "source": {"const": "educational_simulation"}
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Request failed",
+            "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+          }
+        }
+      }
+    },
+    "/session/reset": {
+      "post": {
+        "operationId": "resetSession",
+        "security": [{"DemoCookie": []}],
+        "responses": {
+          "200": {
+            "description": "resetSession",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["data", "meta"],
+                  "properties": {
+                    "data": {"$ref": "#/components/schemas/ResetResult"},
+                    "meta": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": ["request_id", "source"],
+                      "properties": {
+                        "request_id": {"type": "string", "format": "uuid"},
+                        "source": {"const": "educational_simulation"}
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Request failed",
+            "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+          }
+        },
+        "requestBody": {"required": true, "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Reset"}}}},
+        "parameters": [
+          {"name": "Origin", "in": "header", "required": true, "schema": {"type": "string", "format": "uri"}},
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {"type": "string", "pattern": "^[A-Za-z0-9._:-]{1,128}$"}
+          },
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": true,
+            "schema": {"type": "string", "pattern": "^[a-f0-9]{64}$"}
+          }
+        ]
+      }
+    },
+    "/departments": {
+      "get": {
+        "operationId": "departments",
+        "security": [{"DemoCookie": []}],
+        "responses": {
+          "200": {
+            "description": "departments",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["data", "meta"],
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {"$ref": "#/components/schemas/Department"},
+                      "minItems": 4,
+                      "maxItems": 4
+                    },
+                    "meta": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": ["request_id", "source"],
+                      "properties": {
+                        "request_id": {"type": "string", "format": "uuid"},
+                        "source": {"const": "educational_simulation"}
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Request failed",
+            "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+          }
+        }
+      }
+    },
+    "/incidents": {
+      "get": {
+        "operationId": "listIncidents",
+        "security": [{"DemoCookie": []}],
+        "responses": {
+          "200": {
+            "description": "listIncidents",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["data", "meta"],
+                  "properties": {
+                    "data": {"$ref": "#/components/schemas/IncidentPage"},
+                    "meta": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": ["request_id", "source"],
+                      "properties": {
+                        "request_id": {"type": "string", "format": "uuid"},
+                        "source": {"const": "educational_simulation"}
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Request failed",
+            "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+          }
+        },
+        "parameters": [
+          {"name": "cursor", "in": "query", "required": false, "schema": {"type": "string", "format": "uuid"}},
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {"type": "integer", "minimum": 1, "maximum": 50}
+          },
+          {
+            "name": "severity",
+            "in": "query",
+            "required": false,
+            "schema": {"enum": ["low", "medium", "high", "critical"]}
+          },
+          {
+            "name": "type",
+            "in": "query",
+            "required": false,
+            "schema": {"enum": ["medical", "fire", "security", "disaster"]}
+          },
+          {"name": "status", "in": "query", "required": false, "schema": {"const": "classified"}}
+        ]
+      },
+      "post": {
+        "operationId": "reportIncident",
+        "security": [{"DemoCookie": []}],
+        "responses": {
+          "201": {
+            "description": "reportIncident",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["data", "meta"],
+                  "properties": {
+                    "data": {"$ref": "#/components/schemas/Detail"},
+                    "meta": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": ["request_id", "source"],
+                      "properties": {
+                        "request_id": {"type": "string", "format": "uuid"},
+                        "source": {"const": "educational_simulation"}
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Request failed",
+            "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+          }
+        },
+        "requestBody": {"required": true, "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Report"}}}},
+        "parameters": [
+          {"name": "Origin", "in": "header", "required": true, "schema": {"type": "string", "format": "uri"}},
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {"type": "string", "pattern": "^[A-Za-z0-9._:-]{1,128}$"}
+          },
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": true,
+            "schema": {"type": "string", "pattern": "^[a-f0-9]{64}$"}
+          }
+        ]
+      }
+    },
+    "/incidents/generate": {
+      "post": {
+        "operationId": "generateIncident",
+        "security": [{"DemoCookie": []}],
+        "responses": {
+          "201": {
+            "description": "generateIncident",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["data", "meta"],
+                  "properties": {
+                    "data": {"$ref": "#/components/schemas/Detail"},
+                    "meta": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": ["request_id", "source"],
+                      "properties": {
+                        "request_id": {"type": "string", "format": "uuid"},
+                        "source": {"const": "educational_simulation"}
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Request failed",
+            "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Generate"}}}
+        },
+        "parameters": [
+          {"name": "Origin", "in": "header", "required": true, "schema": {"type": "string", "format": "uri"}},
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {"type": "string", "pattern": "^[A-Za-z0-9._:-]{1,128}$"}
+          },
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": true,
+            "schema": {"type": "string", "pattern": "^[a-f0-9]{64}$"}
+          }
+        ]
+      }
+    },
+    "/incidents/{id}": {
+      "get": {
+        "operationId": "getIncident",
+        "security": [{"DemoCookie": []}],
+        "responses": {
+          "200": {
+            "description": "getIncident",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["data", "meta"],
+                  "properties": {
+                    "data": {"$ref": "#/components/schemas/Detail"},
+                    "meta": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": ["request_id", "source"],
+                      "properties": {
+                        "request_id": {"type": "string", "format": "uuid"},
+                        "source": {"const": "educational_simulation"}
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Request failed",
+            "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+          }
+        },
+        "parameters": [{"name": "id", "in": "path", "required": true, "schema": {"type": "string", "format": "uuid"}}]
+      }
+    },
+    "/events": {
+      "get": {
+        "operationId": "events",
+        "security": [{"DemoCookie": []}],
+        "responses": {
+          "200": {
+            "description": "events",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["data", "meta"],
+                  "properties": {
+                    "data": {"$ref": "#/components/schemas/EventPage"},
+                    "meta": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": ["request_id", "source"],
+                      "properties": {
+                        "request_id": {"type": "string", "format": "uuid"},
+                        "source": {"const": "educational_simulation"}
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Request failed",
+            "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+          }
+        },
+        "parameters": [
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {"type": "string", "pattern": "^[0-9]{1,18}$"}
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {"type": "integer", "minimum": 1, "maximum": 100}
+          }
+        ]
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {"DemoCookie": {"type": "apiKey", "in": "cookie", "name": "rescuenet"}},
     "schemas": {
-      "Meta": {
-        "type": "object", "required": ["request_id", "source"],
+      "Error": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["error", "request_id"],
         "properties": {
-          "request_id": {"type": "string", "format": "uuid"},
-          "source": {"enum": ["service", "saved_packet_tracer_snapshot"]}
+          "error": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["code", "message", "fields"],
+            "properties": {"code": {"type": "string"}, "message": {"type": "string"}, "fields": {"type": "object"}}
+          },
+          "request_id": {"type": "string", "format": "uuid"}
         }
       },
-      "Status": {
-        "type": "object", "required": ["data", "meta"],
+      "SessionStart": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [],
+        "properties": {"seed": {"type": "integer", "minimum": 0, "maximum": 2147483647}}
+      },
+      "Session": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "seed", "version", "sim_time_s", "topology_revision", "expires_at", "limits", "csrf_token"],
         "properties": {
-          "meta": {"$ref": "#/components/schemas/Meta"},
-          "data": {"type": "object", "required": ["status"], "properties": {"status": {"enum": ["ok", "ready"]}}}
+          "id": {"type": "string", "format": "uuid"},
+          "seed": {"type": "integer", "minimum": 0, "maximum": 2147483647},
+          "version": {"type": "integer", "minimum": 0},
+          "sim_time_s": {"type": "integer", "minimum": 0},
+          "topology_revision": {"type": "integer", "minimum": 0},
+          "expires_at": {"type": "string", "format": "date-time"},
+          "limits": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["incidents", "events"],
+            "properties": {"incidents": {"const": 100}, "events": {"const": 1000}}
+          },
+          "csrf_token": {"type": "string", "pattern": "^[a-f0-9]{64}$"}
+        }
+      },
+      "Reset": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["expected_version"],
+        "properties": {"expected_version": {"type": "integer", "minimum": 0}}
+      },
+      "ResetResult": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "seed", "version", "sim_time_s", "topology_revision", "expires_at", "limits"],
+        "properties": {
+          "id": {"type": "string", "format": "uuid"},
+          "seed": {"type": "integer", "minimum": 0, "maximum": 2147483647},
+          "version": {"type": "integer", "minimum": 0},
+          "sim_time_s": {"type": "integer", "minimum": 0},
+          "topology_revision": {"type": "integer", "minimum": 0},
+          "expires_at": {"type": "string", "format": "date-time"},
+          "limits": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["incidents", "events"],
+            "properties": {"incidents": {"const": 100}, "events": {"const": 1000}}
+          }
+        }
+      },
+      "Department": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "display_name",
+          "snapshot_router_id",
+          "operations_vlan",
+          "capacity",
+          "available",
+          "reachability",
+          "resource_kind"
+        ],
+        "properties": {
+          "id": {"enum": ["hospital", "police", "fire", "rescue"]},
+          "display_name": {"type": "string"},
+          "snapshot_router_id": {"type": "string"},
+          "operations_vlan": {"type": "integer", "minimum": 1, "maximum": 4094},
+          "capacity": {"type": "integer", "minimum": 0},
+          "available": {"type": "integer", "minimum": 0},
+          "reachability": {"const": "unknown"},
+          "resource_kind": {"enum": ["ambulance", "fire_engine", "patrol", "rescue_team"]}
+        }
+      },
+      "Report": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["type", "site", "affected_count", "immediate_danger", "hazard_active", "infrastructure_blocked"],
+        "properties": {
+          "type": {"enum": ["medical", "fire", "security", "disaster"]},
+          "site": {"enum": ["hospital", "police", "fire", "rescue"]},
+          "affected_count": {"type": "integer", "minimum": 0, "maximum": 100},
+          "immediate_danger": {"type": "boolean"},
+          "hazard_active": {"type": "boolean"},
+          "infrastructure_blocked": {"type": "boolean"},
+          "description": {"type": "string", "maxLength": 200, "pattern": "^[^\\u0000]*$"}
+        }
+      },
+      "Generate": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [],
+        "properties": {
+          "scenario": {"enum": ["medical_small", "fire_multi", "security", "disaster_critical"]},
+          "seed": {"type": "integer", "minimum": 0, "maximum": 2147483647}
+        },
+        "maxProperties": 1
+      },
+      "Reasons": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["reason", "points"],
+          "properties": {
+            "reason": {
+              "enum": ["medical", "security", "fire", "disaster", "affected_1_4", "affected_5_19", "affected_20_100", "immediate_danger", "hazard_active", "infrastructure_blocked"]
+            },
+            "points": {"type": "integer", "minimum": 1, "maximum": 3}
+          }
+        },
+        "minItems": 1,
+        "maxItems": 5
+      },
+      "Resources": {
+        "type": "object",
+        "minProperties": 1,
+        "maxProperties": 1,
+        "propertyNames": {"enum": ["ambulance", "fire_engine", "patrol", "rescue_team"]},
+        "additionalProperties": {"type": "integer", "minimum": 1, "maximum": 2}
+      },
+      "Notification": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "incident_id",
+          "department_id",
+          "status",
+          "attempt_count",
+          "required_resources",
+          "path_trace",
+          "created_at",
+          "updated_at"
+        ],
+        "properties": {
+          "id": {"type": "string", "format": "uuid"},
+          "incident_id": {"type": "string", "format": "uuid"},
+          "department_id": {"enum": ["hospital", "police", "fire", "rescue"]},
+          "status": {"const": "pending"},
+          "attempt_count": {"const": 0},
+          "required_resources": {"$ref": "#/components/schemas/Resources"},
+          "path_trace": {"const": null},
+          "created_at": {"type": "string", "format": "date-time"},
+          "updated_at": {"type": "string", "format": "date-time"}
+        }
+      },
+      "Event": {
+        "oneOf": [
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "incident_id", "event_seq", "simulated_s", "created_at", "event_type", "payload"],
+            "properties": {
+              "id": {"type": "string", "format": "uuid"},
+              "incident_id": {"type": "string", "format": "uuid"},
+              "event_seq": {"type": "integer", "minimum": 1},
+              "simulated_s": {"type": "integer", "minimum": 0},
+              "created_at": {"type": "string", "format": "date-time"},
+              "event_type": {"const": "reported"},
+              "payload": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["type", "site", "scenario"],
+                "properties": {
+                  "type": {"enum": ["medical", "fire", "security", "disaster"]},
+                  "site": {"enum": ["hospital", "police", "fire", "rescue"]},
+                  "scenario": {
+                    "anyOf": [
+                      {"enum": ["medical_small", "fire_multi", "security", "disaster_critical"]},
+                      {"type": "null"}
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "incident_id", "event_seq", "simulated_s", "created_at", "event_type", "payload"],
+            "properties": {
+              "id": {"type": "string", "format": "uuid"},
+              "incident_id": {"type": "string", "format": "uuid"},
+              "event_seq": {"type": "integer", "minimum": 1},
+              "simulated_s": {"type": "integer", "minimum": 0},
+              "created_at": {"type": "string", "format": "date-time"},
+              "event_type": {"const": "classified"},
+              "payload": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["score", "severity", "score_breakdown", "demands"],
+                "properties": {
+                  "score": {"type": "integer", "minimum": 0, "maximum": 11},
+                  "severity": {"enum": ["low", "medium", "high", "critical"]},
+                  "score_breakdown": {"$ref": "#/components/schemas/Reasons"},
+                  "demands": {
+                    "type": "object",
+                    "propertyNames": {"enum": ["hospital", "police", "fire", "rescue"]},
+                    "minProperties": 1,
+                    "maxProperties": 4,
+                    "additionalProperties": {"$ref": "#/components/schemas/Resources"}
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "Incident": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "type",
+          "site",
+          "affected_count",
+          "immediate_danger",
+          "hazard_active",
+          "infrastructure_blocked",
+          "score",
+          "severity",
+          "score_breakdown",
+          "id",
+          "description",
+          "scenario",
+          "status",
+          "version",
+          "reported_sim_s",
+          "responded_sim_s",
+          "resolved_sim_s",
+          "created_at",
+          "updated_at"
+        ],
+        "properties": {
+          "type": {"enum": ["medical", "fire", "security", "disaster"]},
+          "site": {"enum": ["hospital", "police", "fire", "rescue"]},
+          "affected_count": {"type": "integer", "minimum": 0, "maximum": 100},
+          "immediate_danger": {"type": "boolean"},
+          "hazard_active": {"type": "boolean"},
+          "infrastructure_blocked": {"type": "boolean"},
+          "score": {"type": "integer", "minimum": 0, "maximum": 11},
+          "severity": {"enum": ["low", "medium", "high", "critical"]},
+          "score_breakdown": {"$ref": "#/components/schemas/Reasons"},
+          "id": {"type": "string", "format": "uuid"},
+          "description": {"anyOf": [{"type": "string", "maxLength": 200, "pattern": "^[^\\u0000]*$"}, {"type": "null"}]},
+          "scenario": {
+            "anyOf": [{"enum": ["medical_small", "fire_multi", "security", "disaster_critical"]}, {"type": "null"}]
+          },
+          "status": {"const": "classified"},
+          "version": {"const": 1},
+          "reported_sim_s": {"type": "integer", "minimum": 0},
+          "responded_sim_s": {"const": null},
+          "resolved_sim_s": {"const": null},
+          "created_at": {"type": "string", "format": "date-time"},
+          "updated_at": {"type": "string", "format": "date-time"}
+        }
+      },
+      "Detail": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "type",
+          "site",
+          "affected_count",
+          "immediate_danger",
+          "hazard_active",
+          "infrastructure_blocked",
+          "score",
+          "severity",
+          "score_breakdown",
+          "id",
+          "description",
+          "scenario",
+          "status",
+          "version",
+          "reported_sim_s",
+          "responded_sim_s",
+          "resolved_sim_s",
+          "created_at",
+          "updated_at",
+          "notifications",
+          "timeline",
+          "allocations"
+        ],
+        "properties": {
+          "type": {"enum": ["medical", "fire", "security", "disaster"]},
+          "site": {"enum": ["hospital", "police", "fire", "rescue"]},
+          "affected_count": {"type": "integer", "minimum": 0, "maximum": 100},
+          "immediate_danger": {"type": "boolean"},
+          "hazard_active": {"type": "boolean"},
+          "infrastructure_blocked": {"type": "boolean"},
+          "score": {"type": "integer", "minimum": 0, "maximum": 11},
+          "severity": {"enum": ["low", "medium", "high", "critical"]},
+          "score_breakdown": {"$ref": "#/components/schemas/Reasons"},
+          "id": {"type": "string", "format": "uuid"},
+          "description": {"anyOf": [{"type": "string", "maxLength": 200, "pattern": "^[^\\u0000]*$"}, {"type": "null"}]},
+          "scenario": {
+            "anyOf": [{"enum": ["medical_small", "fire_multi", "security", "disaster_critical"]}, {"type": "null"}]
+          },
+          "status": {"const": "classified"},
+          "version": {"const": 1},
+          "reported_sim_s": {"type": "integer", "minimum": 0},
+          "responded_sim_s": {"const": null},
+          "resolved_sim_s": {"const": null},
+          "created_at": {"type": "string", "format": "date-time"},
+          "updated_at": {"type": "string", "format": "date-time"},
+          "notifications": {"type": "array", "items": {"$ref": "#/components/schemas/Notification"}, "minItems": 1, "maxItems": 4},
+          "timeline": {"type": "array", "items": {"$ref": "#/components/schemas/Event"}, "minItems": 2, "maxItems": 2},
+          "allocations": {"type": "array", "items": {}, "maxItems": 0}
+        }
+      },
+      "IncidentPage": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["items", "next_cursor"],
+        "properties": {
+          "items": {"type": "array", "items": {"$ref": "#/components/schemas/Incident"}, "maxItems": 50},
+          "next_cursor": {"anyOf": [{"type": "string", "format": "uuid"}, {"type": "null"}]}
+        }
+      },
+      "EventPage": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["items", "next_cursor"],
+        "properties": {
+          "items": {"type": "array", "items": {"$ref": "#/components/schemas/Event"}, "maxItems": 100},
+          "next_cursor": {"anyOf": [{"type": "string", "pattern": "^[0-9]+$"}, {"type": "null"}]}
+        }
+      },
+      "Device": {
+        "type": "object",
+        "required": ["id", "name", "type", "model", "saved_power", "position"],
+        "properties": {
+          "id": {"type": "string"},
+          "name": {"type": "string"},
+          "type": {"enum": ["Router", "Switch", "Pc", "Server", "Power Distribution Device"]},
+          "model": {"type": "string"},
+          "saved_power": {"type": "boolean"},
+          "position": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["x", "y"],
+            "properties": {"x": {"type": "number"}, "y": {"type": "number"}}
+          }
+        }
+      },
+      "Link": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "source",
+          "target",
+          "source_port",
+          "target_port",
+          "medium",
+          "cable_type",
+          "saved_functional_flag",
+          "backup"
+        ],
+        "properties": {
+          "id": {"type": "string"},
+          "source": {"type": "string"},
+          "target": {"type": "string"},
+          "source_port": {"type": "string"},
+          "target_port": {"type": "string"},
+          "medium": {"type": "string"},
+          "cable_type": {"type": "string"},
+          "saved_functional_flag": {"type": "boolean"},
+          "backup": {"type": "boolean"}
         }
       },
       "Topology": {
-        "type": "object", "required": ["data", "meta"],
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["schema_version", "source", "nodes", "links", "dns_records", "notes"],
         "properties": {
-          "meta": {"$ref": "#/components/schemas/Meta"},
-          "data": {
-            "type": "object", "required": ["schema_version", "source", "nodes", "links", "dns_records", "notes"],
+          "schema_version": {"const": 1},
+          "source": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["kind", "filename", "sha256", "packet_tracer_version", "runtime_verified"],
             "properties": {
-              "schema_version": {"const": 1},
-              "source": {"type": "object", "required": ["filename", "packet_tracer_version", "sha256", "kind", "runtime_verified"], "properties": {"runtime_verified": {"const": false}}},
-              "nodes": {"type": "array", "minItems": 36, "maxItems": 36, "items": {"type": "object", "required": ["id", "name", "model", "position", "type", "saved_power"]}},
-              "links": {"type": "array", "minItems": 34, "maxItems": 34, "items": {"type": "object", "required": ["id", "source", "target", "source_port", "target_port", "backup"]}},
-              "dns_records": {"type": "array"}, "notes": {"type": "array", "items": {"type": "string"}}
+              "kind": {"const": "saved_snapshot"},
+              "filename": {"const": "cnproject.pkt"},
+              "sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+              "packet_tracer_version": {"type": "string"},
+              "runtime_verified": {"const": false}
             }
-          }
+          },
+          "nodes": {"type": "array", "items": {"$ref": "#/components/schemas/Device"}, "minItems": 36, "maxItems": 36},
+          "links": {"type": "array", "items": {"$ref": "#/components/schemas/Link"}, "minItems": 34, "maxItems": 34},
+          "dns_records": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["name", "type", "address"],
+              "properties": {"name": {"type": "string"}, "type": {"type": "string"}, "address": {"type": "string"}}
+            }
+          },
+          "notes": {"type": "array", "items": {"type": "string"}}
         }
       }
     }
