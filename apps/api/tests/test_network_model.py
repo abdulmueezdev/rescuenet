@@ -1,0 +1,365 @@
+import json
+from pathlib import Path
+
+import pytest
+
+from rescuenet.network_model import (
+    LogicalEdge,
+    LogicalGraph,
+    build_logical_graph,
+    build_physical_graph,
+    dijkstra,
+    evaluate_departments,
+    trace_packet,
+)
+
+SNAPSHOT_PATH = Path(__file__).resolve().parents[3] / "network/topology.snapshot.json"
+
+
+@pytest.fixture(scope="module")
+def physical():
+    return build_physical_graph(json.loads(SNAPSHOT_PATH.read_text()))
+
+
+def test_physical_and_logical_graph_separation(physical):
+    assert len(physical.nodes) == 36
+    assert len(physical.packet_nodes) == 33
+    assert len(physical.power_nodes) == 3
+    assert len(physical.links) == 34
+    assert physical.ospf_routers == frozenset(
+        {"CentralRouter", "HRouter", "PRouter", "FRouter", "RRouter"}
+    )
+    assert physical.isp_router == "ISP"
+
+    logical = build_logical_graph(physical)
+    assert set(logical.routers) == set(physical.ospf_routers)
+    assert "ISP" not in logical.routers
+    assert "CentralSwitch" not in logical.routers
+    assert "HSwitch" not in logical.routers
+    assert "HTTP" not in logical.routers
+    assert physical.links["link-33"].cost == 100
+    assert physical.links["link-34"].cost == 100
+    assert physical.links["link-33"].cost_source == "observed_config"
+    assert physical.links["link-26"].cost_source == "illustrative_model"
+
+
+def test_dijkstra_deterministic_lexical_tie_breaking():
+    # Equal-cost paths R1 -> A -> R4 (cost 2) vs R1 -> B -> R4 (cost 2): A < B wins.
+    edges = {
+        "A": (
+            LogicalEdge(
+                "A",
+                "R4",
+                1,
+                "illustrative_model",
+                "test",
+                False,
+                "e-a4",
+                ("A", "R4"),
+                ("l2",),
+            ),
+        ),
+        "B": (
+            LogicalEdge(
+                "B",
+                "R4",
+                1,
+                "illustrative_model",
+                "test",
+                False,
+                "e-b4",
+                ("B", "R4"),
+                ("l4",),
+            ),
+        ),
+        "R1": (
+            LogicalEdge(
+                "R1",
+                "A",
+                1,
+                "illustrative_model",
+                "test",
+                False,
+                "e-1a",
+                ("R1", "A"),
+                ("l1",),
+            ),
+            LogicalEdge(
+                "R1",
+                "B",
+                1,
+                "illustrative_model",
+                "test",
+                False,
+                "e-1b",
+                ("R1", "B"),
+                ("l3",),
+            ),
+        ),
+        "R4": (),
+    }
+    graph = LogicalGraph(routers=("A", "B", "R1", "R4"), edges=edges)
+    res = dijkstra(graph, "R1", "R4")
+    assert res.reachable
+    assert res.logical_path == ("R1", "A", "R4")
+    assert res.total_cost == 2
+    assert res.steps[0]["step_id"] == "dijkstra-01"
+    assert res.steps[-1]["current_node"] == "R4"
+
+
+def test_normal_and_failover_scenarios_bidirectional(physical):
+    # Normal hospital route
+    for src, dst in (("HTTP", "HOp1"), ("HOp1", "HTTP")):
+        normal = trace_packet(physical, src, dst, "http" if dst == "HTTP" else "icmp")
+        assert normal["outcome"] == "permitted"
+        assert normal["path_class"] == "primary"
+        assert not normal["uses_backup"]
+        assert normal["route_cost"] == 1
+        assert normal["cost_breakdown"] == {
+            "observed_config_cost": 0,
+            "illustrative_model_cost": 1,
+        }
+        assert len(normal["physical_links"]) == len(set(normal["physical_links"]))
+        assert "link-26" in normal["physical_links"]
+        assert "link-30" in normal["physical_links"]
+
+    # Hospital primary failure (disable link-26) -> reroutes via PRouter + link-33 (cost 101)
+    for src, dst in (("HTTP", "HOp1"), ("HOp1", "HTTP")):
+        failover = trace_packet(
+            physical,
+            src,
+            dst,
+            "http" if dst == "HTTP" else "icmp",
+            disabled_links=frozenset({"link-26"}),
+            topology_revision=1,
+        )
+        assert failover["outcome"] == "permitted"
+        assert failover["path_class"] == "backup"
+        assert failover["uses_backup"] is True
+        assert failover["route_cost"] == 101
+        assert failover["cost_breakdown"] == {
+            "observed_config_cost": 100,
+            "illustrative_model_cost": 1,
+        }
+        assert "PRouter" in failover["logical_route"]
+        assert "link-33" in failover["physical_links"]
+        assert "link-27" in failover["physical_links"]
+        assert "link-30" in failover["physical_links"]
+        assert failover["topology_revision"] == 1
+
+    # Hospital disconnected (link-26 + link-33 disabled)
+    for src, dst in (("HTTP", "HOp1"), ("HOp1", "HTTP")):
+        isolated = trace_packet(
+            physical,
+            src,
+            dst,
+            "icmp",
+            disabled_links=frozenset({"link-26", "link-33"}),
+        )
+        assert isolated["outcome"] == "unreachable"
+        assert isolated["unreachable_reason"] == "no_ospf_route"
+        assert isolated["route_cost"] is None
+
+    # Fire primary failure (link-28 disabled) -> reroutes via RRouter + link-34 (cost 101)
+    for src, dst in (("HTTP", "FOp1"), ("FOp1", "HTTP")):
+        fire_fail = trace_packet(
+            physical,
+            src,
+            dst,
+            "http" if dst == "HTTP" else "icmp",
+            disabled_links=frozenset({"link-28"}),
+        )
+        assert fire_fail["outcome"] == "permitted"
+        assert fire_fail["uses_backup"] is True
+        assert fire_fail["route_cost"] == 101
+        assert "RRouter" in fire_fail["logical_route"]
+        assert "link-34" in fire_fail["physical_links"]
+
+    # Restoration recovers primary cost-1 route
+    restored = trace_packet(physical, "HTTP", "HOp1", "icmp")
+    assert restored["outcome"] == "permitted"
+    assert restored["route_cost"] == 1
+    assert not restored["uses_backup"]
+
+
+def test_core_server_and_access_failures(physical):
+    # Central backbone SPOF: link-30 disabled isolates all departments from CentralRouter/HTTP
+    for ep in ("HOp1", "POp1", "FOp1", "ROp1", "HRouter"):
+        res = trace_packet(
+            physical, "HTTP", ep, "icmp", disabled_links=frozenset({"link-30"})
+        )
+        assert res["outcome"] == "unreachable"
+        assert res["unreachable_reason"] == "no_ospf_route"
+    # With only link-30 down, branches still reach each other across CentralSwitch (cost 1),
+    # whereas disabling link-26 + link-30 forces HOp1 <-> POp1 onto backup link-33 (cost 100).
+    branch_via_switch = trace_packet(
+        physical, "HOp1", "POp1", "icmp", disabled_links=frozenset({"link-30"})
+    )
+    assert branch_via_switch["outcome"] == "permitted"
+    assert branch_via_switch["route_cost"] == 1
+    assert branch_via_switch["uses_backup"] is False
+
+    branch_via_backup = trace_packet(
+        physical,
+        "HOp1",
+        "POp1",
+        "icmp",
+        disabled_links=frozenset({"link-26", "link-30"}),
+    )
+    assert branch_via_backup["outcome"] == "permitted"
+    assert branch_via_backup["uses_backup"] is True
+    assert branch_via_backup["route_cost"] == 100
+
+    # Same-site inter-VLAN router-on-a-stick (HStaff1 -> HOp1)
+    intervlan = trace_packet(physical, "HStaff1", "HOp1", "icmp")
+    assert intervlan["outcome"] == "permitted"
+    assert intervlan["routing_mechanism"] == "local_router_on_a_stick"
+    assert intervlan["route_cost"] == 0
+    assert intervlan["logical_route"] == ["HRouter"]
+    assert (
+        trace_packet(
+            physical, "HStaff1", "HOp1", "icmp", disabled_links=frozenset({"link-19"})
+        )["outcome"]
+        == "unreachable"
+    )
+
+    # Server network failure: link-14 isolates all servers while router adjacencies stay healthy
+    assert (
+        trace_packet(
+            physical, "HOp1", "HTTP", "http", disabled_links=frozenset({"link-14"})
+        )["outcome"]
+        == "unreachable"
+    )
+    assert (
+        trace_packet(
+            physical,
+            "HRouter",
+            "PRouter",
+            "icmp",
+            disabled_links=frozenset({"link-14"}),
+        )["outcome"]
+        == "permitted"
+    )
+    # Individual server link failure: link-10 isolates HTTP, DNS via link-12 still works
+    assert (
+        trace_packet(
+            physical, "HOp1", "HTTP", "http", disabled_links=frozenset({"link-10"})
+        )["outcome"]
+        == "unreachable"
+    )
+    assert (
+        trace_packet(
+            physical, "HOp1", "DNS", "dns", disabled_links=frozenset({"link-10"})
+        )["outcome"]
+        == "permitted"
+    )
+
+    # Access network failure: disable trunk link-19 -> HRouter reachable, HOp1 unreachable;
+    # same-VLAN local switching HStaff1 <-> HStaff2 remains reachable.
+    depts = evaluate_departments(physical, disabled_links=frozenset({"link-19"}))
+    assert depts["hospital"]["router_reachable"] is True
+    assert depts["hospital"]["endpoint_reachable"] is False
+    assert depts["hospital"]["reachability"] == "modeled_unreachable"
+    assert (
+        trace_packet(
+            physical,
+            "HStaff1",
+            "HStaff2",
+            "icmp",
+            disabled_links=frozenset({"link-19"}),
+        )["outcome"]
+        == "permitted"
+    )
+    # Single PC link failure: link-17 isolates HOp1 while HStaff1 still reaches HTTP
+    assert (
+        trace_packet(
+            physical, "HTTP", "HOp1", "icmp", disabled_links=frozenset({"link-17"})
+        )["outcome"]
+        == "unreachable"
+    )
+    assert (
+        trace_packet(
+            physical, "HStaff1", "HTTP", "http", disabled_links=frozenset({"link-17"})
+        )["outcome"]
+        == "permitted"
+    )
+
+
+def test_acl_policies_and_static_isp_and_assumptions(physical):
+    # Permitted server flows
+    assert (
+        trace_packet(physical, "HStaff1", "DNS", "dns", "udp", 53)["outcome"]
+        == "permitted"
+    )
+    assert (
+        trace_packet(physical, "HStaff1", "HTTP", "http", "tcp", 80)["outcome"]
+        == "permitted"
+    )
+    assert (
+        trace_packet(physical, "HStaff1", "EMAIL", "smtp", "tcp", 25)["outcome"]
+        == "permitted"
+    )
+    assert (
+        trace_packet(physical, "HStaff1", "EMAIL", "pop3", "tcp", 110)["outcome"]
+        == "permitted"
+    )
+    assert trace_packet(physical, "HStaff1", "HTTP", "icmp")["outcome"] == "permitted"
+
+    # Operations VLANs allowed FTP 20 & 21; Staff VLANs denied by SERVER-ACCESS
+    for op_pc in ("HOp1", "POp1", "FOp1", "ROp1"):
+        for port, mode in ((21, "control"), (20, "active_data")):
+            res = trace_packet(physical, op_pc, "FTP", "ftp", mode, port)
+            assert res["outcome"] == "permitted"
+            assert res["acl"]["decision"] == "permit"
+
+    for staff_pc in ("HStaff1", "PStaff1", "FStaff1", "RStaff1"):
+        blocked = trace_packet(physical, staff_pc, "FTP", "ftp", "control", 21)
+        assert blocked["outcome"] == "blocked_by_acl"
+        assert blocked["acl"]["decision"] == "deny"
+        assert blocked["physical_nodes"][-1] == "CentralRouter"
+
+    # Other IP traffic to server segment is denied
+    other = trace_packet(physical, "HOp1", "HTTP", "other_ip", "tcp", 443)
+    assert other["outcome"] == "blocked_by_acl"
+    assert other["acl"]["decision"] == "deny"
+
+    # Unsupported PT-07 protocol modes
+    assert (
+        trace_packet(physical, "HOp1", "DNS", "dns", "tcp", 53)["outcome"]
+        == "unsupported"
+    )
+    assert (
+        trace_packet(physical, "HOp1", "FTP", "ftp", "passive_data")["outcome"]
+        == "unsupported"
+    )
+
+    # Reverse direction does not cross CentralRouter G0/1 outbound -> ACL not_applicable
+    rev = trace_packet(physical, "HTTP", "HOp1", "http")
+    assert rev["acl"]["decision"] == "not_applicable"
+    assert rev["outcome"] == "permitted"
+
+    # Static ISP segment
+    isp = trace_packet(physical, "HOp1", "Internet", "http")
+    assert isp["outcome"] == "permitted"
+    assert isp["routing_mechanism"] == "ospf_plus_static_default"
+    assert "ISP" in isp["physical_nodes"]
+    assert any("8.8.8.0/24" in note for note in isp["model_assumptions"])
+    assert (
+        trace_packet(
+            physical, "HOp1", "Internet", "http", disabled_links=frozenset({"link-31"})
+        )["outcome"]
+        == "unreachable"
+    )
+
+    # PT-01 disabled DHCP flagged on PStaff1, HOp2, POp2
+    for pc in ("PStaff1", "HOp2", "POp2"):
+        res = trace_packet(physical, pc, "HTTP", "http")
+        assert any("dhcp_enabled=false" in note for note in res["model_assumptions"])
+
+    # Invalid/power/unknown endpoints
+    with pytest.raises(ValueError):
+        trace_packet(physical, "Power Distribution Device0", "HTTP", "http")
+    with pytest.raises(ValueError):
+        trace_packet(physical, "HOp1", "HOp1", "http")
+    with pytest.raises(LookupError):
+        trace_packet(physical, "NoSuchDevice", "HTTP", "http")
