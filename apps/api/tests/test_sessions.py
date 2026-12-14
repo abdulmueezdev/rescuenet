@@ -1,4 +1,8 @@
 import hashlib
+import os
+import subprocess
+import sys
+from pathlib import Path
 
 import psycopg
 import pytest
@@ -9,7 +13,7 @@ from rescuenet.db import transaction
 
 def test_migration_and_roles(owner, db_urls):
     assert owner.execute("SELECT version_num FROM alembic_version").fetchone() == (
-        "0001",
+        "0002",
     )
     with psycopg.connect(db_urls[0]) as db:
         assert db.execute(
@@ -17,13 +21,66 @@ def test_migration_and_roles(owner, db_urls):
         ).fetchone() == (False, False, False)
         for table, perm in (
             ("events", "UPDATE"),
-            ("events", "DELETE"),
             ("departments", "UPDATE"),
-            ("allocations", "INSERT"),
+            ("idempotency_keys", "DELETE"),
+            ("allocations", "DELETE"),
+            ("notifications", "DELETE"),
+            ("resource_pools", "UPDATE"),
         ):
             assert not db.execute(
                 "SELECT has_table_privilege(%s,%s)", (table, perm)
             ).fetchone()[0]
+        assert db.execute("SELECT has_table_privilege('events','DELETE')").fetchone()[0]
+        assert db.execute(
+            "SELECT has_column_privilege(current_user,'allocations','units','UPDATE')"
+        ).fetchone()[0]
+        for table, column in (
+            ("notifications", "status"),
+            ("notifications", "updated_at"),
+            ("allocations", "status"),
+            ("allocations", "released_at"),
+            ("incidents", "status"),
+        ):
+            assert db.execute(
+                "SELECT has_column_privilege(current_user,%s,%s,'UPDATE')",
+                (table, column),
+            ).fetchone()[0]
+
+
+def test_upgrade_from_0001_preserves_data(upgrade_url):
+    root = Path(__file__).parents[1]
+    result = subprocess.run(
+        [sys.executable, "-m", "alembic", "upgrade", "head"],
+        cwd=root,
+        env={**os.environ, "MIGRATION_DATABASE_URL": upgrade_url},
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert result.returncode == 0, result.stderr
+    with psycopg.connect(upgrade_url) as db:
+        db.execute((root / "migrations/grants.sql").read_text())
+        assert db.execute("SELECT version_num FROM alembic_version").fetchone() == (
+            "0002",
+        )
+        row = db.execute(
+            """SELECT k.route,k.key,k.response_json,s.ordinary_commands,
+               s.version,
+               i.status FROM idempotency_keys k JOIN demo_sessions s ON s.id=k.session_id
+               JOIN incidents i ON i.session_id=s.id"""
+        ).fetchone()
+        assert row == (
+            "/api/v1/incidents",
+            "legacy",
+            {"data": {"legacy": True}},
+            500,
+            750,
+            "classified",
+        )
+        assert db.execute(
+            """SELECT character_maximum_length FROM information_schema.columns
+               WHERE table_name='idempotency_keys' AND column_name='route'"""
+        ).fetchone() == (256,)
 
 
 def test_ready_and_timeouts(app):

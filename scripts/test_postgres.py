@@ -6,10 +6,12 @@ import subprocess
 import sys
 import time
 from pathlib import Path
+from uuid import uuid4
 
 import psycopg
 from psycopg import sql
 from psycopg.conninfo import make_conninfo
+from psycopg.types.json import Jsonb
 
 ROOT = Path(__file__).resolve().parents[1]
 API = ROOT / "apps/api"
@@ -60,9 +62,45 @@ def provision(container, password):
             roles[role] = make_conninfo(admin, user=role, password=secret)
         db.execute("REVOKE ALL ON SCHEMA public FROM PUBLIC")
         db.execute("GRANT CREATE, USAGE ON SCHEMA public TO rescuenet_migrate")
-        assert db.execute("SELECT to_regclass('public.demo_sessions')").fetchone() == (
-            None,
+        db.execute("CREATE DATABASE rescuenet_upgrade_test OWNER rescuenet_migrate")
+        upgrade_owner = make_conninfo(
+            roles["rescuenet_migrate"], dbname="rescuenet_upgrade_test"
         )
+        with psycopg.connect(upgrade_owner, autocommit=True) as upgrade:
+            upgrade.execute("REVOKE ALL ON SCHEMA public FROM PUBLIC")
+            upgrade.execute("GRANT CREATE, USAGE ON SCHEMA public TO rescuenet_migrate")
+        subprocess.run(
+            [sys.executable, "-m", "alembic", "upgrade", "0001"],
+            cwd=API,
+            env={**os.environ, "MIGRATION_DATABASE_URL": upgrade_owner},
+            check=True,
+        )
+        with psycopg.connect(upgrade_owner, autocommit=True) as upgrade:
+            session = upgrade.execute(
+                """INSERT INTO demo_sessions(token_hash,seed,expires_at)
+                   VALUES(%s,42,now()+interval '1 day') RETURNING id""",
+                (secrets.token_bytes(32),),
+            ).fetchone()[0]
+            upgrade.execute(
+                """INSERT INTO resource_pools(session_id,department_id,resource_kind,capacity)
+                   VALUES(%s,'fire','fire_engine',3)""",
+                (session,),
+            )
+            incident = uuid4()
+            upgrade.execute(
+                "UPDATE demo_sessions SET version=750 WHERE id=%s", (session,)
+            )
+            upgrade.execute(
+                """INSERT INTO incidents(id,session_id,type,site,affected_count,immediate_danger,
+                   hazard_active,infrastructure_blocked,severity,score,score_breakdown,status,reported_sim_s)
+                   VALUES(%s,%s,'fire','fire',6,true,true,false,'critical',9,%s,'classified',0)""",
+                (incident, session, Jsonb([{"reason": "fire", "points": 2}])),
+            )
+            upgrade.execute(
+                """INSERT INTO idempotency_keys(session_id,route,key,request_hash,status_code,response_json,expires_at)
+                   VALUES(%s,'/api/v1/incidents','legacy',%s,201,%s,now()+interval '1 day')""",
+                (session, secrets.token_bytes(32), Jsonb({"data": {"legacy": True}})),
+            )
         subprocess.run(
             [sys.executable, "-m", "alembic", "upgrade", "head"],
             cwd=API,
@@ -70,6 +108,10 @@ def provision(container, password):
             check=True,
         )
         db.execute((API / "migrations/grants.sql").read_text())
+        db.execute(
+            "GRANT CONNECT ON DATABASE rescuenet_upgrade_test TO rescuenet_runtime"
+        )
+    roles["upgrade_owner"] = upgrade_owner
     return roles
 
 
@@ -113,7 +155,11 @@ def main():
         subprocess.run(
             [sys.executable, "-m", "pytest", "-q", *sys.argv[1:]],
             cwd=API,
-            env={**env, "RESCUENET_TEST_OWNER": roles["rescuenet_migrate"]},
+            env={
+                **env,
+                "RESCUENET_TEST_OWNER": roles["rescuenet_migrate"],
+                "RESCUENET_UPGRADE_OWNER": roles["upgrade_owner"],
+            },
             check=True,
         )
         if not sys.argv[1:]:
