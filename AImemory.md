@@ -18,15 +18,24 @@ This is the durable shared project state. Append concise entries per task; prune
 | Static PT source audit | Completed | snapshot and audit; unique IDs/endpoints checked |
 | Native network verification | Not run | PT evidence pending |
 | Repo/skills/bootstrap | M00 approved and merged | [PR 1](https://github.com/abdulmueezdev/rescuenet/pull/1) |
-| Backend and frontend | Foundation only | Flask and React M00 |
-| Database and simulation | Not started | M02–M05 |
-| Deployment and E2E | Not started | M06 |
+| Backend and frontend | M02-A in review | Flask API and approved M00 visuals |
+| Database and simulation | Verified locally on disposable PostgreSQL | [M02-A evidence](docs/M02-A.md) |
+| Deployment and E2E | Local and CI browser tests only | Hosting unverified |
 
 ### 2026-12-15 | M00 | Foundation approved
 - Private [repository](https://github.com/abdulmueezdev/rescuenet), main base `9d9f39d50156826d8643f7d42782e3fcf77535bf`, `feat/m00-foundation`, [PR 1](https://github.com/abdulmueezdev/rescuenet/pull/1). API `b0903de`, web `086800e`, [CI passed on bef059a](https://github.com/abdulmueezdev/rescuenet/actions/runs/49391900441). CTO approved head `5d4b7e19981c787d871d1a84de45bcf91960a93e` with [successful CI](https://github.com/abdulmueezdev/rescuenet/actions/runs/49392396125). Owner merged as `c7a41557c74d8bb725b7b01074b16801eee0e7d4` (CTO-08).
 - N01, U05, D01 and D02 partial. Apps, scripts, blank env template, lockfiles, workflow and [M00 evidence](docs/M00.md) added. ADR-01/02/06/08 retained. Canonical export copied by script into the API and checked byte for byte. [OpenAPI](apps/api/openapi.json) covers health, readiness and saved topology. Readiness needs a working PostgreSQL connection. No migrations, managed DB or Vercel preview.
 - Local tests passed on the feature code and clean archive. Ruff, pip check, 15 pytest, Biome, TypeScript, 5 Vitest, build, 5 Playwright including axe and all widths. See evidence for initial failures and limitations. No Reticle MCP or SkillSpector. All 15 supplied guides read, Ponytail used as text only. Tinycharts personal skill installed outside the repo. Graphify 0.9.123 refreshed on allowed sources and docs (195 nodes, 236 edges). Queries found create_app and Inventory.
 - M01 deferred pending a compatible host. M02-A authorized on feat/m02-a-emergency-engine. M02-B requires separate review. No change to PT-01 through PT-09.
+
+### 2026-12-15 | M02-A | Isolated sessions and emergency classification
+
+- Verified PR 1 merge and tree equality with the approved head. Fast-forwarded main to `c7a41557c74d8bb725b7b01074b16801eee0e7d4`. Branch `feat/m02-a-emergency-engine`, [PR 2](https://github.com/abdulmueezdev/rescuenet/pull/2). [CI passed on fe2bc55](https://github.com/abdulmueezdev/rescuenet/actions/runs/49397083597). Latest locally tested code `3e07156ad9cc5723224de23c3383f4ca9be22139`. The PR carries the review head and its CI run.
+- A01, A02, partial A03 and A06, SEC-01 and SEC-02. [Task](tasks/M02-A-EMERGENCY-ENGINE.md), roadmap, data and simulation contracts, README and [verification record](docs/M02-A.md) updated. Changes in apps/api include Alembic 0001, grants, pinned requirements, Flask modules, tests and OpenAPI. Added the disposable Docker runner, updated the Actions workflow and isolated both browser suites in apps/web. No landing page or snapshot edits.
+- PostgreSQL owns session state. Mutations use origin, CSRF, cookie, row locks, quotas and scoped receipts. Each report commits classification, pending notifications and ordered events together. No delivery, dispatch, allocation or reachability claim. Documented generator v1 and manual expiry cleanup. Runtime and migration roles separated.
+- Chisle, skill-inspector and antislop-code at the M00 hashes, Ponytail text at `c01848810e995f356b91dfcf5d1d24fa8c5dda67`. Manual audits in verification record. Graphify 0.9.123 located create_app on the initial graph. Session query had no match, so inspected sources. Local refresh on 45 allowlisted files produced 335 nodes and 623 edges. Queries for classify and scoped confirmed report and transaction dependencies. Four entry/config files needed direct inspection. No graph committed.
+- CTO-01 fresh servers, CTO-02 real readiness, CTO-03 database and transaction timeouts, CTO-04 schema checks for 12 operations, CTO-08 recorded above. Initial quota test targeted a blueprint instead of the module. Corrected the import alias and exercised the actual 100-report cap. Cleared inherited libpq settings before provisioning. Re-ran with deliberately invalid service and TTL values. 74 pytest passed on PostgreSQL 16.16, including six concurrent duplicates, injected rollback, expiry, isolation and deadline rollback. One database browser test passed. Ruff, format, pip check, Biome, TypeScript, npm audit, five Vitest, build and five foundation Playwright tests including axe passed. Original .pkt and both snapshot hashes match M00.
+- Native M01 deferred. CTO-05 through CTO-07 remain open pending descriptions and milestone mappings. No preview, production, Neon, M02-B or M03 work. Await exact-head CTO review. Only after separate authorization, address lifecycle, allocation locks, shortages and single release in M02-B.
 
 ## Append template (one per task)
 ```

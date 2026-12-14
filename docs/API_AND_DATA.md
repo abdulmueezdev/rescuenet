@@ -1,4 +1,4 @@
-# API and persistence contract | v1.0
+# API and persistence contract | v1.1
 
 All paths under `/api/v1` except public static frontend. JSON UTF-8; UTC ISO 8601 timestamps; UUIDs as strings, snake_case, enums lower-case in JSON. OpenAPI 3.1 generated/maintained by Codex and checked against tests. No raw credentials/packet exports. Session cookie is opaque random high-entropy, store SHA-256 of token server-side; DB primary IDs do not grant access. All mutable queries scoped to authenticated demo session.
 
@@ -17,8 +17,14 @@ All paths under `/api/v1` except public static frontend. JSON UTF-8; UTC ISO 860
 
 Foreign keys must enforce same-session associations (composite FKs or explicit audited transaction guard). Index incidents(session_id,status,created_at), events(session_id,event_seq), allocations(session_id,department_id,resource_kind,status). Lock session version and relevant pools in stable order before reading or writing; use DB transaction and unique constraints for concurrent idempotency. Cascading cleanup on scoped session deletion only. Seed reference rows at migration; seed pools on session creation/reset. Test with PostgreSQL, not SQLite substitutes for lock behavior. Migrations tested in preview DB, separate direct DSN; runtime pooled DSN. Limit demo sessions and records per session (initial targets 100 incidents/session, 1000 events/session, 24h expiry; adjustable after review). Expired sessions reject mutations, no automatic real-world action.
 
-## Endpoint contract
-Success envelope `{"data": ..., "meta":{"source":"simulation","request_id":"..."}}`; errors `{"error":{"code":"...","message":"...","fields":{}},"request_id":"..."}`. Static snapshot uses `source:saved_packet_tracer_snapshot`, model output uses `source:educational_simulation`. Health has no secret details.
+## Implemented in M02-A
+
+[OpenAPI](../apps/api/openapi.json) defines the 12 available operations. Public reads are health, ready and the fixed topology. Session creation is public with origin and bootstrap header checks. Session read and reset, department listing, incident list, report, generation, detail and event listing require the cookie. See [setup and request protocol](M02-A.md) for headers, quotas, replay semantics and pagination. Reachability is `unknown`. All notifications are pending. No allocation or delivery occurs.
+
+## Target endpoint contract
+
+The table includes future milestones. Topology overlays, traces, labs, dispatch, acknowledgments, retries, transitions, manual time and analytics are planned.
+Success envelope `{"data": ..., "meta":{"source":"educational_simulation","request_id":"..."}}`; errors `{"error":{"code":"...","message":"...","fields":{}},"request_id":"..."}`. Static snapshot uses `source:saved_packet_tracer_snapshot`, model output uses `source:educational_simulation`. Health has no secret details.
 
 | Method/path | Body/query | Result |
 |---|---|---|
@@ -34,7 +40,7 @@ Success envelope `{"data": ..., "meta":{"source":"simulation","request_id":"..."
 | GET /departments | — | modeled reachable status and resource capacities/availability |
 | GET /incidents | status,type,severity,cursor,limit<=50 | scoped ordered paginated list |
 | POST /incidents | type,site,affected_count,immediate_danger,hazard_active,infrastructure_blocked,description? | 201 classified incident, reasons, notification list; idempotency key |
-| POST /incidents/generate | scenario or seed/choice | 201 same contract; idempotency key |
+| POST /incidents/generate | optional scenario or seed | 201 same contract; idempotency key |
 | GET /incidents/:id | — | full detail, timeline, notifications, allocations |
 | POST /incidents/:id/dispatch | expected_version | 200 per-dept delivery, allocations where acked, shortages; repeat with fresh version |
 | POST /incidents/:id/notifications/:nid/ack | expected_version | 200 acknowledged notification |
@@ -53,6 +59,6 @@ POST `/api/v1/incidents` with `Idempotency-Key` and CSRF header:
 ```
 Score 2+2+3+2=9, critical. Required fire engines 2, rescue team 1, ambulance 1. Example response shape:
 ```json
-{"data":{"id":"<uuid>","status":"classified","severity":"critical","score":9,"score_breakdown":[{"reason":"fire","points":2},{"reason":"affected_5_19","points":2},{"reason":"immediate_danger","points":3},{"reason":"hazard_active","points":2}],"version":1,"notifications":[{"department_id":"fire","status":"pending"},{"department_id":"rescue","status":"pending"},{"department_id":"hospital","status":"pending"}]},"meta":{"source":"simulation","request_id":"<uuid>"}}
+{"data":{"id":"<uuid>","status":"classified","severity":"critical","score":9,"score_breakdown":[{"reason":"fire","points":2},{"reason":"affected_5_19","points":2},{"reason":"immediate_danger","points":3},{"reason":"hazard_active","points":2}],"version":1,"notifications":[{"department_id":"fire","status":"pending"},{"department_id":"rescue","status":"pending"},{"department_id":"hospital","status":"pending"}]},"meta":{"source":"educational_simulation","request_id":"<uuid>"}}
 ```
 Return complete DTOs in actual implementation; example abbreviated. Dispatch delivers notifications first; after acknowledgment dispatch retry allocates remaining demands. Client must invalidate related queries, display errors and handle version conflicts by refreshing rather than overwriting. No frontend-local authoritative resources or fake success responses.

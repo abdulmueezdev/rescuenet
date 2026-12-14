@@ -20,6 +20,19 @@ Incident: REPORTED → CLASSIFIED → DISPATCHING → RESPONDING → RESOLVED. O
 ## Time and generation
 Generate from seeded fixed templates (`medical_small`, `fire_multi`, `security`, `disaster_critical`); same seed, initial state, commands → identical event order and model values (DB IDs/time may differ). RNG in Python with documented algorithm/version and deterministic order. Real UTC created_at for audit; simulated seconds stored separately; each manual tick increments bounded simulated time (default 5 seconds) and optionally advances one explicit scheduled action, no background tasks. Replay consumes immutable trace, no new DB writes. Pause freezes animation only; reset clears caller's sandbox and restores seed data, not other sessions. Response-time metric = simulated first responding time minus reported simulated time for incidents that reached responding; unresolved/not responded excluded with count; no promise of real times.
 
+### M02-A generator v1
+
+For `POST /incidents/generate` with `{}`, encode `rescuenet-v1:{seed}:{index}` as UTF-8 using decimal integers without padding. Take the first byte of SHA-256 modulo four and select the corresponding row below, starting at zero. A supplied `seed` uses index zero for this request. A supplied `scenario` chooses a row directly. Each committed generation advances the session index once, including explicit selections. Reports, failed requests and retries leave it unchanged. Reset restores index zero with the original session seed.
+
+| Scenario | Type | Site | Count | Danger | Active hazard | Blocked | Score |
+|---|---|---|---:|---|---|---|---:|
+| medical_small | medical | hospital | 1 | no | no | no | 2 |
+| fire_multi | fire | hospital | 6 | yes | yes | no | 9 |
+| security | security | police | 3 | yes | no | no | 5 |
+| disaster_critical | disaster | rescue | 20 | yes | yes | yes | 11 |
+
+The primary departments in this order are Hospital, Fire, Police and Rescue. The generator emits fictional inputs only. The same classifier handles manual and generated reports. M02-A ends with classification, pending notifications and two ordered events.
+
 ## Graph and routing
 Input canonical snapshot: validate version, unique node/link IDs, endpoints, 34 links and hash; exclude isolated auxiliary power nodes. Session overlay `disabled_link_ids`, optional disabled device IDs if implemented, topology revision. Physical graph supports visualization and link-state toggles; not every physical connection is a valid L3 forwarding path. Build explicit L3 graph of router-to-router adjacencies: routers Central/H/P/F/R via shared backbone VLAN 100 only when corresponding uplinks and CentralSwitch path are active; model as broadcast network pseudo-node or clique with route expansion via switch. Direct H–P and F–R links cost 100 (observed); transit cost derive from recorded `show ip ospf interface` when available; until then use equal illustrative cost 1 and label. Use positive edge weights, heap Dijkstra with stable lexical tie break. Return nodes/links, cost, candidate path, unreachable reason, revision, model kind; source or dest site reachability includes local access and router. Model simple shortest paths, not IOS convergence, DR election, LSA aging, packet loss, full routing table or ACL emulator. Do not calculate default routes via ISP as if OSPF. For ISP trace add central static next hop and simulated PAT stage; no external network call. Show path switch hops, but cost at L3 segment granularity. If CentralSwitch or CentralRouter lost, services cannot be reached through backup pair alone. Evidence of actual failover comes from native PT. Include a route table exercise showing why OSPF beats AD150 static when same prefix exists; distinguish administrative distance from path cost.
 
