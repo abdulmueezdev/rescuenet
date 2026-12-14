@@ -2,7 +2,15 @@ from itertools import product
 
 import pytest
 
-from rescuenet.domain import SCENARIOS, classify, generate
+from rescuenet.domain import (
+    SCENARIOS,
+    STATES,
+    TERMINAL,
+    TRANSITIONS,
+    classify,
+    generate,
+    transition,
+)
 
 BASE = generate(1, 0, "medical_small")[1]
 
@@ -117,3 +125,15 @@ def test_scenarios():
     for field in BASE:
         with pytest.raises(ValueError):
             classify({k: v for k, v in BASE.items() if k != field})
+
+
+def test_lifecycle_policy_accepts_only_documented_transitions():
+    for current, targets in TRANSITIONS.items():
+        for target in targets:
+            assert transition(current, target, ready=target == "responding") == target
+        for target in set(STATES) - set(targets):
+            with pytest.raises(ValueError):
+                transition(current, target, ready=True)
+    assert TERMINAL == ("resolved", "cancelled")
+    with pytest.raises(ValueError):
+        transition("dispatching", "responding")
