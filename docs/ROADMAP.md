@@ -31,14 +31,14 @@ Visual excellence must not postpone network and backend correctness. Optional is
 | Finding | Definition and milestone |
 |---|---|
 | CTO-05 | Modularize growing frontend feature code during M04. |
-| CTO-06 | Preserve reviewed topology provenance, hash and revision handling during M03-A. |
+| CTO-06 | Resolved in M03-A (`feat/m03-a-network-simulation`): `GET /topology` preserves `saved_packet_tracer_snapshot`; `GET /topology/state` and `POST /network/trace` expose snapshot provenance, model provenance and `topology_revision`. |
 | CTO-07 | Verify paired frontend, API and database Vercel deployment during M06. |
 | CTO-09 | M02-B canonical, bounded idempotency route identity; migrate without losing M02-A receipts. |
 | CTO-10 | M02-B invalidate stale mutation receipts on reset; keep session, event and future topology revisions monotonic. |
 | CTO-11 | Add migration-aware readiness before public deployment. |
 | CTO-12 | M02-B reserve bounded terminal/release/reset capacity so ordinary quotas cannot strand allocations. |
 | CTO-13 | Add bounded expired-session cleanup and public traffic protection before deployment. |
-| CTO-14 | Require complete auth, origin, CSRF, version, idempotency and quota middleware for PATCH routes during M03-A. |
+| CTO-14 | Resolved in M03-A (`feat/m03-a-network-simulation`): `scoped()` and `query_params()` enforce auth, origin, CSRF, idempotency, revision, quota and rollback identically on `PATCH` and `POST`. |
 | CTO-15 | Resolved in M02-B-R1 (`PR #3`): reset ordinary `writes` counter to 1 on fixed 60-second window rollover atomically under the session row lock. |
-| CTO-16 | During M03-A, ensure route identity includes actual non-UUID path parameters such as link IDs and distinguishes operations appropriately while preserving existing receipt compatibility. |
-| CTO-17 | During M03-A, reset must restore the default topology, invalidate old mutation receipts and advance the topology revision so stale commands cannot become valid again. |
+| CTO-16 | Resolved in M03-A (`feat/m03-a-network-simulation`): `route_identity()` substitutes non-UUID path parameters and prefixes non-`POST` methods while preserving existing `POST` receipt compatibility. |
+| CTO-17 | Resolved in M03-A (`feat/m03-a-network-simulation`): `reset()` clears caller's `topology_overrides`, advances `topology_revision` monotonically, tombstones prior receipts and serializes with `PATCH`. |
