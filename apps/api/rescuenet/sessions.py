@@ -63,11 +63,26 @@ def csrf(token):
     return hmac.digest(token.encode(), b"rescuenet-csrf-v1", "sha256").hex()
 
 
+def unique_fields(pairs):
+    obj = dict(pairs)
+    if len(obj) != len(pairs):
+        raise ValueError("Duplicate JSON field")
+    return obj
+
+
+def invalid_constant(value):
+    raise ValueError("Non-finite JSON number")
+
+
 def read_body():
     if request.mimetype != "application/json":
         raise Problem(415, "json_required", "Send application/json.")
     try:
-        data = json.loads(request.get_data())
+        data = json.loads(
+            request.get_data().decode("utf-8"),
+            object_pairs_hook=unique_fields,
+            parse_constant=invalid_constant,
+        )
     except ValueError, RecursionError:
         raise Problem(400, "invalid_json", "Malformed JSON.") from None
     if not isinstance(data, dict):
@@ -282,8 +297,12 @@ def current(conn, session):
 @api.post("/session/reset")
 @scoped
 def reset(conn, session, body):
-    if set(body) != {"expected_version"} or type(body["expected_version"]) is not int:
-        invalid("Supply expected_version as an integer.")
+    if (
+        set(body) != {"expected_version"}
+        or type(body["expected_version"]) is not int
+        or body["expected_version"] < 0
+    ):
+        invalid("Supply expected_version as a nonnegative integer.")
     if body["expected_version"] != session["version"]:
         raise Problem(409, "stale_version", "Refresh the session before resetting.")
     sid = session["id"]

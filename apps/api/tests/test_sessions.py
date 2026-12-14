@@ -125,3 +125,41 @@ def test_pools_and_reset(start, owner):
         == 409
     )
     assert client.get(BASE + "/departments").json["data"] == rows
+
+
+def test_ambiguous_commands_rejected(start):
+    client, session = start()
+    url = BASE + "/session/reset"
+    opts = headers(session["csrf_token"])
+    for raw in (
+        b'{"expected_version":1,"expected_version":0}',
+        b'{"expected_version":NaN}',
+        b'{"expected_version":"\xff"}',
+    ):
+        assert (
+            client.post(
+                url, data=raw, headers=opts, content_type="application/json"
+            ).status_code
+            == 400
+        )
+    for bad in (False, -1, 1.0):
+        assert (
+            client.post(url, json={"expected_version": bad}, headers=opts).status_code
+            == 422
+        )
+    assert client.get(BASE + "/session").json["data"] == session
+
+
+def test_transaction_budget_rolls_back(start, monkeypatch):
+    client, session = start()
+    times = iter((0, 8))
+    with monkeypatch.context() as patch:
+        patch.setattr("rescuenet.db.monotonic", lambda: next(times))
+        result = client.post(
+            BASE + "/incidents/generate",
+            json={},
+            headers=headers(session["csrf_token"]),
+        )
+    assert result.status_code == 503
+    assert client.get(BASE + "/session").json["data"] == session
+    assert client.get(BASE + "/events").json["data"]["items"] == []
