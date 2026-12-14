@@ -108,15 +108,15 @@ def seed_value(value):
     return value
 
 
-def authenticated(conn, write=False, optional=False, require_csrf=False):
+def authenticated(conn, write=False, optional=False, require_csrf=False, lock_row=True):
     token = request.cookies.get(COOKIE, "")
     row = None
     if re.fullmatch(r"[A-Za-z0-9_-]{43}", token):
         # Serialize commands per caller, including the receipt lookup and reset.
-        lock = "FOR UPDATE" if write else "FOR SHARE"
+        lock = (" FOR UPDATE" if write else " FOR SHARE") if lock_row else ""
         row = run(
             conn,
-            "SELECT * FROM demo_sessions WHERE token_hash=:digest " + lock,
+            "SELECT * FROM demo_sessions WHERE token_hash=:digest" + lock,
             digest=hashlib.sha256(token.encode()).digest(),
         ).one_or_none()
     if row is None or row["expires_at"] <= datetime.now(UTC):
@@ -300,7 +300,9 @@ def scoped(fn=None, *, emergency=None, read_only=False):
             with transaction() as conn:
                 if read_only:
                     conn.exec_driver_sql("SET TRANSACTION READ ONLY")
-                    session = authenticated(conn, False, require_csrf=True)
+                    session = authenticated(
+                        conn, False, require_csrf=True, lock_row=False
+                    )
                     body = read_body()
                     return success(fn(conn, session, body=body, **kwargs))
                 session = authenticated(conn, mutating)
