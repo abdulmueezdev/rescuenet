@@ -7,7 +7,7 @@ test('a browser owns its cookie and its persisted synthetic reports', async ({
 }) => {
   await page.goto('/')
   await expect(page.getByRole('status', { name: 'API health' })).toHaveText('API online')
-  const id = await page.evaluate(async () => {
+  const journey = await page.evaluate(async () => {
     const ready = await fetch('/api/v1/ready')
     if (ready.status !== 200) throw new Error('PostgreSQL unavailable')
     async function post(path: string, csrf: string, body: object) {
@@ -25,20 +25,71 @@ test('a browser owns its cookie and its persisted synthetic reports', async ({
     }
     const session = await post('sessions', 'create', { seed: 42 })
     const report = await post('incidents/generate', session.csrf_token, { scenario: 'fire_multi' })
-    return report.id as string
+    const dispatchResponse = await fetch(`/api/v1/incidents/${report.id}/dispatch`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-CSRF-Token': session.csrf_token,
+        'Idempotency-Key': crypto.randomUUID(),
+      },
+      body: JSON.stringify({ expected_version: report.version }),
+    })
+    const dispatch = await dispatchResponse.json()
+    if (dispatchResponse.status !== 200) throw new Error('Dispatch command failed')
+    const notification = report.notifications[0]
+    const ackResponse = await fetch(
+      `/api/v1/incidents/${report.id}/notifications/${notification.id}/ack`,
+      {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-CSRF-Token': session.csrf_token,
+          'Idempotency-Key': crypto.randomUUID(),
+        },
+        body: JSON.stringify({ expected_version: dispatch.data.version }),
+      },
+    )
+    const acknowledgment = await ackResponse.json()
+    const current = await (await fetch('/api/v1/session')).json()
+    const stepResponse = await fetch('/api/v1/simulation/step', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-CSRF-Token': session.csrf_token,
+        'Idempotency-Key': crypto.randomUUID(),
+      },
+      body: JSON.stringify({ expected_version: current.data.version, seconds: 1 }),
+    })
+    const step = await stepResponse.json()
+    if (stepResponse.status !== 200) throw new Error('Manual clock step failed')
+    return {
+      incidentId: report.id as string,
+      dispatch: dispatch.data,
+      acknowledgment: { status: ackResponse.status, body: acknowledgment },
+      step: step.data,
+    }
   })
+  expect(journey.dispatch.status).toBe('dispatching')
+  expect(
+    journey.dispatch.resources.every(
+      (item: { newly_allocated_units: number }) => item.newly_allocated_units === 0,
+    ),
+  ).toBe(true)
+  expect(journey.acknowledgment.status).toBe(409)
+  expect(journey.acknowledgment.body.error.code).toBe('notification_not_delivered')
+  expect(journey.step.sim_time_s).toBe(1)
   const cookies = await page.context().cookies()
   expect(cookies.find((c) => c.name === 'rescuenet')?.httpOnly).toBe(true)
   await page.reload()
   const detail = await page.evaluate(
     async (incidentId) => (await fetch(`/api/v1/incidents/${incidentId}`)).json(),
-    id,
+    journey.incidentId,
   )
   expect(detail.data).toMatchObject({
-    id,
+    id: journey.incidentId,
     severity: 'critical',
     score: 9,
-    status: 'classified',
+    status: 'dispatching',
     allocations: [],
   })
   const other = await browser.newPage({ baseURL })
@@ -56,7 +107,7 @@ test('a browser owns its cookie and its persisted synthetic reports', async ({
       })
       if (start.status !== 201) throw new Error('Second session unavailable')
       return (await fetch(`/api/v1/incidents/${incidentId}`)).status
-    }, id)
+    }, journey.incidentId)
     expect(status).toBe(404)
   } finally {
     await other.close()
