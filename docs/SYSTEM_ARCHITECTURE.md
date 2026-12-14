@@ -68,7 +68,7 @@ The canonical JSON lives under `network/`. Use a scripted checked copy into the 
 ## Request flow
 1. Browser starts isolated anonymous demo session, server issues high-entropy opaque cookie or same-origin proxy token. Session ownership is verified per request; do not put bearer in URL or localStorage.
 2. Valid incident request and idempotency key → transaction → classification + event + department notification rows → response.
-3. Dispatch command reads immutable graph + session overlay; chooses eligible units, locks inventory rows in deterministic order, verifies capacity, writes allocations and event, commits atomically. UI refreshes.
+3. M02-B dispatch command considers only already acknowledged notifications, locks the session and resource pools in deterministic order, derives availability from active allocation rows, records any partial allocations/shortages and commits lifecycle/resource events atomically. M03 adds graph-based delivery and reachability before a notification can become eligible. UI refreshes.
 4. Browser polls only while visible (target 5s for command center, disable when hidden); no always-running jobs, shared process state or WebSocket assumption. Manual step is persisted and bounded. Cold start may increase latency; UI handles retries.
 
 ## Data flow and security
