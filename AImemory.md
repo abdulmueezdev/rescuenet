@@ -2,7 +2,7 @@
 
 This is the durable shared project state. Append concise entries per task; prune superseded details into ADR links, never delete unresolved decisions. No private credentials, personal data, private reasoning, copied external skill packs or full logs. Treat claims as evidence-labelled. Read at start and update before each PR.
 
-## Current status | 2026-12-15
+## CTO baseline before implementation | 2026-12-15
 - Project: RescueNet, university CN project. All five member workstreams in scope. User owns repo/release; CTO plans/reviews; Codex implements; user executes native Packet Tracer where Codex cannot.
 - Inputs read: proposal screenshot, team assignment, Slush design source, 15-skill Antigravity guide, `cnproject.pkt` (authenticated offline decode). User prefers Graphify + Ponytail + Chisle; reference repos in docs/RESEARCH.md; local skill paths are claimed by supplied guide, not confirmed in Codex.
 - Source PT version 9.0.1.0858, 36 devices / 34 copper links; 33 networking nodes, 3 auxiliary power. SHA `2bf38805c02801c3adcd8134d305d4dd4531776e737d99e37d3c0a85f6affd1d`. Eight VLANs /24, four site routers, core, ISP and servers. Sanitized canonical JSON extracted; no raw XML in package. All 34 saved functional flags true; not proof of runtime.
@@ -17,9 +17,16 @@ This is the durable shared project state. Append concise entries per task; prune
 | Requirements/architecture/design | Baseline authored | PRD, DESIGN, docs |
 | Static PT source audit | Completed | snapshot and audit; unique IDs/endpoints checked |
 | Native network verification | Not run | PT evidence pending |
-| Repo/skills/bootstrap | Not started | M00 |
-| Backend, frontend, DB, simulation | Not started | M02–M05 |
+| Repo/skills/bootstrap | M00 in review | [PR 1](https://github.com/abdulmueezdev/rescuenet/pull/1) |
+| Backend and frontend | Foundation only | Flask and React M00 |
+| Database and simulation | Not started | M02–M05 |
 | Deployment and E2E | Not started | M06 |
+
+### 2026-12-15 | M00 | Foundation in review
+- Private [repository](https://github.com/abdulmueezdev/rescuenet), main base `9d9f39d50156826d8643f7d42782e3fcf77535bf`, `feat/m00-foundation`, [PR 1](https://github.com/abdulmueezdev/rescuenet/pull/1). API `b0903de`, web `086800e`, [CI passed on bef059a](https://github.com/abdulmueezdev/rescuenet/actions/runs/49391900441). Check current PR head before accepting.
+- N01, U05, D01 and D02 partial. Apps, scripts, blank env template, lockfiles, workflow and [M00 evidence](docs/M00.md) added. ADR-01/02/06/08 retained. Canonical export copied by script into the API and checked byte for byte. [OpenAPI](apps/api/openapi.json) covers health, readiness and saved topology. Readiness needs a working PostgreSQL connection. No migrations, managed DB or Vercel preview.
+- Local tests passed on the feature code and clean archive. Ruff, pip check, 15 pytest, Biome, TypeScript, 5 Vitest, build, 5 Playwright including axe and all widths. See evidence for initial failures and limitations. No Reticle MCP or SkillSpector. All 15 supplied guides read, Ponytail used as text only. Tinycharts personal skill installed outside the repo. Graphify 0.9.123 refreshed on allowed sources and docs (195 nodes, 236 edges). Queries found create_app and Inventory.
+- Await CTO review. M01 native evidence still needs a compatible environment. M02 PostgreSQL work requires separate authorization. No change to PT-01 through PT-09.
 
 ## Append template (one per task)
 ```

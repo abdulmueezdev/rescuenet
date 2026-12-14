@@ -1,6 +1,6 @@
-# RescueNet | CTO baseline v1.0
+# RescueNet | M00 foundation
 
-**Date:** 2026-12-15 · **Status:** Architecture and source audit completed; implementation not started or verified.  
+**Date:** 2026-12-15 · **Status:** Foundation in review. Native connectivity and deployment remain unverified.
 **Purpose:** University Computer Networks project, synthetic emergency response simulator and interactive networking lab. Not a real emergency service.
 
 Start with this file, `AGENTS.md`, `AImemory.md`, and `tasks/M00-FOUNDATION.md`. All requirements marked P0 must pass before final submission. The user owns the repository and release; CTO defines requirements and reviews; Codex writes and tests code. The five assigned workstreams are all in scope, not five independent products.
@@ -24,11 +24,41 @@ Start with this file, `AGENTS.md`, `AImemory.md`, and `tasks/M00-FOUNDATION.md`.
 | [M00](tasks/M00-FOUNDATION.md) | First bounded assignment for Codex |
 | [Topology snapshot](network/topology.snapshot.json) | Sanitized data extracted from supplied .pkt; not live telemetry |
 
-## Getting started
-1. Extract this folder into your project workspace. Preserve your existing code and Git history; do not overwrite a conflicting file without reviewing its diff. Keep the original `cnproject.pkt` unchanged in a local private folder; use a copy for Packet Tracer edits. It was not copied into this package because it contains saved account/configuration metadata. The included JSON is safe-by-design allowlisted data, not raw XML.
-2. Keep `docs/reference/` as local references until you decide whether publication is appropriate (the orchestrator guide contains local machine paths). Use a private repository initially. Do not commit raw paid skill packs or credentials.
-3. Give Codex `tasks/M00-FOUNDATION.md`. It must locate the repo and skills, produce inventory/evidence and an initial preview, then push a feature branch and return a PR URL and exact head SHA. Do not grant it access to unrelated repositories or production secrets.
-4. Return the PR URL to the CTO for review. GitHub connection search found no installed repository named RescueNet on 2026-12-15; no remote was changed by this package.
+## Run M00 locally
+
+Use Linux, Python 3.14.4, pip 22.3+ with the `--python` option, Node 24.18.0 and npm 11.16.0. From this repository, start Flask in one terminal.
+
+```bash
+./scripts/setup.sh
+source .venv/bin/activate
+cd apps/api
+python -m flask --app app run --no-reload
+```
+
+In a second terminal, run `cd apps/web && npm run dev -- --host 127.0.0.1 --strictPort`. Open [the web app](http://127.0.0.1:5173/) or [Flask health](http://127.0.0.1:5000/api/v1/health). Vite proxies `/api` to Flask. The network inventory loads the saved snapshot without a database. API online means the process responded to a health request. It says nothing about database or device connectivity.
+
+Leave the environment blank for M00. The [environment template](.env.example) reserves names for future stages. Only the Flask process reads `DATABASE_URL` here. Without it, readiness returns HTTP 503. A configured database must respond to `SELECT 1` and the snapshot must load for HTTP 200. There are no migrations or dispatch endpoints. See the [current OpenAPI contract](apps/api/openapi.json) and [future design](docs/API_AND_DATA.md).
+
+## Verify
+
+From the root after setup, leave port 4173 free. Playwright can start Flask on port 5000 or reuse the local instance with no database configured. The browser installation command is only needed if Playwright's matching Chromium shell is absent.
+
+```bash
+source .venv/bin/activate
+ruff check apps/api scripts
+ruff format --check apps/api scripts
+(cd apps/api && python -m pytest -q)
+cd apps/web
+npm audit --audit-level=high
+npm run lint
+npm run typecheck
+npm test
+npm run build
+./node_modules/.bin/playwright install --only-shell chromium
+npm run e2e
+```
+
+The [M00 record](docs/M00.md) links test evidence and describes the security review. The original Packet Tracer file, proposal photo, local guides, generated graph, browser state and credentials stay outside Git. After an approved snapshot revision, review the sanitized diff and provenance, update expected digests and invariants, then run `python3 scripts/sync_snapshot.py` from the root. Commit both identical JSON files together. Restart Flask after changes.
 
 ## Evidence language
 **Observed** = extracted from supplied file or inspected source. **Proposed** = design decision. **Simulated** = model output, not measurements. **Verified** = a specific runtime test with evidence. Never conflate the four.
