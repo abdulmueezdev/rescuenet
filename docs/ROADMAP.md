@@ -38,3 +38,6 @@ Visual excellence must not postpone network and backend correctness. Optional is
 | CTO-12 | M02-B reserve bounded terminal/release/reset capacity so ordinary quotas cannot strand allocations. |
 | CTO-13 | Add bounded expired-session cleanup and public traffic protection before deployment. |
 | CTO-14 | Require complete auth, origin, CSRF, version, idempotency and quota middleware for future PATCH routes during M03. |
+| CTO-15 | Resolved in M02-B-R1 (`PR #3`): reset ordinary `writes` counter to 1 on fixed 60-second window rollover atomically under the session row lock. |
+| CTO-16 | During M03, ensure route identity includes actual non-UUID path parameters such as link IDs and distinguishes operations appropriately while preserving existing receipt compatibility. |
+| CTO-17 | During M03, reset must restore the default topology, invalidate old mutation receipts and advance the topology revision so stale commands cannot become valid again. |
