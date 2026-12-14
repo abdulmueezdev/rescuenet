@@ -13,6 +13,7 @@ from psycopg.types.json import Jsonb
 
 from .db import run, transaction
 from .domain import MAX_SEED, POOLS
+from .network_model import evaluate_departments
 
 api = Blueprint("api", __name__, url_prefix="/api/v1")
 COOKIE = "rescuenet"
@@ -107,7 +108,7 @@ def seed_value(value):
     return value
 
 
-def authenticated(conn, write=False, optional=False):
+def authenticated(conn, write=False, optional=False, require_csrf=False):
     token = request.cookies.get(COOKIE, "")
     row = None
     if re.fullmatch(r"[A-Za-z0-9_-]{43}", token):
@@ -123,7 +124,7 @@ def authenticated(conn, write=False, optional=False):
             return None
         raise Problem(401, "unauthorized", "Start a new demo session.")
     if (
-        write
+        (write or require_csrf)
         and not optional
         and not hmac.compare_digest(
             request.headers.get("X-CSRF-Token", "").encode(), csrf(token).encode()
@@ -169,7 +170,9 @@ def fingerprint(body):
 def route_identity():
     rule = request.url_rule.rule
     for name, value in (request.view_args or {}).items():
-        rule = rule.replace(f"<uuid:{name}>", str(value))
+        rule = re.sub(rf"<(?:[^:>]+:)?{re.escape(name)}>", str(value), rule)
+    if request.method != "POST":
+        return f"{request.method} {rule}"
     return rule
 
 
@@ -286,17 +289,22 @@ def start():
     return response, 201
 
 
-def scoped(fn=None, *, emergency=None):
+def scoped(fn=None, *, emergency=None, read_only=False):
     def decorate(fn):
         @wraps(fn)
         def handle(**kwargs):
-            write = request.method == "POST"
-            if write:
+            mutating = request.method in ("POST", "PATCH") and not read_only
+            if mutating or read_only:
                 check_origin()
             require_database()
             with transaction() as conn:
-                session = authenticated(conn, write)
-                if not write:
+                if read_only:
+                    conn.exec_driver_sql("SET TRANSACTION READ ONLY")
+                    session = authenticated(conn, False, require_csrf=True)
+                    body = read_body()
+                    return success(fn(conn, session, body=body, **kwargs))
+                session = authenticated(conn, mutating)
+                if not mutating:
                     return success(fn(conn, session, **kwargs))
                 body = read_body()
                 key = request_key()
@@ -372,6 +380,7 @@ def reset(conn, session, body):
     run(conn, "DELETE FROM incidents WHERE session_id=:sid", sid=sid)
     run(conn, "DELETE FROM events WHERE session_id=:sid", sid=sid)
     run(conn, "DELETE FROM resource_pools WHERE session_id=:sid", sid=sid)
+    run(conn, "DELETE FROM topology_overrides WHERE session_id=:sid", sid=sid)
     seed_pools(conn, sid)
     run(
         conn,
@@ -380,7 +389,8 @@ def reset(conn, session, body):
     )
     row = run(
         conn,
-        """UPDATE demo_sessions SET sim_time_s=0,generated=0
+        """UPDATE demo_sessions SET sim_time_s=0,generated=0,
+                    topology_revision=topology_revision+1
                     WHERE id=:sid RETURNING *""",
         sid=sid,
     ).one()
@@ -390,6 +400,18 @@ def reset(conn, session, body):
 @api.get("/departments")
 @scoped
 def departments(conn, session):
+    net = current_app.extensions.get("network")
+    if net is None:
+        raise Problem(503, "snapshot_unavailable", "Saved topology unavailable.")
+    disabled = frozenset(
+        row["link_id"]
+        for row in run(
+            conn,
+            "SELECT link_id FROM topology_overrides WHERE session_id=:sid AND disabled",
+            sid=session["id"],
+        )
+    )
+    reach = evaluate_departments(net, disabled, session["topology_revision"])
     rows = run(
         conn,
         """SELECT d.*,p.resource_kind,p.capacity,
@@ -399,4 +421,4 @@ def departments(conn, session):
          WHERE p.session_id=:sid GROUP BY d.id,p.resource_kind,p.capacity ORDER BY d.id""",
         sid=session["id"],
     )
-    return [dict(row, reachability="unknown") for row in rows]
+    return [{**row, **reach[row["id"]]} for row in rows]

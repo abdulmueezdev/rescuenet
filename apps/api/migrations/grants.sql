@@ -1,5 +1,6 @@
 GRANT USAGE ON SCHEMA public TO rescuenet_runtime;
-GRANT SELECT ON departments, topology_overrides TO rescuenet_runtime;
+GRANT SELECT ON departments TO rescuenet_runtime;
+GRANT SELECT, INSERT, UPDATE (disabled), DELETE ON topology_overrides TO rescuenet_runtime;
 -- Reset deletes only the authenticated session's event rows; incident rows cascade their timeline.
 GRANT SELECT, INSERT, DELETE ON events TO rescuenet_runtime;
 GRANT SELECT, INSERT, UPDATE (status, updated_at) ON notifications TO rescuenet_runtime;
