@@ -2,7 +2,9 @@ import hashlib
 import os
 import subprocess
 import sys
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
+from threading import Barrier
 
 import psycopg
 import pytest
@@ -220,3 +222,253 @@ def test_transaction_budget_rolls_back(start, monkeypatch):
     assert result.status_code == 503
     assert client.get(BASE + "/session").json["data"] == session
     assert client.get(BASE + "/events").json["data"]["items"] == []
+
+
+def _quota_row(owner, sid):
+    return owner.execute(
+        "SELECT version,ordinary_commands,writes,window_start FROM demo_sessions WHERE id=%s",
+        (sid,),
+    ).fetchone()
+
+
+def test_rate_limit_window_rollover_and_invariants(start, owner, monkeypatch):
+    client, session = start()
+    sid, csrf = session["id"], session["csrf_token"]
+    owner.execute(
+        "UPDATE demo_sessions SET ordinary_commands=119,writes=119,window_start=now() WHERE id=%s",
+        (sid,),
+    )
+    _, _, _, initial_start = _quota_row(owner, sid)
+
+    ok_120 = client.post(
+        BASE + "/simulation/step",
+        json={"expected_version": 0, "seconds": 1},
+        headers=headers(csrf),
+    )
+    assert ok_120.status_code == 200
+    assert _quota_row(owner, sid) == (1, 120, 120, initial_start)
+
+    blocked_121 = client.post(
+        BASE + "/simulation/step",
+        json={"expected_version": 1, "seconds": 1},
+        headers=headers(csrf),
+    )
+    assert blocked_121.status_code == 429
+    assert blocked_121.headers["Retry-After"] == "60"
+    assert _quota_row(owner, sid) == (1, 120, 120, initial_start)
+
+    owner.execute(
+        "UPDATE demo_sessions SET window_start=now()-interval '61 seconds' WHERE id=%s",
+        (sid,),
+    )
+    _, _, _, expired_start = _quota_row(owner, sid)
+    first_in_new = client.post(
+        BASE + "/simulation/step",
+        json={"expected_version": 1, "seconds": 1},
+        headers=headers(csrf, key="rollover-first"),
+    )
+    assert first_in_new.status_code == 200
+    version, ordinary, writes, rolled_start = _quota_row(owner, sid)
+    assert (version, ordinary, writes) == (2, 121, 1)
+    assert rolled_start > expired_start
+
+    second_in_new = client.post(
+        BASE + "/simulation/step",
+        json={"expected_version": 2, "seconds": 1},
+        headers=headers(csrf),
+    )
+    assert second_in_new.status_code == 200
+    assert _quota_row(owner, sid) == (3, 122, 2, rolled_start)
+
+    replay_first = client.post(
+        BASE + "/simulation/step",
+        json={"expected_version": 1, "seconds": 1},
+        headers=headers(csrf, key="rollover-first"),
+    )
+    assert replay_first.status_code == 200
+    assert replay_first.json["data"] == first_in_new.json["data"]
+    assert _quota_row(owner, sid) == (3, 122, 2, rolled_start)
+
+    owner.execute(
+        "UPDATE demo_sessions SET writes=120,window_start=now() WHERE id=%s",
+        (sid,),
+    )
+    _, _, _, saturated_start = _quota_row(owner, sid)
+    replay_at_cap = client.post(
+        BASE + "/simulation/step",
+        json={"expected_version": 1, "seconds": 1},
+        headers=headers(csrf, key="rollover-first"),
+    )
+    assert replay_at_cap.status_code == 200
+    assert replay_at_cap.json["data"] == first_in_new.json["data"]
+    assert _quota_row(owner, sid) == (3, 122, 120, saturated_start)
+
+    owner.execute(
+        "UPDATE demo_sessions SET writes=120,window_start=now()-interval '61 seconds' WHERE id=%s",
+        (sid,),
+    )
+    before_failed = _quota_row(owner, sid)
+    assert (
+        client.post(
+            BASE + "/simulation/step",
+            json={"expected_version": 0, "seconds": 1},
+            headers=headers(csrf),
+        ).status_code
+        == 409
+    )
+    assert _quota_row(owner, sid) == before_failed
+    assert (
+        client.post(
+            BASE + "/simulation/step",
+            json={"expected_version": 3, "seconds": 999},
+            headers=headers(csrf),
+        ).status_code
+        == 422
+    )
+    assert _quota_row(owner, sid) == before_failed
+
+    with monkeypatch.context() as patch:
+        patch.setattr(
+            "rescuenet.incidents.append_event",
+            lambda *args, **kwargs: (_ for _ in ()).throw(
+                psycopg.OperationalError("injected rollover failure")
+            ),
+        )
+        rolled_back = client.post(
+            BASE + "/simulation/step",
+            json={"expected_version": 3, "seconds": 1},
+            headers=headers(csrf),
+        )
+    assert rolled_back.status_code == 503
+    assert _quota_row(owner, sid) == before_failed
+
+    owner.execute(
+        "UPDATE demo_sessions SET ordinary_commands=500,writes=120,window_start=now()-interval '61 seconds' WHERE id=%s",
+        (sid,),
+    )
+    _, _, _, capped_start = _quota_row(owner, sid)
+    lifetime_blocked = client.post(
+        BASE + "/simulation/step",
+        json={"expected_version": 3, "seconds": 1},
+        headers=headers(csrf),
+    )
+    assert lifetime_blocked.status_code == 429
+    assert _quota_row(owner, sid) == (3, 500, 120, capped_start)
+
+
+def test_recovery_preserves_ordinary_quota_and_window(start, owner):
+    client, session = start()
+    sid, csrf = session["id"], session["csrf_token"]
+    created = client.post(BASE + "/incidents/generate", json={}, headers=headers(csrf))
+    assert created.status_code == 201
+    incident_id = created.json["data"]["id"]
+
+    owner.execute(
+        "UPDATE demo_sessions SET ordinary_commands=500,writes=120,window_start=now()-interval '61 seconds' WHERE id=%s",
+        (sid,),
+    )
+    _, _, _, expired_start = _quota_row(owner, sid)
+    assert (
+        client.post(
+            BASE + "/simulation/step",
+            json={"expected_version": 1, "seconds": 1},
+            headers=headers(csrf),
+        ).status_code
+        == 429
+    )
+
+    cancelled = client.post(
+        BASE + f"/incidents/{incident_id}/transition",
+        json={"expected_version": 1, "target": "cancelled"},
+        headers=headers(csrf),
+    )
+    assert cancelled.status_code == 200
+    assert _quota_row(owner, sid) == (2, 500, 120, expired_start)
+
+    reset_expired = client.post(
+        BASE + "/session/reset",
+        json={"expected_version": 2},
+        headers=headers(csrf),
+    )
+    assert reset_expired.status_code == 200
+    assert _quota_row(owner, sid) == (3, 500, 120, expired_start)
+
+    c2, s2 = start()
+    sid2, csrf2 = s2["id"], s2["csrf_token"]
+    owner.execute(
+        "UPDATE demo_sessions SET ordinary_commands=120,writes=120,window_start=now() WHERE id=%s",
+        (sid2,),
+    )
+    _, _, _, active_start = _quota_row(owner, sid2)
+    assert (
+        c2.post(
+            BASE + "/simulation/step",
+            json={"expected_version": 0, "seconds": 1},
+            headers=headers(csrf2),
+        ).status_code
+        == 429
+    )
+    reset_active = c2.post(
+        BASE + "/session/reset",
+        json={"expected_version": 0},
+        headers=headers(csrf2),
+    )
+    assert reset_active.status_code == 200
+    assert _quota_row(owner, sid2) == (1, 120, 120, active_start)
+
+
+def test_concurrent_window_boundary_quota(app, start, owner):
+    client, session = start()
+    sid, csrf = session["id"], session["csrf_token"]
+    owner.execute(
+        "UPDATE demo_sessions SET ordinary_commands=120,writes=120,window_start=now()-interval '61 seconds' WHERE id=%s",
+        (sid,),
+    )
+    _, _, _, expired_start = _quota_row(owner, sid)
+    cookie = client.get_cookie("rescuenet", path=BASE)
+    barrier = Barrier(6)
+
+    def send_rollover(_):
+        duplicate = app.test_client()
+        duplicate.set_cookie("rescuenet", cookie.value, path=BASE)
+        barrier.wait(timeout=10)
+        return duplicate.post(
+            BASE + "/incidents/generate", json={}, headers=headers(csrf)
+        )
+
+    with ThreadPoolExecutor(max_workers=6) as executor:
+        rollover_results = list(executor.map(send_rollover, range(6)))
+    assert all(r.status_code == 201 for r in rollover_results)
+    version, ordinary, writes, rolled_start = _quota_row(owner, sid)
+    assert (version, ordinary, writes) == (6, 126, 6)
+    assert rolled_start > expired_start
+
+    c2, s2 = start()
+    sid2, csrf2 = s2["id"], s2["csrf_token"]
+    owner.execute(
+        "UPDATE demo_sessions SET ordinary_commands=118,writes=118,window_start=now() WHERE id=%s",
+        (sid2,),
+    )
+    _, _, _, active_start = _quota_row(owner, sid2)
+    cookie2 = c2.get_cookie("rescuenet", path=BASE)
+    barrier2 = Barrier(6)
+
+    def send_cap(_):
+        duplicate = app.test_client()
+        duplicate.set_cookie("rescuenet", cookie2.value, path=BASE)
+        barrier2.wait(timeout=10)
+        return duplicate.post(
+            BASE + "/incidents/generate", json={}, headers=headers(csrf2)
+        )
+
+    with ThreadPoolExecutor(max_workers=6) as executor:
+        cap_results = list(executor.map(send_cap, range(6)))
+    assert sorted(r.status_code for r in cap_results) == [
+        201,
+        201,
+        429,
+        429,
+        429,
+        429,
+    ]
+    assert _quota_row(owner, sid2) == (2, 120, 120, active_start)
