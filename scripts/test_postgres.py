@@ -117,7 +117,17 @@ def main():
         )
         if not sys.argv[1:]:
             subprocess.run(
-                ["npm", "run", "e2e"], cwd=ROOT / "apps/web", env=env, check=True
+                [
+                    "npm",
+                    "run",
+                    "e2e",
+                    "--",
+                    "--config",
+                    "playwright.database.config.ts",
+                ],
+                cwd=ROOT / "apps/web",
+                env=env,
+                check=True,
             )
     finally:
         docker("rm", "-fv", container)
