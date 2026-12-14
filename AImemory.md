@@ -17,16 +17,16 @@ This is the durable shared project state. Append concise entries per task; prune
 | Requirements/architecture/design | Baseline authored | PRD, DESIGN, docs |
 | Static PT source audit | Completed | snapshot and audit; unique IDs/endpoints checked |
 | Native network verification | Not run | PT evidence pending |
-| Repo/skills/bootstrap | M00 in review | [PR 1](https://github.com/abdulmueezdev/rescuenet/pull/1) |
+| Repo/skills/bootstrap | M00 approved and merged | [PR 1](https://github.com/abdulmueezdev/rescuenet/pull/1) |
 | Backend and frontend | Foundation only | Flask and React M00 |
 | Database and simulation | Not started | M02–M05 |
 | Deployment and E2E | Not started | M06 |
 
-### 2026-12-15 | M00 | Foundation in review
-- Private [repository](https://github.com/abdulmueezdev/rescuenet), main base `9d9f39d50156826d8643f7d42782e3fcf77535bf`, `feat/m00-foundation`, [PR 1](https://github.com/abdulmueezdev/rescuenet/pull/1). API `b0903de`, web `086800e`, [CI passed on bef059a](https://github.com/abdulmueezdev/rescuenet/actions/runs/49391900441). Check current PR head before accepting.
+### 2026-12-15 | M00 | Foundation approved
+- Private [repository](https://github.com/abdulmueezdev/rescuenet), main base `9d9f39d50156826d8643f7d42782e3fcf77535bf`, `feat/m00-foundation`, [PR 1](https://github.com/abdulmueezdev/rescuenet/pull/1). API `b0903de`, web `086800e`, [CI passed on bef059a](https://github.com/abdulmueezdev/rescuenet/actions/runs/49391900441). CTO approved head `5d4b7e19981c787d871d1a84de45bcf91960a93e` with [successful CI](https://github.com/abdulmueezdev/rescuenet/actions/runs/49392396125). Owner merged as `c7a41557c74d8bb725b7b01074b16801eee0e7d4` (CTO-08).
 - N01, U05, D01 and D02 partial. Apps, scripts, blank env template, lockfiles, workflow and [M00 evidence](docs/M00.md) added. ADR-01/02/06/08 retained. Canonical export copied by script into the API and checked byte for byte. [OpenAPI](apps/api/openapi.json) covers health, readiness and saved topology. Readiness needs a working PostgreSQL connection. No migrations, managed DB or Vercel preview.
 - Local tests passed on the feature code and clean archive. Ruff, pip check, 15 pytest, Biome, TypeScript, 5 Vitest, build, 5 Playwright including axe and all widths. See evidence for initial failures and limitations. No Reticle MCP or SkillSpector. All 15 supplied guides read, Ponytail used as text only. Tinycharts personal skill installed outside the repo. Graphify 0.9.123 refreshed on allowed sources and docs (195 nodes, 236 edges). Queries found create_app and Inventory.
-- Await CTO review. M01 native evidence still needs a compatible environment. M02 PostgreSQL work requires separate authorization. No change to PT-01 through PT-09.
+- M01 deferred pending a compatible host. M02-A authorized on feat/m02-a-emergency-engine. M02-B requires separate review. No change to PT-01 through PT-09.
 
 ## Append template (one per task)
 ```
