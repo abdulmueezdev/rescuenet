@@ -74,6 +74,12 @@ def provision(container, password):
 
 
 def main():
+    # libpq can inherit a service or hostaddr even with an explicit host.
+    for name in list(os.environ):
+        if name.startswith(
+            ("PG", "DATABASE", "MIGRATION", "RESCUENET_", "FLASK_")
+        ) or name in {"COOKIE_SECURE", "DEMO_SESSION_TTL_SECONDS", "ALLOWED_ORIGINS"}:
+            del os.environ[name]
     password = secrets.token_hex(32)
     container = docker(
         "run",
@@ -103,12 +109,7 @@ def main():
     )
     try:
         roles = provision(container, password)
-        env = {
-            k: v
-            for k, v in os.environ.items()
-            if not k.startswith(("PG", "DATABASE", "MIGRATION", "RESCUENET_", "FLASK_"))
-        }
-        env["RESCUENET_TEST_URL"] = roles["rescuenet_runtime"]
+        env = {**os.environ, "RESCUENET_TEST_URL": roles["rescuenet_runtime"]}
         subprocess.run(
             [sys.executable, "-m", "pytest", "-q", *sys.argv[1:]],
             cwd=API,
