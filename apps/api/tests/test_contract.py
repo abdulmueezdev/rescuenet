@@ -1,0 +1,100 @@
+import json
+from datetime import datetime
+from pathlib import Path
+
+from conftest import BASE, headers
+from jsonschema import Draft202012Validator, FormatChecker
+from referencing import Registry
+
+from rescuenet.domain import generate
+
+CONTRACT = json.loads((Path(__file__).parents[1] / "openapi.json").read_text())
+FORMATS = FormatChecker()
+
+
+@FORMATS.checks("date-time", raises=ValueError)
+def timezone_present(value):
+    return (
+        isinstance(value, str)
+        and datetime.fromisoformat(value).utcoffset().total_seconds() == 0
+    )
+
+
+def validate(schema, payload):
+    schema = {"components": CONTRACT["components"], **schema}
+    Draft202012Validator(schema, registry=Registry(), format_checker=FORMATS).validate(
+        payload
+    )
+
+
+def test_openapi_routes_and_status_codes(app):
+    assert CONTRACT["servers"] == [{"url": BASE}]
+    paths = CONTRACT["paths"]
+    assert {
+        (BASE + path, method) for path, methods in paths.items() for method in methods
+    } == {
+        (rule.rule.replace("<uuid:incident_id>", "{id}"), method.lower())
+        for rule in app.url_map.iter_rules()
+        for method in rule.methods
+        if method in ("GET", "POST")
+    }
+    for schema in CONTRACT["components"]["schemas"].values():
+        Draft202012Validator.check_schema(schema)
+    for methods in paths.values():
+        for spec in methods.values():
+            for response in spec["responses"].values():
+                Draft202012Validator.check_schema(
+                    response["content"]["application/json"]["schema"]
+                )
+
+
+def test_every_response(app):
+    client = app.test_client()
+    covered = set()
+    token = "create"
+
+    def check(path, body=None, status=200, incident=None):
+        method = "post" if body is not None else "get"
+        spec = CONTRACT["paths"][path][method]
+        kwargs = {}
+        if body is not None:
+            if status < 400:
+                validate(
+                    spec["requestBody"]["content"]["application/json"]["schema"], body
+                )
+            kwargs = {"json": body, "headers": headers(token)}
+        response = client.open(
+            BASE + path.format(id=incident), method=method.upper(), **kwargs
+        )
+        assert response.status_code == status
+        assert response.is_json and response.cache_control.no_store
+        response_key = str(status) if status < 400 else "default"
+        schema = spec["responses"][response_key]["content"]["application/json"][
+            "schema"
+        ]
+        validate(schema, response.json)
+        if status < 400:
+            covered.add(spec["operationId"])
+            return response.json["data"]
+
+    check("/health")
+    check("/ready")
+    check("/topology")
+    check("/session", status=401)
+    token = check("/sessions", {"seed": 42}, 201)["csrf_token"]
+    check("/session")
+    check("/departments")
+    check("/incidents", {}, 422)
+    row = check("/incidents", generate(0, 0, "fire_multi")[1], 201)
+    check("/incidents/generate", {}, 201)
+    check("/incidents")
+    check("/incidents/{id}", incident=row["id"])
+    check("/events")
+    check("/session/reset", {"expected_version": 2})
+    app.config["DATABASE_URL"] = ""
+    check("/ready", status=503)
+    assert covered == {
+        spec["operationId"]
+        for methods in CONTRACT["paths"].values()
+        for spec in methods.values()
+    }

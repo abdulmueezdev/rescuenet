@@ -100,16 +100,3 @@ def test_only_known_reads(client):
         response = client.open(f"/api/v1/{path}", method=method)
         assert response.status_code == status
         assert response.json["error"]["code"] == f"http_{status}"
-
-
-def test_openapi_routes_and_status_codes(client):
-    contract = json.loads((SNAPSHOT.parents[1] / "openapi.json").read_bytes())
-    paths = contract["paths"]
-    base = contract["servers"][0]["url"]
-    assert {base + path for path in paths} <= {
-        rule.rule for rule in client.application.url_map.iter_rules()
-    }
-    for path, operations in paths.items():
-        assert list(operations) == ["get"]
-        response = client.get(base + path)
-        assert str(response.status_code) in operations["get"]["responses"]
