@@ -305,27 +305,28 @@ def scoped(fn=None, *, emergency=None):
                 cached = replay(conn, sid, key, digest)
                 if cached:
                     return success(cached[0]), cached[1]
-                recovery = emergency(body) if callable(emergency) else emergency
+                recovery = bool(emergency(body) if callable(emergency) else emergency)
+                now = datetime.now(UTC)
+                new_window = False
                 if not recovery:
                     if session["ordinary_commands"] >= 500:
                         limited()
-                    recent = (
-                        datetime.now(UTC) - session["window_start"]
-                    ).total_seconds() < 60
+                    recent = (now - session["window_start"]).total_seconds() < 60
                     if recent and session["writes"] >= 120:
                         limited()
+                    new_window = not recent
                 run(
                     conn,
                     """UPDATE demo_sessions SET version=version+1,
                     ordinary_commands=ordinary_commands+:ordinary,
-                    writes=writes+:write,
+                    writes=CASE WHEN :new_window THEN 1 ELSE writes+:write END,
                     window_start=CASE WHEN :new_window THEN :now ELSE window_start END
                     WHERE id=:sid""",
                     sid=sid,
                     ordinary=int(not recovery),
                     write=int(not recovery),
-                    new_window=not recovery and not recent if not recovery else False,
-                    now=datetime.now(UTC),
+                    new_window=new_window,
+                    now=now,
                 )
                 data, status = fn(conn, session, body=body, **kwargs)
                 remember(conn, session, key, digest, status, data)
