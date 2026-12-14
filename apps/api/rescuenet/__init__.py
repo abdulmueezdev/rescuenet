@@ -2,29 +2,67 @@ import os
 from uuid import uuid4
 
 import psycopg
-from flask import Flask, jsonify
+from flask import Flask, jsonify, request
+from sqlalchemy.exc import SQLAlchemyError
 from werkzeug.exceptions import HTTPException
 
+from .db import engine, transaction
+from .sessions import Problem, api, require_database, success
 from .topology import SNAPSHOT, load_snapshot
 
 
 def create_app(snapshot_path=SNAPSHOT):
     app = Flask(__name__, static_folder=None)
-    app.config["DATABASE_URL"] = os.getenv("DATABASE_URL")
+    app.config.update(
+        DATABASE_URL=os.getenv("DATABASE_URL"),
+        COOKIE_SECURE=os.getenv("COOKIE_SECURE", "").lower() != "false",
+        ALLOWED_ORIGINS=tuple(
+            filter(
+                None, (v.strip() for v in os.getenv("ALLOWED_ORIGINS", "").split(","))
+            )
+        ),
+        DEMO_SESSION_TTL_SECONDS=int(os.getenv("DEMO_SESSION_TTL_SECONDS") or 86400),
+        MAX_CONTENT_LENGTH=4096,
+    )
+    if not 1 <= app.config["DEMO_SESSION_TTL_SECONDS"] <= 86400:
+        raise ValueError("Invalid session lifetime")
+    app.extensions["database"] = engine()
+    app.register_blueprint(api)
     try:
         snapshot = load_snapshot(snapshot_path)
     except OSError, ValueError, KeyError, TypeError:
         app.logger.error("Saved topology unavailable or invalid")
         snapshot = None
 
-    def success(data, source="service"):
-        return jsonify(data=data, meta={"request_id": str(uuid4()), "source": source})
+    @app.before_request
+    def query_params():
+        if request.args and (
+            request.method == "POST"
+            or request.path not in ("/api/v1/events", "/api/v1/incidents")
+        ):
+            raise Problem(400, "invalid_query", "Unexpected query parameters.")
+
+    @app.after_request
+    def no_store(response):
+        response.cache_control.no_store = True
+        if response.status_code == 429:
+            response.headers["Retry-After"] = "60"
+        return response
 
     def error(code, message, status=503):
         return jsonify(
             error={"code": code, "message": message, "fields": {}},
             request_id=str(uuid4()),
         ), status
+
+    @app.errorhandler(Problem)
+    def problem(exc):
+        return error(exc.code, exc.message, exc.status)
+
+    @app.errorhandler(SQLAlchemyError)
+    @app.errorhandler(psycopg.Error)
+    def db_error(exc):
+        return error("database_unavailable", "Database unavailable.")
 
     @app.errorhandler(HTTPException)
     def http_error(exc):
@@ -36,22 +74,17 @@ def create_app(snapshot_path=SNAPSHOT):
 
     @app.get("/api/v1/health")
     def health():
-        return success({"status": "ok"})
+        return success({"status": "ok"}, "service")
 
     @app.get("/api/v1/ready")
     def ready():
         if snapshot is None:
             return error("snapshot_unavailable", "Saved topology unavailable.")
-        dsn = app.config["DATABASE_URL"]
-        if not dsn:
-            return error("database_not_configured", "Database is not configured.")
-        try:
-            with psycopg.connect(dsn, connect_timeout=3) as conn:
-                if conn.execute("SELECT 1").fetchone() == (1,):
-                    return success({"status": "ready"})
-        except psycopg.Error:
-            pass
-        return error("database_unavailable", "Database unavailable.")
+        require_database()
+        with transaction() as conn:
+            if conn.exec_driver_sql("SELECT 1").scalar_one() != 1:
+                return error("database_unavailable", "Database unavailable.")
+        return success({"status": "ready"}, "service")
 
     @app.get("/api/v1/topology")
     def topology():
