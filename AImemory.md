@@ -18,8 +18,8 @@ This is the durable shared project state. Append concise entries per task; prune
 | Static PT source audit | Completed | snapshot and audit; unique IDs/endpoints checked |
 | Native network verification | Not run | PT evidence pending |
 | Repo/skills/bootstrap | M00 approved and merged | [PR 1](https://github.com/abdulmueezdev/rescuenet/pull/1) |
-| Backend and frontend | M02-A in review | Flask API and approved M00 visuals |
-| Database and simulation | Verified locally on disposable PostgreSQL | [M02-A evidence](docs/M02-A.md) |
+| Backend and frontend | M02-A approved and merged; M02-B in progress | Flask API and approved M00 visuals |
+| Database and simulation | M02-A verified; M02-B lifecycle and allocation | Disposable PostgreSQL, [M02-A evidence](docs/M02-A.md) |
 | Deployment and E2E | Local and CI browser tests only | Hosting unverified |
 
 ### 2026-12-15 | M00 | Foundation approved
@@ -35,7 +35,15 @@ This is the durable shared project state. Append concise entries per task; prune
 - PostgreSQL owns session state. Mutations use origin, CSRF, cookie, row locks, quotas and scoped receipts. Each report commits classification, pending notifications and ordered events together. No delivery, dispatch, allocation or reachability claim. Documented generator v1 and manual expiry cleanup. Runtime and migration roles separated.
 - Chisle, skill-inspector and antislop-code at the M00 hashes, Ponytail text at `c01848810e995f356b91dfcf5d1d24fa8c5dda67`. Manual audits in verification record. Graphify 0.9.123 located create_app on the initial graph. Session query had no match, so inspected sources. Local refresh on 45 allowlisted files produced 335 nodes and 623 edges. Queries for classify and scoped confirmed report and transaction dependencies. Four entry/config files needed direct inspection. No graph committed.
 - CTO-01 fresh servers, CTO-02 real readiness, CTO-03 database and transaction timeouts, CTO-04 schema checks for 12 operations, CTO-08 recorded above. Initial quota test targeted a blueprint instead of the module. Corrected the import alias and exercised the actual 100-report cap. Cleared inherited libpq settings before provisioning. Re-ran with deliberately invalid service and TTL values. 74 pytest passed on PostgreSQL 16.16, including six concurrent duplicates, injected rollback, expiry, isolation and deadline rollback. One database browser test passed. Ruff, format, pip check, Biome, TypeScript, npm audit, five Vitest, build and five foundation Playwright tests including axe passed. Original .pkt and both snapshot hashes match M00.
-- Native M01 deferred. CTO-05 through CTO-07 remain open pending descriptions and milestone mappings. No preview, production, Neon, M02-B or M03 work. Await exact-head CTO review. Only after separate authorization, address lifecycle, allocation locks, shortages and single release in M02-B.
+- Native M01 deferred pending a compatible host. CTO-05 through CTO-07 now have milestone definitions below. No preview, production, Neon or M03 work.
+
+### 2026-12-15 | M02-B | Lifecycle and resource recovery authorized
+
+- Owner/CTO merged approved M02-A head `ecbec83ac6cf8820e1d55f1de511977398b2ecb9` as `89dbbc15b828c4eee815385cd2d4c32a467f8be5`. GitHub Actions passed on [run 49397723080](https://github.com/abdulmueezdev/rescuenet/actions/runs/49397723080). Local main verified at the merge commit. Branch `feat/m02-b-resource-lifecycle` created cleanly from that baseline.
+- Authorized assignment: [M02-B task](tasks/M02-B-RESOURCE-LIFECYCLE.md). CTO-09 route identity and migration; CTO-10 reset receipt invalidation and monotonic counters; CTO-12 bounded terminal/recovery quotas. Lifecycle, transactional allocation, shortage reporting, acknowledgment only after delivered, release on resolution/cancellation, and bounded simulation clock. No fabricated delivery or M03 work.
+- CTO follow-ups: CTO-05 modularize frontend feature code during M04; CTO-06 preserve topology provenance, hash and revision handling during M03; CTO-07 verify paired frontend/API/database Vercel deployment during M06; CTO-11 migration-aware readiness before public deployment; CTO-13 bounded expiry cleanup and public traffic protection before deployment; CTO-14 protect future PATCH operations with complete mutation middleware during M03.
+- Skills verified against M00 hashes: Graphify 0.9.123, Chisle, Ponytail text-only revision `c01848810e995f356b91dfcf5d1d24fa8c5dda67`, skill-inspector, database-architect, backend-architect, api-security-best-practices, testing-qa, find-bugs, code-review-excellence and antislop-code. No new dependency or external code planned. Record SkillSpector availability and manual review with evidence.
+- Changes, migration, tests, CI, exact branch head and PR URL to be appended after verification. Native Packet Tracer remains deferred. Await CTO review before M03.
 
 ## Append template (one per task)
 ```
