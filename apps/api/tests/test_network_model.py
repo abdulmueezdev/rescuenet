@@ -363,3 +363,59 @@ def test_acl_policies_and_static_isp_and_assumptions(physical):
         trace_packet(physical, "HOp1", "HOp1", "http")
     with pytest.raises(LookupError):
         trace_packet(physical, "NoSuchDevice", "HTTP", "http")
+
+
+def test_ospf_peer_dijkstra_and_server_switch_acl(physical):
+    # Direct OSPF backup peers prefer cost-1 CentralSwitch primary over cost-100 backup links.
+    for src, dst in (("HRouter", "PRouter"), ("PRouter", "HRouter")):
+        primary = trace_packet(physical, src, dst, "icmp")
+        assert primary["outcome"] == "permitted"
+        assert primary["route_cost"] == 1
+        assert primary["uses_backup"] is False
+        assert primary["path_class"] == "primary"
+        assert primary["dijkstra_steps"]
+        assert primary["physical_nodes"] == [src, "CentralSwitch", dst]
+
+    for src, dst in (("FRouter", "RRouter"), ("RRouter", "FRouter")):
+        primary = trace_packet(physical, src, dst, "icmp")
+        assert primary["outcome"] == "permitted"
+        assert primary["route_cost"] == 1
+        assert primary["uses_backup"] is False
+        assert primary["path_class"] == "primary"
+        assert primary["dijkstra_steps"]
+
+    # Disabling backup link-33 keeps HRouter -> PRouter reachable via CentralSwitch.
+    no_backup = trace_packet(
+        physical, "HRouter", "PRouter", "icmp", disabled_links=frozenset({"link-33"})
+    )
+    assert no_backup["outcome"] == "permitted"
+    assert no_backup["route_cost"] == 1
+    assert no_backup["uses_backup"] is False
+
+    # Disabling primary uplink forces HRouter -> PRouter onto link-33 and FRouter -> RRouter onto link-34.
+    hp_failover = trace_packet(
+        physical, "HRouter", "PRouter", "icmp", disabled_links=frozenset({"link-26"})
+    )
+    assert hp_failover["outcome"] == "permitted"
+    assert hp_failover["route_cost"] == 100
+    assert hp_failover["uses_backup"] is True
+    assert hp_failover["path_class"] == "backup"
+    assert hp_failover["physical_links"] == ["link-33"]
+
+    fr_failover = trace_packet(
+        physical, "FRouter", "RRouter", "icmp", disabled_links=frozenset({"link-28"})
+    )
+    assert fr_failover["outcome"] == "permitted"
+    assert fr_failover["route_cost"] == 100
+    assert fr_failover["uses_backup"] is True
+    assert fr_failover["path_class"] == "backup"
+    assert fr_failover["physical_links"] == ["link-34"]
+
+    # CentralRouter -> SSwitch enforces SERVER-ACCESS outbound ACL.
+    blocked = trace_packet(physical, "CentralRouter", "SSwitch", "other_ip")
+    assert blocked["outcome"] == "blocked_by_acl"
+    assert blocked["acl"]["decision"] == "deny"
+
+    permitted = trace_packet(physical, "CentralRouter", "SSwitch", "icmp")
+    assert permitted["outcome"] == "permitted"
+    assert permitted["acl"]["decision"] == "permit"

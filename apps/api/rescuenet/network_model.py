@@ -869,11 +869,24 @@ def trace_packet(
         assumptions,
     )
 
-    # Direct adjacent link between switch/router and CentralSwitch or direct switch-to-endpoint.
-    direct_link = next(
-        (lid for nbr, lid in physical.adjacency[source_id] if nbr == destination_id),
-        None,
-    )
+    # Direct adjacent physical hop (skip for OSPF router pairs and CentralRouter -> SSwitch
+    # so OSPF peers route through Dijkstra and server egress enforces SERVER-ACCESS).
+    direct_link = None
+    if not (
+        (source_id in physical.ospf_routers and destination_id in physical.ospf_routers)
+        or (
+            source_id == physical.central_router
+            and destination_id == physical.server_switch
+        )
+    ):
+        direct_link = next(
+            (
+                lid
+                for nbr, lid in physical.adjacency[source_id]
+                if nbr == destination_id
+            ),
+            None,
+        )
     if direct_link is not None:
         if direct_link in disabled_links:
             result["unreachable_reason"] = f"direct_link_disabled:{direct_link}"
@@ -890,36 +903,11 @@ def trace_packet(
                 }
             ]
             return result
-        crosses_acl = (
-            source_id == physical.central_router
-            and destination_id == physical.server_switch
-        )
-        acl = evaluate_server_access_acl(
-            physical, src, dst, protocol, resolved_mode, resolved_port, crosses_acl
-        )
-        result["acl"] = acl
-        result["routing_mechanism"] = (
-            "ospf_direct_backup"
-            if physical.links[direct_link].backup
-            else "direct_link"
-        )
-        result["path_class"] = (
-            "backup" if physical.links[direct_link].backup else "local"
-        )
-        result["uses_backup"] = physical.links[direct_link].backup
-        cost = physical.links[direct_link].cost or 0
-        result["route_cost"] = cost
-        if physical.links[direct_link].backup:
-            result["cost_breakdown"] = {
-                "observed_config_cost": cost,
-                "illustrative_model_cost": 0,
-            }
-        result["logical_route"] = (
-            [source_id, destination_id]
-            if source_id in physical.ospf_routers
-            and destination_id in physical.ospf_routers
-            else []
-        )
+        result["routing_mechanism"] = "direct_link"
+        result["path_class"] = "local"
+        result["uses_backup"] = False
+        result["route_cost"] = 0
+        result["logical_route"] = []
         result["physical_nodes"] = [source_id, destination_id]
         result["physical_links"] = [direct_link]
         result["outcome"] = "permitted"
