@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 376" fill="none" stroke="#000" stroke-linecap="round" stroke-linejoin="round">
+  <path id="cord" d="M121 147 C181 230 293 364 339 256 C377 167 274 133 244 205 C203 306 366 375 467 243"/>
+  <use href="#cord" stroke-width="47"/>
+  <use href="#cord" stroke="#2463d9" stroke-width="40"/>
+  <use href="#cord" transform="translate(0 -4)" stroke="#4da2ff" stroke-width="32"/>
+  <use href="#cord" transform="translate(0 -13)" stroke="#a6dcff" stroke-width="5"/>
+  <g transform="translate(30 87) rotate(-35)" stroke-width="4">
+    <path d="M0 0H94V80L82 92V128L70 151H24L12 128V91L0 80Z" stroke="white" stroke-width="18" fill="white"/>
+    <path d="M0 0H94V78L80 92H14L0 78Z" fill="#e9ccff"/>
+    <path d="M75 1 H94 V78 L80 92 H63 L75 77Z" fill="#9483ff"/>
+    <path d="M10 0H65V29H10Z" fill="#ffd731"/>
+    <path d="M21 1 V28 M32 1 V28 M43 1 V28 M54 1 V28" stroke-width="3"/>
+    <path d="M20 42H56L62 81H13Z" fill="white"/>
+    <path d="M10 80H82V125L70 151H23L10 125Z" fill="#4da2ff"/>
+    <path d="M70 80H82V125L70 151H54L67 123Z" fill="#2463d9" stroke="none"/>
+    <path d="M10 80H82V125L70 151H23L10 125Z M12 95H81 M12 109H81 M12 123H81"/>
+  </g>
+  <path d="M17 54 2 36 M38 34 30 7 M67 21 68 4" stroke-width="6"/>
+</svg>

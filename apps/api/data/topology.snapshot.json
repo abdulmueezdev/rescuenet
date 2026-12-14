@@ -1,0 +1,1142 @@
+{
+  "schema_version": 1,
+  "source": {
+    "filename": "cnproject.pkt",
+    "sha256": "2bf38805c02801c3adcd8134d305d4dd4531776e737d99e37d3c0a85f6affd1d",
+    "packet_tracer_version": "9.0.1.0858",
+    "kind": "saved_snapshot",
+    "runtime_verified": false
+  },
+  "nodes": [
+    {
+      "id": "HStaff2",
+      "name": "HStaff2",
+      "type": "Pc",
+      "model": "PC-PT",
+      "saved_power": true,
+      "position": {
+        "x": 177.0,
+        "y": 596.0
+      },
+      "ipv4": {
+        "address": null,
+        "mask": null,
+        "gateway": "192.168.10.1",
+        "dns": "192.168.50.10",
+        "dhcp_enabled": true
+      }
+    },
+    {
+      "id": "HOp1",
+      "name": "HOp1",
+      "type": "Pc",
+      "model": "PC-PT",
+      "saved_power": true,
+      "position": {
+        "x": 248.0,
+        "y": 596.0
+      },
+      "ipv4": {
+        "address": null,
+        "mask": null,
+        "gateway": "192.168.11.1",
+        "dns": "192.168.50.10",
+        "dhcp_enabled": true
+      }
+    },
+    {
+      "id": "PStaff1",
+      "name": "PStaff1",
+      "type": "Pc",
+      "model": "PC-PT",
+      "saved_power": true,
+      "position": {
+        "x": 507.0,
+        "y": 593.0
+      },
+      "ipv4": {
+        "address": null,
+        "mask": null,
+        "gateway": null,
+        "dns": null,
+        "dhcp_enabled": false
+      }
+    },
+    {
+      "id": "PStaff2",
+      "name": "PStaff2",
+      "type": "Pc",
+      "model": "PC-PT",
+      "saved_power": true,
+      "position": {
+        "x": 569.0,
+        "y": 593.0
+      },
+      "ipv4": {
+        "address": null,
+        "mask": null,
+        "gateway": "192.168.20.1",
+        "dns": "192.168.50.10",
+        "dhcp_enabled": true
+      }
+    },
+    {
+      "id": "FStaff1",
+      "name": "FStaff1",
+      "type": "Pc",
+      "model": "PC-PT",
+      "saved_power": true,
+      "position": {
+        "x": 861.0,
+        "y": 589.0
+      },
+      "ipv4": {
+        "address": null,
+        "mask": null,
+        "gateway": "192.168.30.1",
+        "dns": "192.168.50.10",
+        "dhcp_enabled": true
+      }
+    },
+    {
+      "id": "FStaff2",
+      "name": "FStaff2",
+      "type": "Pc",
+      "model": "PC-PT",
+      "saved_power": true,
+      "position": {
+        "x": 928.0,
+        "y": 591.0
+      },
+      "ipv4": {
+        "address": null,
+        "mask": null,
+        "gateway": "192.168.30.1",
+        "dns": "192.168.50.10",
+        "dhcp_enabled": true
+      }
+    },
+    {
+      "id": "RStaff1",
+      "name": "RStaff1",
+      "type": "Pc",
+      "model": "PC-PT",
+      "saved_power": true,
+      "position": {
+        "x": 1186.0,
+        "y": 589.0
+      },
+      "ipv4": {
+        "address": null,
+        "mask": null,
+        "gateway": "192.168.40.1",
+        "dns": "192.168.50.10",
+        "dhcp_enabled": true
+      }
+    },
+    {
+      "id": "RStaff2",
+      "name": "RStaff2",
+      "type": "Pc",
+      "model": "PC-PT",
+      "saved_power": true,
+      "position": {
+        "x": 1253.0,
+        "y": 589.0
+      },
+      "ipv4": {
+        "address": null,
+        "mask": null,
+        "gateway": "192.168.40.1",
+        "dns": "192.168.50.10",
+        "dhcp_enabled": true
+      }
+    },
+    {
+      "id": "HStaff1",
+      "name": "HStaff1",
+      "type": "Pc",
+      "model": "PC-PT",
+      "saved_power": true,
+      "position": {
+        "x": 115.0,
+        "y": 592.0
+      },
+      "ipv4": {
+        "address": null,
+        "mask": null,
+        "gateway": "192.168.10.1",
+        "dns": "192.168.50.10",
+        "dhcp_enabled": true
+      }
+    },
+    {
+      "id": "POp1",
+      "name": "POp1",
+      "type": "Pc",
+      "model": "PC-PT",
+      "saved_power": true,
+      "position": {
+        "x": 634.0,
+        "y": 597.0
+      },
+      "ipv4": {
+        "address": null,
+        "mask": null,
+        "gateway": "192.168.21.1",
+        "dns": "192.168.50.10",
+        "dhcp_enabled": true
+      }
+    },
+    {
+      "id": "FOp1",
+      "name": "FOp1",
+      "type": "Pc",
+      "model": "PC-PT",
+      "saved_power": true,
+      "position": {
+        "x": 997.0,
+        "y": 592.0
+      },
+      "ipv4": {
+        "address": null,
+        "mask": null,
+        "gateway": "192.168.31.1",
+        "dns": "192.168.50.10",
+        "dhcp_enabled": true
+      }
+    },
+    {
+      "id": "ROp1",
+      "name": "ROp1",
+      "type": "Pc",
+      "model": "PC-PT",
+      "saved_power": true,
+      "position": {
+        "x": 1334.0,
+        "y": 589.0
+      },
+      "ipv4": {
+        "address": null,
+        "mask": null,
+        "gateway": "192.168.41.1",
+        "dns": "192.168.50.10",
+        "dhcp_enabled": true
+      }
+    },
+    {
+      "id": "Power Distribution Device0",
+      "name": "Power Distribution Device0",
+      "type": "Power Distribution Device",
+      "model": "Power Distribution Device",
+      "saved_power": true,
+      "position": {
+        "x": 3898.0,
+        "y": 3900.0
+      }
+    },
+    {
+      "id": "PSwitch",
+      "name": "PSwitch",
+      "type": "Switch",
+      "model": "2960-24TT",
+      "saved_power": true,
+      "position": {
+        "x": 583.5,
+        "y": 449.0
+      }
+    },
+    {
+      "id": "FSwitch",
+      "name": "FSwitch",
+      "type": "Switch",
+      "model": "2960-24TT",
+      "saved_power": true,
+      "position": {
+        "x": 941.5,
+        "y": 443.0
+      }
+    },
+    {
+      "id": "RSwitch",
+      "name": "RSwitch",
+      "type": "Switch",
+      "model": "2960-24TT",
+      "saved_power": true,
+      "position": {
+        "x": 1275.5,
+        "y": 441.0
+      }
+    },
+    {
+      "id": "HRouter",
+      "name": "HRouter",
+      "type": "Router",
+      "model": "2911",
+      "saved_power": true,
+      "position": {
+        "x": 212.5,
+        "y": 173.0
+      },
+      "saved_interfaces": [
+        {
+          "name": "GigabitEthernet0/0"
+        },
+        {
+          "name": "GigabitEthernet0/0.10",
+          "dot1q": "10",
+          "address_mask": "192.168.10.1 255.255.255.0"
+        },
+        {
+          "name": "GigabitEthernet0/0.11",
+          "dot1q": "11",
+          "address_mask": "192.168.11.1 255.255.255.0"
+        },
+        {
+          "name": "GigabitEthernet0/1",
+          "address_mask": "192.168.100.2 255.255.255.0"
+        },
+        {
+          "name": "GigabitEthernet0/2",
+          "address_mask": "10.0.0.1 255.255.255.252",
+          "ospf_cost": "100"
+        },
+        {
+          "name": "Vlan1",
+          "shutdown": true
+        }
+      ],
+      "ospf_enabled": true,
+      "ospf_router_id": "2.2.2.2"
+    },
+    {
+      "id": "PRouter",
+      "name": "PRouter",
+      "type": "Router",
+      "model": "2911",
+      "saved_power": true,
+      "position": {
+        "x": 755.5,
+        "y": 299.0
+      },
+      "saved_interfaces": [
+        {
+          "name": "GigabitEthernet0/0"
+        },
+        {
+          "name": "GigabitEthernet0/0.20",
+          "dot1q": "20",
+          "address_mask": "192.168.20.1 255.255.255.0"
+        },
+        {
+          "name": "GigabitEthernet0/0.21",
+          "dot1q": "21",
+          "address_mask": "192.168.21.1 255.255.255.0"
+        },
+        {
+          "name": "GigabitEthernet0/1",
+          "address_mask": "192.168.100.3 255.255.255.0"
+        },
+        {
+          "name": "GigabitEthernet0/2",
+          "address_mask": "10.0.0.2 255.255.255.252",
+          "ospf_cost": "100"
+        },
+        {
+          "name": "Vlan1",
+          "shutdown": true
+        }
+      ],
+      "ospf_enabled": true,
+      "ospf_router_id": "3.3.3.3"
+    },
+    {
+      "id": "FRouter",
+      "name": "FRouter",
+      "type": "Router",
+      "model": "2911",
+      "saved_power": true,
+      "position": {
+        "x": 934.5,
+        "y": 303.0
+      },
+      "saved_interfaces": [
+        {
+          "name": "GigabitEthernet0/0"
+        },
+        {
+          "name": "GigabitEthernet0/0.30",
+          "dot1q": "30",
+          "address_mask": "192.168.30.1 255.255.255.0"
+        },
+        {
+          "name": "GigabitEthernet0/0.31",
+          "dot1q": "31",
+          "address_mask": "192.168.31.1 255.255.255.0"
+        },
+        {
+          "name": "GigabitEthernet0/1",
+          "address_mask": "192.168.100.4 255.255.255.0"
+        },
+        {
+          "name": "GigabitEthernet0/2",
+          "address_mask": "10.0.0.5 255.255.255.252",
+          "ospf_cost": "100"
+        },
+        {
+          "name": "Vlan1",
+          "shutdown": true
+        }
+      ],
+      "ospf_enabled": true,
+      "ospf_router_id": "4.4.4.4"
+    },
+    {
+      "id": "RRouter",
+      "name": "RRouter",
+      "type": "Router",
+      "model": "2911",
+      "saved_power": true,
+      "position": {
+        "x": 1267.5,
+        "y": 308.0
+      },
+      "saved_interfaces": [
+        {
+          "name": "GigabitEthernet0/0"
+        },
+        {
+          "name": "GigabitEthernet0/0.40",
+          "dot1q": "40",
+          "address_mask": "192.168.40.1 255.255.255.0"
+        },
+        {
+          "name": "GigabitEthernet0/0.41",
+          "dot1q": "41",
+          "address_mask": "192.168.41.1 255.255.255.0"
+        },
+        {
+          "name": "GigabitEthernet0/1",
+          "address_mask": "192.168.100.5 255.255.255.0"
+        },
+        {
+          "name": "GigabitEthernet0/2",
+          "address_mask": "10.0.0.6 255.255.255.252",
+          "ospf_cost": "100"
+        },
+        {
+          "name": "Vlan1",
+          "shutdown": true
+        }
+      ],
+      "ospf_enabled": true,
+      "ospf_router_id": "5.5.5.5"
+    },
+    {
+      "id": "HTTP",
+      "name": "HTTP",
+      "type": "Server",
+      "model": "Server-PT",
+      "saved_power": true,
+      "position": {
+        "x": 1630.5,
+        "y": 290.0
+      },
+      "ipv4": {
+        "address": "192.168.50.20",
+        "mask": "255.255.255.0",
+        "gateway": "192.168.50.1",
+        "dns": "192.168.50.10",
+        "dhcp_enabled": false
+      },
+      "saved_service_flags": {
+        "HTTP_SERVER": true,
+        "DNS_SERVER": false,
+        "FTP_SERVER": true,
+        "SMTP": true,
+        "POP3": true
+      }
+    },
+    {
+      "id": "FTP",
+      "name": "FTP",
+      "type": "Server",
+      "model": "Server-PT",
+      "saved_power": true,
+      "position": {
+        "x": 1722.5,
+        "y": 280.0
+      },
+      "ipv4": {
+        "address": "192.168.50.30",
+        "mask": "255.255.255.0",
+        "gateway": "192.168.50.1",
+        "dns": "192.168.50.10",
+        "dhcp_enabled": false
+      },
+      "saved_service_flags": {
+        "HTTP_SERVER": true,
+        "DNS_SERVER": false,
+        "FTP_SERVER": true,
+        "SMTP": true,
+        "POP3": true
+      }
+    },
+    {
+      "id": "DNS",
+      "name": "DNS",
+      "type": "Server",
+      "model": "Server-PT",
+      "saved_power": true,
+      "position": {
+        "x": 1547.5,
+        "y": 364.0
+      },
+      "ipv4": {
+        "address": "192.168.50.10",
+        "mask": "255.255.255.0",
+        "gateway": "192.168.50.1",
+        "dns": "192.168.50.10",
+        "dhcp_enabled": false
+      },
+      "saved_service_flags": {
+        "HTTP_SERVER": true,
+        "DNS_SERVER": true,
+        "FTP_SERVER": true,
+        "SMTP": true,
+        "POP3": true
+      }
+    },
+    {
+      "id": "EMAIL",
+      "name": "EMAIL",
+      "type": "Server",
+      "model": "Server-PT",
+      "saved_power": true,
+      "position": {
+        "x": 1833.5,
+        "y": 369.0
+      },
+      "ipv4": {
+        "address": "192.168.50.40",
+        "mask": "255.255.255.0",
+        "gateway": "192.168.50.1",
+        "dns": "192.168.50.10",
+        "dhcp_enabled": false
+      },
+      "saved_service_flags": {
+        "HTTP_SERVER": true,
+        "DNS_SERVER": false,
+        "FTP_SERVER": true,
+        "SMTP": true,
+        "POP3": true
+      }
+    },
+    {
+      "id": "SSwitch",
+      "name": "SSwitch",
+      "type": "Switch",
+      "model": "2960-24TT",
+      "saved_power": true,
+      "position": {
+        "x": 1670.5,
+        "y": 31.0
+      }
+    },
+    {
+      "id": "CentralRouter",
+      "name": "CentralRouter",
+      "type": "Router",
+      "model": "2911",
+      "saved_power": true,
+      "position": {
+        "x": 933.5,
+        "y": 32.0
+      },
+      "saved_interfaces": [
+        {
+          "name": "GigabitEthernet0/0",
+          "address_mask": "192.168.100.1 255.255.255.0",
+          "nat": "inside"
+        },
+        {
+          "name": "GigabitEthernet0/1",
+          "address_mask": "192.168.50.1 255.255.255.0",
+          "nat": "inside",
+          "acl": "SERVER-ACCESS out"
+        },
+        {
+          "name": "GigabitEthernet0/2",
+          "address_mask": "203.0.113.1 255.255.255.252",
+          "nat": "outside"
+        },
+        {
+          "name": "Vlan1",
+          "shutdown": true
+        }
+      ],
+      "ospf_enabled": true,
+      "ospf_router_id": "1.1.1.1"
+    },
+    {
+      "id": "Power Distribution Device3",
+      "name": "Power Distribution Device3",
+      "type": "Power Distribution Device",
+      "model": "Power Distribution Device",
+      "saved_power": true,
+      "position": {
+        "x": 3919.0,
+        "y": 3900.0
+      }
+    },
+    {
+      "id": "HOp2",
+      "name": "HOp2",
+      "type": "Pc",
+      "model": "PC-PT",
+      "saved_power": true,
+      "position": {
+        "x": 303.0,
+        "y": 597.0
+      },
+      "ipv4": {
+        "address": null,
+        "mask": null,
+        "gateway": null,
+        "dns": null,
+        "dhcp_enabled": false
+      }
+    },
+    {
+      "id": "POp2",
+      "name": "POp2",
+      "type": "Pc",
+      "model": "PC-PT",
+      "saved_power": true,
+      "position": {
+        "x": 690.0,
+        "y": 598.0
+      },
+      "ipv4": {
+        "address": null,
+        "mask": null,
+        "gateway": null,
+        "dns": null,
+        "dhcp_enabled": false
+      }
+    },
+    {
+      "id": "FOp2",
+      "name": "FOp2",
+      "type": "Pc",
+      "model": "PC-PT",
+      "saved_power": true,
+      "position": {
+        "x": 1049.0,
+        "y": 591.0
+      },
+      "ipv4": {
+        "address": null,
+        "mask": null,
+        "gateway": "192.168.31.1",
+        "dns": "192.168.50.10",
+        "dhcp_enabled": true
+      }
+    },
+    {
+      "id": "ROp2",
+      "name": "ROp2",
+      "type": "Pc",
+      "model": "PC-PT",
+      "saved_power": true,
+      "position": {
+        "x": 1394.0,
+        "y": 591.0
+      },
+      "ipv4": {
+        "address": null,
+        "mask": null,
+        "gateway": "192.168.41.1",
+        "dns": "192.168.50.10",
+        "dhcp_enabled": true
+      }
+    },
+    {
+      "id": "HSwitch",
+      "name": "HSwitch",
+      "type": "Switch",
+      "model": "2960-24TT",
+      "saved_power": true,
+      "position": {
+        "x": 211.5,
+        "y": 458.0
+      }
+    },
+    {
+      "id": "Power Distribution Device5",
+      "name": "Power Distribution Device5",
+      "type": "Power Distribution Device",
+      "model": "Power Distribution Device",
+      "saved_power": true,
+      "position": {
+        "x": 3919.0,
+        "y": 3900.0
+      }
+    },
+    {
+      "id": "CentralSwitch",
+      "name": "CentralSwitch",
+      "type": "Switch",
+      "model": "2960-24TT",
+      "saved_power": true,
+      "position": {
+        "x": 928.5,
+        "y": 170.0
+      }
+    },
+    {
+      "id": "ISP",
+      "name": "ISP",
+      "type": "Router",
+      "model": "2911",
+      "saved_power": true,
+      "position": {
+        "x": 568.5,
+        "y": 29.0
+      },
+      "saved_interfaces": [
+        {
+          "name": "GigabitEthernet0/0",
+          "address_mask": "203.0.113.2 255.255.255.252"
+        },
+        {
+          "name": "GigabitEthernet0/1",
+          "address_mask": "8.8.8.1 255.255.255.0"
+        },
+        {
+          "name": "GigabitEthernet0/2",
+          "shutdown": true
+        },
+        {
+          "name": "Vlan1",
+          "shutdown": true
+        }
+      ],
+      "ospf_enabled": false,
+      "ospf_router_id": null
+    },
+    {
+      "id": "Internet",
+      "name": "Internet",
+      "type": "Server",
+      "model": "Server-PT",
+      "saved_power": true,
+      "position": {
+        "x": 219.5,
+        "y": 33.0
+      },
+      "ipv4": {
+        "address": "8.8.8.8",
+        "mask": "255.255.255.0",
+        "gateway": "8.8.8.1",
+        "dns": null,
+        "dhcp_enabled": false
+      },
+      "saved_service_flags": {
+        "HTTP_SERVER": true,
+        "DNS_SERVER": false,
+        "FTP_SERVER": true,
+        "SMTP": true,
+        "POP3": true
+      }
+    }
+  ],
+  "links": [
+    {
+      "id": "link-01",
+      "source": "PStaff1",
+      "source_port": "FastEthernet0",
+      "target": "PSwitch",
+      "target_port": "FastEthernet0/1",
+      "medium": "eCopper",
+      "cable_type": "eStraightThrough",
+      "saved_functional_flag": true,
+      "backup": false
+    },
+    {
+      "id": "link-02",
+      "source": "PStaff2",
+      "source_port": "FastEthernet0",
+      "target": "PSwitch",
+      "target_port": "FastEthernet0/2",
+      "medium": "eCopper",
+      "cable_type": "eStraightThrough",
+      "saved_functional_flag": true,
+      "backup": false
+    },
+    {
+      "id": "link-03",
+      "source": "POp1",
+      "source_port": "FastEthernet0",
+      "target": "PSwitch",
+      "target_port": "FastEthernet0/3",
+      "medium": "eCopper",
+      "cable_type": "eStraightThrough",
+      "saved_functional_flag": true,
+      "backup": false
+    },
+    {
+      "id": "link-04",
+      "source": "FStaff1",
+      "source_port": "FastEthernet0",
+      "target": "FSwitch",
+      "target_port": "FastEthernet0/1",
+      "medium": "eCopper",
+      "cable_type": "eStraightThrough",
+      "saved_functional_flag": true,
+      "backup": false
+    },
+    {
+      "id": "link-05",
+      "source": "FStaff2",
+      "source_port": "FastEthernet0",
+      "target": "FSwitch",
+      "target_port": "FastEthernet0/2",
+      "medium": "eCopper",
+      "cable_type": "eStraightThrough",
+      "saved_functional_flag": true,
+      "backup": false
+    },
+    {
+      "id": "link-06",
+      "source": "FOp1",
+      "source_port": "FastEthernet0",
+      "target": "FSwitch",
+      "target_port": "FastEthernet0/3",
+      "medium": "eCopper",
+      "cable_type": "eStraightThrough",
+      "saved_functional_flag": true,
+      "backup": false
+    },
+    {
+      "id": "link-07",
+      "source": "RStaff1",
+      "source_port": "FastEthernet0",
+      "target": "RSwitch",
+      "target_port": "FastEthernet0/1",
+      "medium": "eCopper",
+      "cable_type": "eStraightThrough",
+      "saved_functional_flag": true,
+      "backup": false
+    },
+    {
+      "id": "link-08",
+      "source": "RStaff2",
+      "source_port": "FastEthernet0",
+      "target": "RSwitch",
+      "target_port": "FastEthernet0/2",
+      "medium": "eCopper",
+      "cable_type": "eStraightThrough",
+      "saved_functional_flag": true,
+      "backup": false
+    },
+    {
+      "id": "link-09",
+      "source": "ROp1",
+      "source_port": "FastEthernet0",
+      "target": "RSwitch",
+      "target_port": "FastEthernet0/3",
+      "medium": "eCopper",
+      "cable_type": "eStraightThrough",
+      "saved_functional_flag": true,
+      "backup": false
+    },
+    {
+      "id": "link-10",
+      "source": "HTTP",
+      "source_port": "FastEthernet0",
+      "target": "SSwitch",
+      "target_port": "FastEthernet0/1",
+      "medium": "eCopper",
+      "cable_type": "eStraightThrough",
+      "saved_functional_flag": true,
+      "backup": false
+    },
+    {
+      "id": "link-11",
+      "source": "FTP",
+      "source_port": "FastEthernet0",
+      "target": "SSwitch",
+      "target_port": "FastEthernet0/2",
+      "medium": "eCopper",
+      "cable_type": "eStraightThrough",
+      "saved_functional_flag": true,
+      "backup": false
+    },
+    {
+      "id": "link-12",
+      "source": "DNS",
+      "source_port": "FastEthernet0",
+      "target": "SSwitch",
+      "target_port": "FastEthernet0/3",
+      "medium": "eCopper",
+      "cable_type": "eStraightThrough",
+      "saved_functional_flag": true,
+      "backup": false
+    },
+    {
+      "id": "link-13",
+      "source": "EMAIL",
+      "source_port": "FastEthernet0",
+      "target": "SSwitch",
+      "target_port": "FastEthernet0/4",
+      "medium": "eCopper",
+      "cable_type": "eStraightThrough",
+      "saved_functional_flag": true,
+      "backup": false
+    },
+    {
+      "id": "link-14",
+      "source": "SSwitch",
+      "source_port": "FastEthernet0/5",
+      "target": "CentralRouter",
+      "target_port": "GigabitEthernet0/1",
+      "medium": "eCopper",
+      "cable_type": "eStraightThrough",
+      "saved_functional_flag": true,
+      "backup": false
+    },
+    {
+      "id": "link-15",
+      "source": "HStaff1",
+      "source_port": "FastEthernet0",
+      "target": "HSwitch",
+      "target_port": "FastEthernet0/1",
+      "medium": "eCopper",
+      "cable_type": "eStraightThrough",
+      "saved_functional_flag": true,
+      "backup": false
+    },
+    {
+      "id": "link-16",
+      "source": "HStaff2",
+      "source_port": "FastEthernet0",
+      "target": "HSwitch",
+      "target_port": "FastEthernet0/2",
+      "medium": "eCopper",
+      "cable_type": "eStraightThrough",
+      "saved_functional_flag": true,
+      "backup": false
+    },
+    {
+      "id": "link-17",
+      "source": "HOp1",
+      "source_port": "FastEthernet0",
+      "target": "HSwitch",
+      "target_port": "FastEthernet0/3",
+      "medium": "eCopper",
+      "cable_type": "eStraightThrough",
+      "saved_functional_flag": true,
+      "backup": false
+    },
+    {
+      "id": "link-18",
+      "source": "HOp2",
+      "source_port": "FastEthernet0",
+      "target": "HSwitch",
+      "target_port": "FastEthernet0/4",
+      "medium": "eCopper",
+      "cable_type": "eStraightThrough",
+      "saved_functional_flag": true,
+      "backup": false
+    },
+    {
+      "id": "link-19",
+      "source": "HSwitch",
+      "source_port": "FastEthernet0/5",
+      "target": "HRouter",
+      "target_port": "GigabitEthernet0/0",
+      "medium": "eCopper",
+      "cable_type": "eStraightThrough",
+      "saved_functional_flag": true,
+      "backup": false
+    },
+    {
+      "id": "link-20",
+      "source": "PSwitch",
+      "source_port": "FastEthernet0/4",
+      "target": "POp2",
+      "target_port": "FastEthernet0",
+      "medium": "eCopper",
+      "cable_type": "eStraightThrough",
+      "saved_functional_flag": true,
+      "backup": false
+    },
+    {
+      "id": "link-21",
+      "source": "PSwitch",
+      "source_port": "FastEthernet0/5",
+      "target": "PRouter",
+      "target_port": "GigabitEthernet0/0",
+      "medium": "eCopper",
+      "cable_type": "eStraightThrough",
+      "saved_functional_flag": true,
+      "backup": false
+    },
+    {
+      "id": "link-22",
+      "source": "FSwitch",
+      "source_port": "FastEthernet0/4",
+      "target": "FOp2",
+      "target_port": "FastEthernet0",
+      "medium": "eCopper",
+      "cable_type": "eStraightThrough",
+      "saved_functional_flag": true,
+      "backup": false
+    },
+    {
+      "id": "link-23",
+      "source": "FSwitch",
+      "source_port": "FastEthernet0/5",
+      "target": "FRouter",
+      "target_port": "GigabitEthernet0/0",
+      "medium": "eCopper",
+      "cable_type": "eStraightThrough",
+      "saved_functional_flag": true,
+      "backup": false
+    },
+    {
+      "id": "link-24",
+      "source": "RSwitch",
+      "source_port": "FastEthernet0/4",
+      "target": "ROp2",
+      "target_port": "FastEthernet0",
+      "medium": "eCopper",
+      "cable_type": "eStraightThrough",
+      "saved_functional_flag": true,
+      "backup": false
+    },
+    {
+      "id": "link-25",
+      "source": "RSwitch",
+      "source_port": "FastEthernet0/5",
+      "target": "RRouter",
+      "target_port": "GigabitEthernet0/0",
+      "medium": "eCopper",
+      "cable_type": "eStraightThrough",
+      "saved_functional_flag": true,
+      "backup": false
+    },
+    {
+      "id": "link-26",
+      "source": "HRouter",
+      "source_port": "GigabitEthernet0/1",
+      "target": "CentralSwitch",
+      "target_port": "FastEthernet0/1",
+      "medium": "eCopper",
+      "cable_type": "eStraightThrough",
+      "saved_functional_flag": true,
+      "backup": false
+    },
+    {
+      "id": "link-27",
+      "source": "PRouter",
+      "source_port": "GigabitEthernet0/1",
+      "target": "CentralSwitch",
+      "target_port": "FastEthernet0/2",
+      "medium": "eCopper",
+      "cable_type": "eStraightThrough",
+      "saved_functional_flag": true,
+      "backup": false
+    },
+    {
+      "id": "link-28",
+      "source": "FRouter",
+      "source_port": "GigabitEthernet0/1",
+      "target": "CentralSwitch",
+      "target_port": "FastEthernet0/3",
+      "medium": "eCopper",
+      "cable_type": "eStraightThrough",
+      "saved_functional_flag": true,
+      "backup": false
+    },
+    {
+      "id": "link-29",
+      "source": "RRouter",
+      "source_port": "GigabitEthernet0/1",
+      "target": "CentralSwitch",
+      "target_port": "FastEthernet0/4",
+      "medium": "eCopper",
+      "cable_type": "eStraightThrough",
+      "saved_functional_flag": true,
+      "backup": false
+    },
+    {
+      "id": "link-30",
+      "source": "CentralSwitch",
+      "source_port": "FastEthernet0/5",
+      "target": "CentralRouter",
+      "target_port": "GigabitEthernet0/0",
+      "medium": "eCopper",
+      "cable_type": "eStraightThrough",
+      "saved_functional_flag": true,
+      "backup": false
+    },
+    {
+      "id": "link-31",
+      "source": "CentralRouter",
+      "source_port": "GigabitEthernet0/2",
+      "target": "ISP",
+      "target_port": "GigabitEthernet0/0",
+      "medium": "eCopper",
+      "cable_type": "eCrossOver",
+      "saved_functional_flag": true,
+      "backup": false
+    },
+    {
+      "id": "link-32",
+      "source": "ISP",
+      "source_port": "GigabitEthernet0/1",
+      "target": "Internet",
+      "target_port": "FastEthernet0",
+      "medium": "eCopper",
+      "cable_type": "eCrossOver",
+      "saved_functional_flag": true,
+      "backup": false
+    },
+    {
+      "id": "link-33",
+      "source": "HRouter",
+      "source_port": "GigabitEthernet0/2",
+      "target": "PRouter",
+      "target_port": "GigabitEthernet0/2",
+      "medium": "eCopper",
+      "cable_type": "eCrossOver",
+      "saved_functional_flag": true,
+      "backup": true
+    },
+    {
+      "id": "link-34",
+      "source": "FRouter",
+      "source_port": "GigabitEthernet0/2",
+      "target": "RRouter",
+      "target_port": "GigabitEthernet0/2",
+      "medium": "eCopper",
+      "cable_type": "eCrossOver",
+      "saved_functional_flag": true,
+      "backup": true
+    }
+  ],
+  "dns_records": [
+    {
+      "name": "www.rescuenet.com",
+      "type": "A-REC",
+      "address": "192.168.50.20"
+    }
+  ],
+  "notes": [
+    "Null addresses are not proof of runtime failure. Verify DHCP leases in Packet Tracer.",
+    "Power distribution devices are retained in inventory but excluded from packet routing.",
+    "No credentials, raw XML, MAC addresses, command logs or personal profile are included."
+  ]
+}

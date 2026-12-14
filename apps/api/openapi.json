@@ -1,0 +1,67 @@
+{
+  "openapi": "3.1.0",
+  "info": {"title": "RescueNet foundation", "version": "1.0.0"},
+  "servers": [{"url": "/api/v1"}],
+  "paths": {
+    "/health": {"get": {"responses": {
+      "200": {"description": "Flask is running", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Status"}}}}
+    }}},
+    "/ready": {"get": {"responses": {
+      "200": {"description": "Snapshot and database available", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Status"}}}},
+      "503": {"$ref": "#/components/responses/Unavailable"}
+    }}},
+    "/topology": {"get": {"responses": {
+      "200": {"description": "Sanitized Packet Tracer export, version 1", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Topology"}}}},
+      "503": {"$ref": "#/components/responses/Unavailable"}
+    }}}
+  },
+  "components": {
+    "responses": {
+      "Unavailable": {
+        "description": "Required input is missing or unavailable",
+        "content": {"application/json": {"schema": {
+          "type": "object", "required": ["request_id", "error"],
+          "properties": {
+            "request_id": {"type": "string", "format": "uuid"},
+            "error": {"type": "object", "required": ["code", "message", "fields"], "properties": {
+              "code": {"enum": ["snapshot_unavailable", "database_not_configured", "database_unavailable"]},
+              "message": {"type": "string"}, "fields": {"type": "object"}
+            }}
+          }
+        }}}
+      }
+    },
+    "schemas": {
+      "Meta": {
+        "type": "object", "required": ["request_id", "source"],
+        "properties": {
+          "request_id": {"type": "string", "format": "uuid"},
+          "source": {"enum": ["service", "saved_packet_tracer_snapshot"]}
+        }
+      },
+      "Status": {
+        "type": "object", "required": ["data", "meta"],
+        "properties": {
+          "meta": {"$ref": "#/components/schemas/Meta"},
+          "data": {"type": "object", "required": ["status"], "properties": {"status": {"enum": ["ok", "ready"]}}}
+        }
+      },
+      "Topology": {
+        "type": "object", "required": ["data", "meta"],
+        "properties": {
+          "meta": {"$ref": "#/components/schemas/Meta"},
+          "data": {
+            "type": "object", "required": ["schema_version", "source", "nodes", "links", "dns_records", "notes"],
+            "properties": {
+              "schema_version": {"const": 1},
+              "source": {"type": "object", "required": ["filename", "packet_tracer_version", "sha256", "kind", "runtime_verified"], "properties": {"runtime_verified": {"const": false}}},
+              "nodes": {"type": "array", "minItems": 36, "maxItems": 36, "items": {"type": "object", "required": ["id", "name", "model", "position", "type", "saved_power"]}},
+              "links": {"type": "array", "minItems": 34, "maxItems": 34, "items": {"type": "object", "required": ["id", "source", "target", "source_port", "target_port", "backup"]}},
+              "dns_records": {"type": "array"}, "notes": {"type": "array", "items": {"type": "string"}}
+            }
+          }
+        }
+      }
+    }
+  }
+}

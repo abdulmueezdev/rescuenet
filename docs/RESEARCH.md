@@ -32,3 +32,30 @@ Date 2026-12-15. Readme/description and public UI research, not a dependency sec
 1. Own code and data first. React Flow and SVG satisfy P0. Use SeeCode for docs and Tinycharts/Anatomy for one scoped educational feature if worthwhile. Do not install every visual skill.
 2. Audit new skills and scripts before execution: pin immutable ref, inspect SKILL.md, manifest and transitive dependencies, network/persistence/secret access, license, and output; use skill-inspector/SkillSpector if present. Avoid `curl | bash`, unreviewed `npx` latest, automated publishing, broad credentials, background daemons. Report APPROVE/CAUTION/REJECT with evidence. No external uploads without approval.
 3. Graphify + Ponytail + Chisle operate on project-only context; never ingest .env, credentials, raw PT exports, paid skill files, user files outside scope or unrelated code. Build graph locally; query before broad reads; compare task-level token/context use only if actual measurement available.
+
+## M00 observations on 2026-12-15
+
+The source copies of DESIGN.md and the orchestration guide in docs/reference matched the root files byte for byte. The root design is the original Slush reference. Its component and color sections call for a black primary button while one example calls for white. The foundation uses black for the main action and white for secondary links, with the listed Bowlby One and Inter substitutes. The static safety notice stays readable without a moving marquee. Original beacon and Ethernet cable illustrations connect the emergency and networking themes. No source artwork was reused.
+
+### Interaction study
+
+Playwright opened the [course](https://well-kept-secrets.vercel.app/) and [lesson](https://well-kept-secrets.vercel.app/#/what-runs-on-crypto/2) in Chromium. The HTTP response was 200. These observations supersede the planning-stage tab notes.
+
+- At 1440 px the course tree sits left of an approximately 804 × 496 SVG. A legend and ten selectable steps sit below it. The right panel pairs a short explanation with a list of additions. A separate checklist describes the lesson outcomes.
+- Step 2 adds communicating objects to a city. Directional paths, message symbols, counters and an explicit list of changes connect traffic to the explanation. Right and left arrows changed the URL from step 2 to 3 and back. Space switched Pause to Play. R and 0 left the route intact. Replay and fit have keyboard hints. A distinct fit effect was not confirmed in the initial view.
+- At 360 px the SVG measured 322 × 193. The navigation collapsed, progress and explanation stacked under the figure, and Back/Next remained available along the bottom. Full screen was hidden on desktop in this view. Its phone control switched to Exit full screen in the page without entering browser fullscreen.
+- For M05, keep a single step index for annotations, active paths and the changed-state list. Name the next action, preserve the previous state for replay, and support pause, fit and reduced motion. Keep a text equivalent for small packet fields. These are design notes for review, not implemented controls.
+
+### Candidate triage
+
+Read-only review of upstream READMEs, license texts, file trees and selected manifests or builder code at the linked revisions. No candidate code was run. Performance judgments are qualitative. The decisions below apply to M00 only. Recheck transitive packages, scripts and outputs before future execution.
+
+| Candidate | Capabilities and potential fit | License, permissions and decision |
+|---|---|---|
+| [SeeCode](https://github.com/Aryanutkarsh/SeeCode/tree/99252b42731e049fc1bbe093c4e508450750b0c7) | JSON-driven diagrams, interactive steps and exports. A static request trace could be documented outside React. | MIT, bundled fonts and encoders have separate terms. Node scripts produce files and exports may drive Chrome. CAUTION. First choice for a later docs-only trial. |
+| [Anatomy](https://github.com/wheresryan22/anatomy/tree/1482e8469b0a9e0d8cc18ea2740a01423d29ae80) | Isometric SVG with optional WebGL. A router illustration could omit GPU effects. | MIT. Node builders write local pages. CAUTION. Defer one original cutaway until after core work. |
+| [Teardown](https://github.com/elvarofficial/teardown/tree/a91262ac1109051e014662d42ecb0b7bc1f113b1) | A working machine, exploded parts and gauges in standalone HTML. Three.js and shaders add load and GPU work. | MIT. Setup installs packages and downloads Chromium. CAUTION. Defer in favor of a lighter SVG cutaway. |
+| [Factory](https://github.com/AirsupHQ/factory-skill/tree/9fde7554e6a30e77ea1008dec08f2ba8d8d37f27) | A discrete-event simulation drives both readouts and a 3D view. Useful precedent for deriving dispatch views from events. | MIT including vendored Three.js with separate notice. Builder loads a JS specification and emits HTML. CAUTION. No second simulation engine. |
+| [Anima](https://github.com/Garinmckayl/anima/tree/688e6b611868b8a87cb6146442fb5d8c0711d5af) | Model-driven, source-labelled interactive scientific figures. Transfer the pause and provenance ideas. | MIT. Builders write files and the document validator uses Ajv. CAUTION. Domain-specific runtime adds no required functionality. |
+| [REA](https://github.com/morluto/rea/tree/8484551fbb1d00cafe77460425f727d003ccb4d3) | Artifact and runtime inspection tools, no presentation component. | MIT. Browser and subprocess capabilities exceed this reference study. REJECT for M00. Only normal public UI observation was needed. |
+| [Tinycharts](https://april-zhu.com/tinycharts) | Nine illustrated statechart formats include timelines, process flows and annotated scenes. The guide excludes technical subjects. | Personal-use license with MIT portions. No pack redistribution, no assumption of Pro rights. CAUTION for personal local use. No templates, generated sheets or code in RescueNet. |
