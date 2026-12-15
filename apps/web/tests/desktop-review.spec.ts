@@ -107,11 +107,54 @@ test('desktop review captures every main page at laptop scale', async ({ page },
   await page.getByRole('link', { name: 'Open generated incident' }).click()
   await expect(page.getByText('Classification score: 11 / 11')).toBeVisible()
   const incidentPath = new URL(page.url()).pathname
+  const operatorActionBottoms = await page
+    .locator('.incident-controls button')
+    .evaluateAll((buttons) => buttons.map((button) => button.getBoundingClientRect().bottom))
+  expect(Math.max(...operatorActionBottoms)).toBeLessThanOrEqual(768)
   await capture(page, info, '03-incident-classified')
   await assertAxe(page)
   await page.getByRole('button', { name: 'Dispatch notifications' }).click()
   await expect(page.getByText('What changed')).toBeVisible()
+  await expect(
+    page.getByText(/Historical delivery trace \(Attempt 1, topology rev 0\)/),
+  ).toHaveCount(4)
+  const timelineRows = await page.locator('.timeline-item').evaluateAll((items) =>
+    items.slice(0, 2).map((item) => {
+      const { x, y } = item.getBoundingClientRect()
+      return { x, y }
+    }),
+  )
+  expect(timelineRows).toHaveLength(2)
+  expect(timelineRows[0].x).toBeLessThan(timelineRows[1].x)
+  expect(timelineRows[0].y).toBe(timelineRows[1].y)
   await capture(page, info, '04-incident-dispatched')
+  await assertAxe(page)
+
+  for (const department of ['Fire', 'Hospital', 'Police', 'Rescue']) {
+    await page.getByRole('button', { name: `Acknowledge ${department}` }).click()
+    await expect(
+      page.getByText(`${department} notification acknowledged via return path`),
+    ).toBeVisible()
+  }
+  await capture(page, info, '05-incident-acknowledged')
+  await assertAxe(page)
+
+  await page.getByRole('button', { name: 'Dispatch to allocate' }).click()
+  await expect(page.getByText('Full demand allocated')).toHaveCount(4)
+  await capture(page, info, '06-incident-allocated')
+  await assertAxe(page)
+
+  await page.getByRole('button', { name: 'Mark responding' }).click()
+  await expect(page.getByText(/Incident transitioned to responding/)).toBeVisible()
+  await capture(page, info, '07-incident-responding')
+  await assertAxe(page)
+
+  await page.getByRole('button', { name: 'Resolve incident' }).click()
+  await expect(page.getByText(/Incident transitioned to resolved/)).toBeVisible()
+  await expect(
+    page.getByText('All active allocated resource units were released once.'),
+  ).toBeVisible()
+  await capture(page, info, '08-incident-resolved')
   await assertAxe(page)
 
   await page.goto('/network')

@@ -30,9 +30,10 @@ Complete each stage, verify the actual browser view, capture evidence and commit
    - [x] Verify report/reset dialogs, seeded generation, status filter/clear and incident navigation
    - [x] Assert desktop panel placement and department card rows in Playwright; axe passes in both session states.
 4. **Incident detail** · classification, lifecycle, notifications, historical paths, acknowledgments, allocation/shortages and timeline.
-   - [ ] Inspect classified and dispatched states
-   - [ ] Improve placement and scrolling without hiding information
-   - [ ] Verify idempotent actions and historical trace labels
+   - [x] Inspect classified, dispatched, acknowledged, allocated, responding and resolved states against live disposable PostgreSQL data.
+   - [x] Place the summary and operator controls side-by-side on desktop; compact the intro so all workflow buttons fit at 1366×768. Keep mobile stacking and all incident details.
+   - [x] Verify return-path acknowledgments, allocation, transition/release outcomes, four historical delivery trace labels and chronological timeline placement. Playwright asserts all operator buttons remain within the laptop viewport; axe passes for each major incident state.
+   - [x] Capture exact 1366×768 and full-page classified/dispatched/resolved evidence plus all intermediate state viewports in `docs/evidence/m05-desktop/`.
 5. **Network explorer** · topology workspace, inspector, controls and playback together.
    - [ ] Inspect current/failed link and route states
    - [ ] Keep failure controls beside OSPF walkthrough

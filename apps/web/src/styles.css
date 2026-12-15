@@ -1491,3 +1491,52 @@ h3 {
     grid-template-columns: 1fr;
   }
 }
+
+.incident-workflow-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.7fr) minmax(320px, 1fr);
+  gap: 24px;
+  align-items: start;
+}
+
+.incident-workspace {
+  padding-block: 32px;
+}
+
+@media (max-width: 1080px) {
+  .incident-workflow-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (min-width: 1081px) {
+  .incident-intro {
+    padding-block: 12px;
+  }
+
+  .incident-intro > p {
+    max-width: none;
+    margin-top: 8px;
+  }
+
+  .incident-intro .session-bar {
+    margin-top: 12px;
+  }
+
+  .incident-workspace {
+    padding-block: 16px;
+    gap: 18px;
+  }
+
+  .what-changed ul {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 4px 24px;
+  }
+
+  .timeline {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: stretch;
+  }
+}
