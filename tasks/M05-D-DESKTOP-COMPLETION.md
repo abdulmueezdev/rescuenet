@@ -19,7 +19,7 @@ Complete each stage, verify the actual browser view, capture evidence and commit
    - [x] Verify all main page routes at four desktop viewports without horizontal overflow
    - [x] Preserve governing colors, type, width and border tokens. Existing shared shell is consistent, so no new global tokens or overrides were needed.
    - [x] Capture shared shell evidence with final desktop screenshots
-   - [ ] Re-run existing mobile browser tests after desktop refinements
+   - [x] Re-run existing mobile browser tests after desktop refinements
 2. **Landing page** · actual project purpose, working calls to action, original art and restrained motion.
    - [x] Inspect desktop fold and full page
    - [x] Verify all five walkthrough links reach their intended page
@@ -57,12 +57,16 @@ Complete each stage, verify the actual browser view, capture evidence and commit
 
 ## Evidence and final gates
 
-- [ ] Save exact-viewport captures and targeted Playwright/axe results in `docs/evidence/m05-desktop/`.
-- [ ] Preserve 146 API, 12 Vitest, 13 database browser, five foundation browser and mobile regression coverage.
-- [ ] Re-run disposable PostgreSQL suite; compare snapshot and Packet Tracer hashes.
-- [ ] Refresh the local Graphify index, update `docs/M05.md`, `docs/DESIGN_ADAPTATION.md`, `docs/CTO_ISSUES.md`, `docs/ROADMAP.md`, `docs/CREATIVE_SKILL_REGISTRY.md` and `AImemory.md`.
-- [ ] Keep PR #7 in draft and obtain review before any merge or release.
+- [x] Save exact-viewport captures and targeted Playwright/axe results in `docs/evidence/m05-desktop/`.
+- [x] Preserve 146 API, 12 Vitest, 14 database browser, five foundation browser and mobile regression coverage.
+- [x] Re-run disposable PostgreSQL suite; compare snapshot and Packet Tracer hashes.
+- [x] Refresh the local Graphify index, update `docs/M05.md`, `docs/DESIGN_ADAPTATION.md`, `docs/CTO_ISSUES.md`, `docs/ROADMAP.md`, `docs/CREATIVE_SKILL_REGISTRY.md` and `AImemory.md`.
+- [x] Keep PR #7 in draft and obtain review before any merge or release.
 
 ## Deferred mobile refinements
 
 Preserve current responsive rendering and existing 360/768 regression tests. Dedicated mobile interface changes are outside this milestone. Record new phone/tablet requests here for a later owner-prioritized task.
+
+- Phone/tablet compact filter drawer or collapsible filter toggle for `/analytics` (`360px`/`768px` currently stack all four fields cleanly above metrics without horizontal overflow).
+- Phone/tablet sticky or floating mini playback controls for long protocol lessons (`360px` stacks controls cleanly above the diagram today).
+- Dedicated mobile touch-ergonomic review across `/labs/ospf` link priority groups and `.data-table-responsive` PAT table rows (`360px`/`768px` currently reflow with zero horizontal overflow).
