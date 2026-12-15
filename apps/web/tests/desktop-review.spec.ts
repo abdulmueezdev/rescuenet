@@ -15,6 +15,12 @@ async function capture(page: Page, info: TestInfo, name: string) {
   await page.screenshot({ path: info.outputPath(`${name}.png`), fullPage: true })
 }
 
+async function captureViewport(page: Page, info: TestInfo, name: string) {
+  await page.mouse.move(0, 0)
+  await page.evaluate(() => document.fonts.ready)
+  await page.screenshot({ path: info.outputPath(`${name}-viewport.png`) })
+}
+
 async function assertViewport(page: Page, viewport: (typeof sizes)[number]) {
   await page.setViewportSize(viewport)
   await expect(page.getByRole('heading', { level: 1 }).first()).toBeVisible()
@@ -249,6 +255,12 @@ test('desktop review captures every main page at laptop scale', async ({ page },
       await expect(player).toContainText('VLAN 10')
       await capture(page, info, 'lab-vlan-untagged')
     }
+    if (slug === 'dhcp') {
+      await player.focus()
+      await expect(player).toContainText('Discover')
+      await expect(player.locator('.insight')).toContainText('255.255.255.255')
+      await captureViewport(page, info, 'lab-dhcp-discover')
+    }
     const controlsAndStage = await Promise.all([
       player
         .locator('.player-controls')
@@ -262,6 +274,16 @@ test('desktop review captures every main page at laptop scale', async ({ page },
       await expect(player).toContainText('Tag the trunk')
       await expect(player).toContainText('802.1Q')
       await expect(player).toContainText('link-19')
+    }
+    if (slug === 'dhcp') {
+      await expect(player).toContainText('Offer')
+      await captureViewport(page, info, 'lab-dhcp-offer')
+      await player.getByRole('button', { name: 'Next' }).click()
+      await expect(player).toContainText('Request')
+      await captureViewport(page, info, 'lab-dhcp-request')
+      await player.getByRole('button', { name: 'Next' }).click()
+      await expect(player).toContainText('ACK')
+      await captureViewport(page, info, 'lab-dhcp-ack')
     }
     await capture(page, info, `lab-${slug}`)
     await assertAxe(page)

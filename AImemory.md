@@ -155,3 +155,9 @@ Opened on feat/m05-interactive-network-labs at `4d851e9fc2876cadb4c8267f6971b1e7
 - Reviewed the live 1366×768 screen and full page. Its backend-driven diagram already distinguishes untagged VLAN 10 access from 802.1Q trunk traversal, including the gateway path and `link-19`; no extra decoration or model change was warranted.
 - Added desktop assertions for the access-port and trunk states. `desktop-review.spec.ts` passed against disposable PostgreSQL with axe across the main routes; `npm run lint` and `git diff --check` passed. Captures are under `docs/evidence/m05-desktop/07-vlan-*`.
 - Keep moving through M05-D Stage 7 in order. This evidence commit is based on `fe4ed5e` on the draft [PR 7](https://github.com/abdulmueezdev/rescuenet/pull/7).
+
+### M05-D Stage 7.2 · DHCP DORA · based on `821d68b`
+
+- Inspected the live lesson and confirmed the four backend-driven messages move between HStaff1, HSwitch and HRouter: Discover, Offer, Request and ACK. The visible packet fields include broadcast destination, VLAN, pool, gateway and offered address.
+- Added explicit desktop assertions and individual 1366×768 captures for all four stages; retained full-page evidence. `desktop-review.spec.ts` passed against disposable PostgreSQL and axe; the screen already had a clear sequence visual, so no extra decoration was added.
+- Continue to DNS/HTTP next on the draft [PR 7](https://github.com/abdulmueezdev/rescuenet/pull/7).

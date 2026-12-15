@@ -45,7 +45,7 @@ Complete each stage, verify the actual browser view, capture evidence and commit
    - [x] Capture VLAN and OSPF playback at 1366×768 and full page in `docs/evidence/m05-desktop/`; desktop review and axe pass.
 7. **Individual labs** · complete and capture every lesson in sequence.
    - [x] VLAN switching: verified the untagged access-port frame, VLAN 10 grouping and the 802.1Q trunk frame on link-19; saved both states at 1366×768 and full page.
-   - [ ] DHCP DORA
+   - [x] DHCP DORA: verified Discover, Offer, Request and ACK movement with the backend-provided address and subnet fields; captured each step at 1366×768 and the full lesson.
    - [ ] DNS and HTTP
    - [ ] FTP and email
    - [ ] OSPF and Dijkstra
