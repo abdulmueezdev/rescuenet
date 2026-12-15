@@ -161,3 +161,9 @@ Opened on feat/m05-interactive-network-labs at `4d851e9fc2876cadb4c8267f6971b1e7
 - Inspected the live lesson and confirmed the four backend-driven messages move between HStaff1, HSwitch and HRouter: Discover, Offer, Request and ACK. The visible packet fields include broadcast destination, VLAN, pool, gateway and offered address.
 - Added explicit desktop assertions and individual 1366×768 captures for all four stages; retained full-page evidence. `desktop-review.spec.ts` passed against disposable PostgreSQL and axe; the screen already had a clear sequence visual, so no extra decoration was added.
 - Continue to DNS/HTTP next on the draft [PR 7](https://github.com/abdulmueezdev/rescuenet/pull/7).
+
+### M05-D Stage 7.3 · DNS and HTTP · based on `bce8a34`
+
+- Reviewed separate DNS query, DNS answer and HTTP GET states. The server-backed trace keeps UDP port 53 name resolution distinct from the TCP port 80 request; targeted assertions and 1366×768 query/answer/GET captures are saved under `docs/evidence/m05-desktop/07-dns-*`.
+- Visual inspection found long ACL values collapsing the short `ACL` and `Rule` labels. Scoped flex sizing to the lesson packet inspector so labels retain their width and values wrap cleanly. `npm run lint`, typecheck, build and `desktop-review.spec.ts` passed; axe passed across reviewed routes.
+- Continue to FTP/email on draft [PR 7](https://github.com/abdulmueezdev/rescuenet/pull/7).

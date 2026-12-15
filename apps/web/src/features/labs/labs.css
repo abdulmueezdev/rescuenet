@@ -163,6 +163,12 @@
   font-weight: 700;
   text-align: right;
 }
+.player .insight dt {
+  flex: 0 0 auto;
+}
+.player .insight dd {
+  min-width: 0;
+}
 .port {
   border-top: 1px solid #ccc;
   padding: 7px 0;

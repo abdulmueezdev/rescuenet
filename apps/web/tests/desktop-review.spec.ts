@@ -261,6 +261,12 @@ test('desktop review captures every main page at laptop scale', async ({ page },
       await expect(player.locator('.insight')).toContainText('255.255.255.255')
       await captureViewport(page, info, 'lab-dhcp-discover')
     }
+    if (slug === 'dns-http') {
+      await player.focus()
+      await expect(player.locator('.insight h2')).toHaveText('DNS query')
+      await expect(player.locator('.insight')).toContainText(':53')
+      await captureViewport(page, info, 'lab-dns-query')
+    }
     const controlsAndStage = await Promise.all([
       player
         .locator('.player-controls')
@@ -284,6 +290,16 @@ test('desktop review captures every main page at laptop scale', async ({ page },
       await player.getByRole('button', { name: 'Next' }).click()
       await expect(player).toContainText('ACK')
       await captureViewport(page, info, 'lab-dhcp-ack')
+    }
+    if (slug === 'dns-http') {
+      await expect(player.locator('.insight h2')).toHaveText('DNS answer')
+      await expect(player.locator('.insight')).toContainText('192.168.50.20')
+      for (let i = 0; i < 4; i++) await player.getByRole('button', { name: 'Next' }).click()
+      await expect(player).toContainText('Step 6 of 7')
+      await expect(player.locator('.insight h2')).toHaveText('HTTP GET')
+      await expect(player.locator('.insight')).toContainText('192.168.50.20:80')
+      await expect(player.locator('.insight')).toContainText('TCP')
+      await captureViewport(page, info, 'lab-http-get')
     }
     await capture(page, info, `lab-${slug}`)
     await assertAxe(page)
