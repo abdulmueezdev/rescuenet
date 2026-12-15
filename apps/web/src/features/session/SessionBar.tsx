@@ -5,7 +5,7 @@ import { ResetSessionDialog } from './ResetSessionDialog'
 import { useSession } from './SessionContext'
 
 export function SessionBar({ onResetComplete }: { onResetComplete?: () => void }) {
-  const { session, stale, invalidateSessionData } = useSession()
+  const { session, resetting, commandBusy, stale, invalidateSessionData } = useSession()
   const [resetOpen, setResetOpen] = useState(false)
 
   if (!session) return null
@@ -39,7 +39,12 @@ export function SessionBar({ onResetComplete }: { onResetComplete?: () => void }
       </div>
       <div className="session-actions">
         <ClockControls />
-        <button type="button" className="btn-sm" onClick={() => setResetOpen(true)}>
+        <button
+          type="button"
+          className="btn-sm"
+          disabled={resetting || commandBusy}
+          onClick={() => setResetOpen(true)}
+        >
           Reset session
         </button>
       </div>
