@@ -1,5 +1,5 @@
 import AxeBuilder from '@axe-core/playwright'
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test, type Download, type Page } from '@playwright/test'
 
 function shouldCaptureEvidence() {
   const proc = (globalThis as { process?: { env?: Record<string, string | undefined> } }).process
@@ -10,6 +10,32 @@ async function capture(page: Page, filename: string, fullPage = true) {
   if (!shouldCaptureEvidence()) return
   await page.mouse.move(0, 0)
   await page.screenshot({ path: `../../docs/evidence/m04/${filename}`, fullPage })
+}
+
+async function captureIncidentEvidence(page: Page, filename: string) {
+  if (!shouldCaptureEvidence()) return
+  await page.mouse.move(0, 0)
+  // Full-page captures resize Chromium's viewport and pause the Player's
+  // offscreen playback. Keep these frames tied to the live viewport instead.
+  await page.screenshot({ path: `../../docs/evidence/m06-ux/incident-network/${filename}` })
+}
+
+async function readDownload(download: Download): Promise<string> {
+  const stream = await download.createReadStream() as unknown as {
+    on: (event: 'data' | 'end' | 'error', listener: (chunk?: Uint8Array | Error) => void) => void
+  }
+  return new Promise((resolve, reject) => {
+    const chunks: Uint8Array[] = []
+    stream.on('data', (chunk) => { if (chunk instanceof Uint8Array) chunks.push(chunk) })
+    stream.on('end', () => {
+      const size = chunks.reduce((total, chunk) => total + chunk.length, 0)
+      const bytes = new Uint8Array(size)
+      let offset = 0
+      for (const chunk of chunks) { bytes.set(chunk, offset); offset += chunk.length }
+      resolve(new TextDecoder().decode(bytes))
+    })
+    stream.on('error', (error) => reject(error instanceof Error ? error : new Error('Download stream failed.')))
+  })
 }
 
 async function assertAccessibleAndFits(page: Page) {
@@ -186,6 +212,102 @@ test('Journeys A, F, G, I and reset: complete visible emergency lifecycle, isola
   await expect(page.getByText('No incidents in the selected cohort')).toBeVisible()
 })
 
+test('M06-UX-R1 6A: incident topology, recorded forward and return playback, presentation, and report', async ({ page }) => {
+  test.setTimeout(120_000)
+  await page.setViewportSize({ width: 1366, height: 768 })
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await startUiSession(page, '606')
+  await page.getByRole('button', { name: 'Report emergency' }).first().click()
+  const report = page.getByRole('dialog', { name: 'Report emergency' })
+  await report.getByLabel('Incident type').selectOption('medical')
+  await report.getByLabel('Site').selectOption('hospital')
+  await report.getByLabel('Affected count (0 to 100)').fill('2')
+  await report.getByLabel('Fictional description (optional)').fill('Classroom route and acknowledgment demonstration.')
+  await report.getByRole('button', { name: 'Submit report' }).click()
+  await expect(page).toHaveURL(/\/incidents\/[0-9a-f-]+$/)
+
+  const network = page.locator('.incident-network-view')
+  await expect(network.getByText('Location · Hospital')).toBeVisible()
+  await expect(network.getByText('Hospital', { exact: true }).first()).toBeVisible()
+  await expect(network.locator('.incident-network-map [data-node]')).toHaveCount(36)
+  await expect(network.locator('.incident-network-map [data-link]')).toHaveCount(34)
+  await expect(network.getByText('No modeled communication recorded yet')).toBeVisible()
+  await network.locator('.incident-network-map').scrollIntoViewIfNeeded()
+  await captureIncidentEvidence(page, '01-reported-full-topology.png')
+
+  await page.getByRole('button', { name: 'Send emergency notifications' }).click()
+  await expect(network.getByText(/Modeled routing cost · 1 · not elapsed time/)).toBeVisible()
+  await expect(network.getByText(/Forward notification/)).toBeVisible()
+  const packet = network.locator('.incident-communication .player [data-marker="packet"]')
+  await expect(packet).toBeVisible()
+  await expect(network.getByRole('button', { name: 'Pause' })).toBeVisible()
+  const startPosition = await packet.evaluate((node) => getComputedStyle(node).transform)
+  await captureIncidentEvidence(page, '02-notification-frame-1.png')
+  await expect.poll(
+    () => packet.evaluate((node) => getComputedStyle(node).transform),
+    { timeout: 4000, intervals: [50, 100, 200] },
+  ).not.toBe(startPosition)
+  const movedPosition = await packet.evaluate((node) => getComputedStyle(node).transform)
+  expect(movedPosition).not.toEqual(startPosition)
+  await captureIncidentEvidence(page, '02-notification-frame-2.png')
+  await expect(page.getByText('Simulated time: 0s')).toBeVisible()
+  await captureIncidentEvidence(page, '02-notification-in-motion.png')
+
+  await page.getByRole('button', { name: 'Acknowledge Hospital' }).click()
+  await expect(network.getByText(/Return acknowledgment/)).toBeVisible()
+  await expect(network.locator('#communication-select')).toContainText('Acknowledgment from Hospital')
+  await expect(network.getByText(/From · HOp1/)).toBeVisible()
+  await expect(network.getByText(/To · HTTP/)).toBeVisible()
+  await network.getByText('Model and limits').click()
+  await expect(network.getByText('Historical disabled-link state was not recorded')).toBeVisible()
+  await captureIncidentEvidence(page, '03-acknowledgment-return.png')
+
+  const downloadPromise = page.waitForEvent('download')
+  await network.getByRole('button', { name: 'Download incident report' }).click()
+  const download = await downloadPromise
+  expect(download.suggestedFilename()).toMatch(/^rescuenet-incident-[0-9a-f]{8}\.html$/)
+  const exported = await readDownload(download)
+  expect(exported).toContain('Recorded communication evidence')
+  expect(exported).toContain('Physical links')
+  expect(exported).toContain('<svg')
+  expect(exported).toContain('runtime_verified=false')
+
+  await network.getByRole('button', { name: 'Presentation mode' }).click()
+  const presentation = page.getByRole('dialog', { name: 'Incident network presentation mode' })
+  await expect(presentation).toBeVisible()
+  await page.keyboard.press('Shift+Tab')
+  await expect(presentation.getByRole('button').last()).toBeFocused()
+  await page.keyboard.press('Tab')
+  await expect(presentation.getByRole('button', { name: 'Exit presentation' })).toBeFocused()
+  const axe = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze()
+  expect(axe.violations.map((v) => v.id)).toEqual([])
+  await captureIncidentEvidence(page, '04-presentation-mode.png')
+  await page.keyboard.press('Escape')
+  await expect(page.getByRole('button', { name: 'Presentation mode' })).toBeVisible()
+
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await expect(network.getByText(/Reduced motion/)).toBeVisible()
+  expect(await packet.evaluate((node) => node.getAnimations().length)).toBe(0)
+
+  const firstIncidentId = new URL(page.url()).pathname.split('/').at(-1) ?? ''
+  expect(firstIncidentId).toMatch(/^[0-9a-f-]{36}$/)
+  await page.goto('/command')
+  await page.getByRole('button', { name: /Generate Disaster critical/ }).click()
+  const commandNetwork = page.locator('.incident-network-view')
+  await expect(commandNetwork.locator('.incident-network-summary').getByText(/Fire, Hospital, Police, Rescue/)).toBeVisible()
+  await expect(commandNetwork.locator('.incident-network-overview button')).toHaveCount(2)
+  await commandNetwork.locator('#network-incident-select').selectOption(firstIncidentId)
+  await expect(commandNetwork.locator('#communication-select')).toContainText('Acknowledgment from Hospital')
+  const sessionDownloadPromise = page.waitForEvent('download')
+  await commandNetwork.getByRole('button', { name: 'Download session report' }).click()
+  const sessionDownload = await sessionDownloadPromise
+  expect(sessionDownload.suggestedFilename()).toBe('rescuenet-session-report.html')
+  const sessionReport = await readDownload(sessionDownload)
+  expect(sessionReport).toContain('RescueNet session report')
+  expect(sessionReport).toContain('Recorded communications')
+  expect(sessionReport).toContain('Disaster')
+})
+
 test('Journeys B, C, D: network failover cost 101 via link-33, return-path ack error, and restore-and-retry', async ({
   page,
 }) => {
@@ -231,6 +353,8 @@ test('Journeys B, C, D: network failover cost 101 via link-33, return-path ack e
   await page.getByText('Delivery evidence').click()
   await expect(page.getByText('link-33', { exact: true }).first()).toBeVisible()
   await expect(page.getByText(/Route cost: 101/)).toBeVisible()
+  await expect(page.locator('.incident-communication-facts')).toContainText('Modeled routing cost · 101 · not elapsed time')
+  await expect(page.locator('.incident-communication-facts')).toContainText('Path · Backup')
   await capture(page, '06-delivered-backup-path.png')
 
   // Journey D: break return path (disable link-33) -> ack fails clearly while preserving delivery -> restore -> ack succeeds
@@ -275,6 +399,7 @@ test('Journeys B, C, D: network failover cost 101 via link-33, return-path ack e
   await page.getByRole('button', { name: 'Send emergency notifications' }).click()
   await expect(page.getByText('Attempts: 1 / 5')).toBeVisible()
   await expect(page.getByRole('button', { name: 'Retry Hospital delivery' })).toBeEnabled()
+  await expect(page.locator('.incident-communication-facts')).toContainText('Outcome · Unreachable')
   await capture(page, '07-unreachable-retry-controls.png')
 
   await page

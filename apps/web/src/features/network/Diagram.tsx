@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useId, useMemo, useRef, useState } from 'react'
-import { type Snapshot, sites } from '../../lib/api'
+import { type DepartmentId, type IncidentStatus, type Severity, type Snapshot, sites } from '../../lib/api'
 import type { Step } from '../labs/model'
 import { Hardware } from './Hardware'
 
@@ -184,6 +184,8 @@ export function Diagram({
   group = '',
   ids,
   route = [],
+  incidentMarker,
+  departmentMarkers = [],
 }: {
   snapshot: Snapshot
   disabled: string[]
@@ -197,6 +199,17 @@ export function Diagram({
   group?: string
   ids?: string[]
   route?: string[]
+  incidentMarker?: { site: DepartmentId; severity: Severity; status: IncidentStatus }
+  departmentMarkers?: {
+    id: DepartmentId
+    required: boolean
+    notificationStatus?: string
+    reachability?: string
+    available?: number
+    capacity?: number
+    reserved?: number
+    responding?: boolean
+  }[]
 }) {
   const ref = useRef<HTMLDivElement>(null)
   const [zoom, setZoom] = useState(1)
@@ -440,10 +453,15 @@ export function Diagram({
               device.type === 'Power Distribution Device'
                 ? `Power ${device.id.slice(-1)}`
                 : device.id
+            const department = sites.find((site) => site.id === device.id)
+            const departmentId = department?.name.toLowerCase() as DepartmentId | undefined
+            const departmentMarker = departmentMarkers.find((item) => item.id === departmentId)
+            const isIncidentLocation = Boolean(departmentId && incidentMarker?.site === departmentId)
             return (
               // biome-ignore lint/a11y/noStaticElementInteractions: only selectable nodes have button semantics and keyboard handlers.
               <g
                 key={device.id}
+                data-node={device.id}
                 transform={`translate(${point.join(' ')})`}
                 className={onSelect ? 'equipment' : ''}
                 role={onSelect ? 'button' : undefined}
@@ -498,6 +516,32 @@ export function Diagram({
                 >
                   {name}
                 </text>
+                {isIncidentLocation && incidentMarker && (
+                  <g transform="translate(-47 -54)">
+                    <rect width="94" height="19" rx="8" fill="#fb4903" stroke="black" />
+                    <text x="47" y="13" textAnchor="middle" fontSize="10" fontWeight="900" fill="white">
+                      {incidentMarker.severity.toUpperCase()} · {incidentMarker.status.toUpperCase()}
+                    </text>
+                  </g>
+                )}
+                {departmentMarker && (
+                  <g transform="translate(48 -30)">
+                    <circle
+                      r="9"
+                      fill={departmentMarker.required ? '#ffd731' : '#fff'}
+                      stroke={departmentMarker.reachability === 'modeled_unreachable' ? '#b73000' : '#111'}
+                      strokeWidth={departmentMarker.required ? 3 : 1.5}
+                    />
+                    <text x="13" y="-3" fontSize="10" fontWeight="850">
+                      {departmentMarker.required ? 'REQUIRED' : 'DEPT'} · {departmentMarker.notificationStatus ?? 'waiting'}
+                    </text>
+                    {departmentMarker.reserved !== undefined && departmentMarker.reserved > 0 && (
+                      <text x="13" y="10" fontSize="9" fontWeight="700">
+                        {departmentMarker.reserved} reserved · {departmentMarker.responding ? 'responding' : `${departmentMarker.available ?? 0} free`}
+                      </text>
+                    )}
+                  </g>
+                )}
               </g>
             )
           })}

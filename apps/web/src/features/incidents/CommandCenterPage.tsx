@@ -34,6 +34,7 @@ import { SessionBar } from '../session/SessionBar'
 import { sKey, useSession } from '../session/SessionContext'
 import { SessionGate } from '../session/SessionGate'
 import { ReportIncidentDialog } from './ReportIncidentDialog'
+import { IncidentNetworkView } from './IncidentNetworkView'
 
 const SCENARIO_LIST: readonly { key: ScenarioName; note: string }[] = [
   { key: 'medical_small', note: 'Low severity · Hospital' },
@@ -183,6 +184,8 @@ function CommandWorkspace() {
           }
         />
       )}
+
+      <IncidentNetworkView />
 
       <section className="panel" aria-labelledby="scenarios-heading">
         <div className="panel-head">

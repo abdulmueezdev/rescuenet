@@ -1,5 +1,5 @@
 import { useFocusView } from '../network/useFocusView'
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { Snapshot } from '../../lib/api'
 import { Diagram } from '../network/Diagram'
 import { useSession } from '../session/SessionContext'
@@ -12,6 +12,10 @@ export function Player({
   historical,
   parameters,
   recalculate,
+  autoPlayToken,
+  onAutoPlayStart,
+  onComplete,
+  recordedCommunication = false,
 }: {
   network?: boolean
   trace: Walkthrough
@@ -19,6 +23,10 @@ export function Player({
   historical: boolean
   parameters: string
   recalculate: () => void
+  autoPlayToken?: number
+  onAutoPlayStart?: () => void
+  onComplete?: () => void
+  recordedCommunication?: boolean
 }) {
   const { session } = useSession()
   const [cursor, setCursor] = useState(0)
@@ -46,6 +54,35 @@ export function Player({
   const playbackKey = `${cycle}-${cursor}`
   const paused = useRef(false)
   const active = useRef(false)
+  const lastAutoPlayToken = useRef(0)
+  const pendingAutoPlayToken = useRef<number | null>(null)
+  const autoPlayFrame = useRef<number | null>(null)
+  const onAutoPlayStartRef = useRef(onAutoPlayStart)
+  onAutoPlayStartRef.current = onAutoPlayStart
+  const stageIsVisible = useCallback(() => {
+    const bounds = stage.current?.getBoundingClientRect()
+    return (
+      !document.hidden &&
+      !!bounds &&
+      bounds.top < window.innerHeight &&
+      bounds.bottom > 0 &&
+      bounds.left < window.innerWidth &&
+      bounds.right > 0
+    )
+  }, [])
+  const startAutoPlayRef = useRef<(token: number) => void>(() => {})
+  startAutoPlayRef.current = (token) => {
+    if (lastAutoPlayToken.current === token || document.hidden) return
+    lastAutoPlayToken.current = token
+    pendingAutoPlayToken.current = null
+    paused.current = false
+    setCycle((value) => value + 1)
+    setCursor(0)
+    setPlaying(true)
+    onAutoPlayStartRef.current?.()
+  }
+  const onCompleteRef = useRef(onComplete)
+  onCompleteRef.current = onComplete
   function jump(n: number) {
     paused.current = false
     setPlaying(false)
@@ -77,6 +114,20 @@ export function Player({
     if (historical) setPlaying(false)
   }, [historical])
   useEffect(() => {
+    if (autoPlayToken === undefined || autoPlayToken <= 0 || lastAutoPlayToken.current === autoPlayToken) return
+    pendingAutoPlayToken.current = autoPlayToken
+    stage.current?.scrollIntoView({ block: 'center' })
+    autoPlayFrame.current = requestAnimationFrame(() => {
+      autoPlayFrame.current = null
+      if (stageIsVisible() && pendingAutoPlayToken.current !== null) {
+        startAutoPlayRef.current(pendingAutoPlayToken.current)
+      }
+    })
+    return () => {
+      if (autoPlayFrame.current !== null) cancelAnimationFrame(autoPlayFrame.current)
+    }
+  }, [autoPlayToken, stageIsVisible])
+  useEffect(() => {
     if (!running) return
     active.current = true
     const start = performance.now()
@@ -86,6 +137,7 @@ export function Player({
         if (cursor === steps.length - 1) {
           paused.current = false
           setPlaying(false)
+          onCompleteRef.current?.()
         } else setCursor(cursor + 1)
       },
       (2400 - offset) / speed,
@@ -108,10 +160,23 @@ export function Player({
     }
     const visibility = () => {
       if (document.hidden) suspend()
+      else if (pendingAutoPlayToken.current !== null) {
+        autoPlayFrame.current = requestAnimationFrame(() => {
+          autoPlayFrame.current = null
+          if (stageIsVisible() && pendingAutoPlayToken.current !== null) {
+            startAutoPlayRef.current(pendingAutoPlayToken.current)
+          }
+        })
+      }
     }
-    const observer = new IntersectionObserver(([entry]) => {
-      setVisible(entry.isIntersecting)
-      if (!entry.isIntersecting) suspend()
+    const observer = new IntersectionObserver(() => {
+      // IntersectionObserver can deliver an older entry after scrollIntoView;
+      // trust the live geometry before stopping a confirmed communication.
+      const visibleNow = stageIsVisible()
+      setVisible(visibleNow)
+      if (visibleNow) {
+        if (pendingAutoPlayToken.current !== null) startAutoPlayRef.current(pendingAutoPlayToken.current)
+      } else suspend()
     })
     if (stage.current) observer.observe(stage.current)
     document.addEventListener('visibilitychange', visibility)
@@ -121,7 +186,7 @@ export function Player({
       document.removeEventListener('visibilitychange', visibility)
       media.removeEventListener('change', preference)
     }
-  }, [])
+  }, [stageIsVisible])
   const failed = ['blocked_by_acl', 'unreachable', 'unsupported', 'disabled'].includes(
     step.decision,
   )
@@ -152,7 +217,7 @@ export function Player({
     >
       <div className="player-top">
         <span>
-          <strong>{historical ? 'Historical trace' : 'Current trace'}</strong> · {parameters} ·
+            <strong>{recordedCommunication ? 'Recorded communication' : historical ? 'Historical trace' : 'Current trace'}</strong> · {parameters} ·
           Revision {trace.topology_revision}
         </span>
         {network && (
@@ -407,7 +472,11 @@ export function Player({
           Session {session?.id} · {trace.model_provenance.snapshot_source} · SHA-256{' '}
           {trace.model_provenance.snapshot_sha256}
         </p>
-        <p>Disabled links · {trace.disabled_links.join(', ') || 'None'}</p>
+        <p>
+          Disabled links · {trace.disabled_links_known === false
+            ? 'Historical disabled-link state was not recorded'
+            : trace.disabled_links.join(', ') || 'None'}
+        </p>
         {trace.model_assumptions.map((note) => (
           <p key={note}>{note}</p>
         ))}

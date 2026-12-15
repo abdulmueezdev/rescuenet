@@ -37,6 +37,7 @@ import { SessionGate } from '../session/SessionGate'
 import { EventTimeline } from './EventTimeline'
 import { NotificationCard } from './NotificationCard'
 import { ResourceAllocationTable } from './ResourceAllocationTable'
+import { IncidentNetworkView } from './IncidentNetworkView'
 
 const LIFECYCLE_STAGES = [
   'reported',
@@ -58,6 +59,7 @@ function IncidentDetailWorkspace({ incidentId }: { incidentId: string }) {
   } | null>(null)
   const [whatChanged, setWhatChanged] = useState<string[]>([])
   const [dispatchResult, setDispatchResult] = useState<DispatchResult | null>(null)
+  const [playbackRequest, setPlaybackRequest] = useState(0)
 
   const sid = session?.id
 
@@ -235,6 +237,7 @@ function IncidentDetailWorkspace({ incidentId }: { incidentId: string }) {
           key,
         )
         setDispatchResult(result)
+        if (result.delivery_attempts.length > 0) setPlaybackRequest((value) => value + 1)
         const changes: string[] = [
           `Incident version updated to ${result.version} at topology rev ${result.topology_revision}.`,
         ]
@@ -278,6 +281,7 @@ function IncidentDetailWorkspace({ incidentId }: { incidentId: string }) {
           session.csrf_token,
           key,
         )
+        setPlaybackRequest((value) => value + 1)
         setWhatChanged([
           `${deptName} notification acknowledged via return path at topology rev ${result.topology_revision} (cost ${result.ack_trace.route_cost}).`,
           `Incident version is now ${result.incident_version}.`,
@@ -302,6 +306,7 @@ function IncidentDetailWorkspace({ incidentId }: { incidentId: string }) {
           session.csrf_token,
           key,
         )
+        setPlaybackRequest((value) => value + 1)
         setWhatChanged([
           `${deptName} retry #${result.attempt_count} at topology rev ${result.topology_revision}: ${result.status}.`,
           result.reason === 'modeled_route_permitted'
@@ -580,6 +585,8 @@ function IncidentDetailWorkspace({ incidentId }: { incidentId: string }) {
           )}
         </section>
       </div>
+
+      <IncidentNetworkView incidentId={incident.id} playbackRequest={playbackRequest} />
 
       {actionError && (
         <StateNotice

@@ -3,7 +3,7 @@ import { expect, test, type Page } from '@playwright/test'
 
 async function checkLayout(page: Page) {
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
-  await expect(page.getByText(/No real emergency dispatch/)).toBeVisible()
+  await expect(page.getByText(/no real messages or native Packet Tracer traffic/i)).toBeVisible()
   const result = await new AxeBuilder({ page })
     .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
     .analyze()

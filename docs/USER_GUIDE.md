@@ -1,6 +1,6 @@
 # Your first RescueNet exercise
 
-RescueNet lets you practice an emergency response and see how network failures affect the teams you can reach. Everything happens in the classroom simulation. No one receives a real alert. Use fictional details.
+RescueNet is an educational emergency response and computer networking simulation. When you report an incident, the backend classifies it and selects departments. RescueNet models notifications and separate acknowledgments through the saved Cisco Packet Tracer configuration using a diagnostic ICMP reachability proxy. Network failures can send the modeled route over a backup path or prevent delivery. Confirmed department acknowledgments gate resource allocation; resolving an incident releases units and records results for analytics. No real emergency messages or native Packet Tracer packets are transmitted. Use fictional details.
 
 ## Run a medical exercise
 
@@ -44,3 +44,13 @@ Choose **Protocol labs**, open a lesson and pick a **Scenario**. Use **Next** to
 **Reset session** asks for confirmation. It clears your incidents, allocations and history, restores links and resets the clock. It retains the seed. If the session expires, start a new demo. A separate browser profile gets its own exercise.
 
 The saved Packet Tracer file supplies devices, cables and configuration evidence. RescueNet calculates routes, access decisions, protocol messages and resource changes. These examples do not prove that native Cisco devices exchanged packets. Native runtime verification remains pending (`runtime_verified=false`).
+
+## See the incident on the network
+
+After you report an emergency, open its incident details or return to the command center. The **Incident network view** connects the location, severity, current status and departments selected by classification to the complete saved topology. Red marks the incident location; the yellow ring marks a required department. Department reachability, notification status and reserved units are separate pieces of information.
+
+Before notifications are sent, playback says no communication has been recorded. After a confirmed send, the saved forward route can play automatically. Pause, step, change speed, replay, or choose a communication from the recorded history. Acknowledgment is a second communication on a separately checked return path. Selecting **Play all communications** replays recorded routes in order. Completed incidents can be selected for replay without issuing their commands again.
+
+Route cost compares modeled paths; it is not elapsed time. Simulation time advances only with the clock buttons. A route record includes its topology revision and UTC record time, so a later cable change does not rewrite the past. If the old disabled-link list is missing, the detail view marks that as unavailable.
+
+Use **Presentation mode** for a fitted view, or **Download incident report** / **Download session report** for an HTML record of the topology, routes, outcomes and resources. The report states that communications are modeled from the saved configuration with a diagnostic ICMP reachability proxy. It does not represent real alerts or native Packet Tracer traffic. For a classroom walkthrough and viva prompts, see the [demonstration guide](DEMONSTRATION_GUIDE.md).
