@@ -122,3 +122,7 @@ This is the durable shared project state. Append concise entries per task; prune
 ## 2026-12-15 · Codex resumes from Antigravity
 
 Reviewed [PR 6](https://github.com/abdulmueezdev/rescuenet/pull/6) on feat/m04-command-center, 7159584911296b3ba275b4da3c537dfe2580344e. [Audit](docs/CODEX_TAKEOVER_AUDIT.md) and [register](docs/CTO_ISSUES.md) record baseline 112 API, 9 unit, 5 + 5 browser tests, corrected README and M04 blockers. Repair CTO-25/26 here, then stack M05 including CTO-27. No release.
+
+### M04 repairs · PR 6 · bc893781a55a969266c2f5d96ed208522588eb48
+
+SessionContext now serializes scoped commands and holds the original request through explicit retry. Session creation retains its cookie reconciliation. Reset remounts scoped views. Incident, link and clock handlers separate confirmed commands from failed reads, with read-only refresh. In-memory retry ends on document reload. New database.spec.ts tests verify response loss after commit, safe replay after a second-tab write and six refresh failures. Ruff, pip check, Biome, typecheck, production build, npm audit (0 vulnerabilities), Vitest 10, foundation browser 5, disposable PostgreSQL 16.16 pytest 112 and database Playwright 7 passed. Graphify scoped code refresh 782 nodes, 2154 edges. M04 awaits CTO review. M05 may stack independently.
