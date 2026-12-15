@@ -205,16 +205,17 @@ def test_vercel_configs_and_env_example():
 
     web_cfg = json.loads((REPO_ROOT / "apps/web/vercel.json").read_text())
     routes = web_cfg["routes"]
-    assert routes[0] == {
-        "src": "/api/v1/(.*)",
-        "dest": "${RESCUENET_API_URL}/api/v1/$1",
-        "env": ["RESCUENET_API_URL"],
-    }
+    assert routes[0]["src"] == "/api/v1/(.*)"
+    assert routes[0]["dest"] == "${RESCUENET_API_URL}/api/v1/$1"
+    assert routes[0]["env"] == ["RESCUENET_API_URL"]
+    assert routes[0]["transforms"][0]["target"] == {"key": "x-vercel-protection-bypass"}
+    assert routes[0]["transforms"][0]["env"] == ["RESCUENET_API_BYPASS_SECRET"]
     assert routes[1] == {"src": "/api(?:/.*)?", "status": 404}
+    assert routes[2]["continue"] is True
+    assert routes[2]["headers"]["X-Content-Type-Options"] == "nosniff"
+    assert routes[2]["headers"]["X-Frame-Options"] == "DENY"
     assert {"handle": "filesystem"} in routes
     assert routes[-1]["dest"] == "/index.html"
-    assert routes[-1]["headers"]["X-Content-Type-Options"] == "nosniff"
-    assert routes[-1]["headers"]["X-Frame-Options"] == "DENY"
 
     env_lines = [
         line.split("=", 1)[0]
@@ -232,4 +233,5 @@ def test_vercel_configs_and_env_example():
         "READ_RATE_LIMIT",
         "TRACE_RATE_LIMIT",
         "RESCUENET_API_URL",
+        "RESCUENET_API_BYPASS_SECRET",
     ]

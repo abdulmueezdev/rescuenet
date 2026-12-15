@@ -18,6 +18,7 @@ Git, compatible Packet Tracer, Node LTS supported by chosen Vite (pin `.node-ver
 | `READ_RATE_LIMIT` | API server (`rescuenet-api`) | Per-instance authenticated `GET` cap per session/60s (default `300`) |
 | `TRACE_RATE_LIMIT` | API server (`rescuenet-api`) | Per-instance read-only `/network/trace` & `/labs/*/trace` cap per session/60s (default `120`) |
 | `RESCUENET_API_URL` | Web build/routing (`rescuenet-web`) | Exact upstream API origin interpolated into `apps/web/vercel.json` `routes` (unset in local Vite dev) |
+| `RESCUENET_API_BYPASS_SECRET` | Web routing (`rescuenet-web`) | Sensitive automation bypass header sent server-side by `rescuenet-web` edge rewrite to reach SSO-protected `rescuenet-api` previews |
 
 Note: Session CSRF tokens are derived via HMAC-SHA256 from each 256-bit random session token, so no unused `APP_SECRET_KEY` is required. The frontend API client (`apps/web/src/lib/api/client.ts`) issues relative `/api/v1/...` requests directly, so `VITE_API_BASE_URL` is unused and omitted. Use `.env.example` with blank values; `.env*` files remain gitignored.
 

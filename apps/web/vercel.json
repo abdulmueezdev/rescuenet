@@ -4,6 +4,17 @@
     {
       "src": "/api/v1/(.*)",
       "dest": "${RESCUENET_API_URL}/api/v1/$1",
+      "transforms": [
+        {
+          "type": "request.headers",
+          "op": "set",
+          "target": {
+            "key": "x-vercel-protection-bypass"
+          },
+          "args": "${RESCUENET_API_BYPASS_SECRET}",
+          "env": ["RESCUENET_API_BYPASS_SECRET"]
+        }
+      ],
       "env": ["RESCUENET_API_URL"]
     },
     {
@@ -11,15 +22,21 @@
       "status": 404
     },
     {
+      "src": "/(?!api(?:/|$)).*",
+      "headers": {
+        "X-Content-Type-Options": "nosniff",
+        "X-Frame-Options": "DENY",
+        "Referrer-Policy": "strict-origin-when-cross-origin"
+      },
+      "continue": true
+    },
+    {
       "handle": "filesystem"
     },
     {
       "src": "/(.*)",
       "headers": {
-        "Cache-Control": "no-cache",
-        "X-Content-Type-Options": "nosniff",
-        "X-Frame-Options": "DENY",
-        "Referrer-Policy": "strict-origin-when-cross-origin"
+        "Cache-Control": "no-cache"
       },
       "dest": "/index.html"
     }
