@@ -791,7 +791,7 @@ def model_provenance(physical: PhysicalGraph) -> dict:
         "snapshot_source": str(
             physical.snapshot_source.get("filename", "cnproject.pkt")
         ),
-        "snapshot_sha256": str(physical.snapshot_source.get("sha256", DIGEST)),
+        "snapshot_sha256": DIGEST,
         "runtime_verified": bool(
             physical.snapshot_source.get("runtime_verified", False)
         ),
