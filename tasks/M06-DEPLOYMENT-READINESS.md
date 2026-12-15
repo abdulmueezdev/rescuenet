@@ -34,21 +34,25 @@ Draft PR target: `feat/m05-interactive-network-labs` (until M04 PR #6 and M05 PR
 - [x] Keep frontend API calls strictly relative (`/api/v1`) and origin-safe; add tests validating Vercel configs, `.python-version`, and `.env.example`.
 - [x] Update `.github/workflows/foundation.yml` trigger branches so stacked PR CI runs automatically and update test coverage.
 
-### Stage 5 — Hosted Neon PostgreSQL & Vercel Preview (CTO-07, CTO-38)
-- [x] Check whether owner Neon integration / DSNs exist (`list_integration_configurations` `[]`, `list_connectors` `[]`, no `DATABASE_URL` on `rescuenet-api`) and surface exact owner onboarding steps without requesting secrets in chat.
-- [ ] Run Alembic `upgrade head` (`0004`) + `migrations/grants.sql` on isolated preview Neon DB (blocked on owner Neon provisioning).
+### Stage 5 — Hosted PostgreSQL & Vercel Preview (`CTO-07`, `CTO-38`, M06-A-R2/R3)
+- [x] Execute authorized DB decision tree:
+  - **Supabase (`abdulmueezdev` / `wuukanudmveuydwvakqt`, `free`):** `2/2` active projects occupied by unrelated `AI Bot` (`rytuzllvczcvxbeykadi`) and `SkillPassport-X` (`pbflmwgrriuolxhnwtid`) alongside 4 `INACTIVE` projects (both untouched per CTO constraint).
+  - **Railway (`Abdulmueez Shahid's Projects` / `00ccc3a7-7871-4fcf-95d0-78d8cb9b5172`):** `0` existing projects, `$5.00` credit / `$0.00` usage in `get-bill`, but `create-project` failed with `"Your trial has expired. Please select a plan to continue using Railway."`
+  - **Vercel Marketplace / Neon (`abdulmueezs-projects-99b2e67f`):** `list_integration_configurations` (`account` & `project`) returned `[]`; no `DATABASE_URL` configured on `rescuenet-api`.
 - [x] Provision/configure `rescuenet-api` (`prj_h4Qarqp53ub5m8dSgbEeBQfVrbNo`) and `rescuenet-web` (`prj_SrJCjABIXHRAOFQ9M7A6NINvvVAh`) Vercel projects on preview with isolated preview env vars (`ALLOWED_ORIGINS`, `COOKIE_SECURE=true`, `RESCUENET_API_URL`, `RESCUENET_API_BYPASS_SECRET`, `ssoProtection: "all"`, `target: null`, `CTO-38` mitigated).
-- [ ] Add sensitive preview `DATABASE_URL` on `rescuenet-api`, verify `SET LOCAL` on Neon `-pooler`, and redeploy `rescuenet-api` preview for `/api/v1/ready` HTTP `200` (blocked on owner Neon provisioning).
-- [ ] Execute complete M06-A-R1 22-step hosted smoke journey against real preview URL and save screenshots in `docs/evidence/m06/` (blocked on Neon `DATABASE_URL`; live preview shell/proxy/readiness-503 verified at `1323398` and re-verified after push).
+- [x] Verify clean-browser `_vercel_share` preview access (`get_access_to_vercel_url`): `/`, `/command`, `/network`, `/labs`, `/labs/ospf`, `/analytics`, `360px`/`768px` overflow `false`, all static CSS/JS/font/SVG assets `200`, `_vercel_jwt` HttpOnly/Secure cookie, `/api/v1/health` `200`, `/api/v1/topology` `200` (`34` links / `36` nodes), `/api/other` `404`, and `/api/v1/ready` `503 database_not_configured`.
+- [ ] Run Alembic `upgrade head` (`0004`) + `migrations/grants.sql` (+ Supabase Data API/RLS/advisors hardening if Supabase is selected) on isolated preview PostgreSQL DB (blocked on owner plan/quota selection).
+- [ ] Configure sensitive preview `DATABASE_URL` on `rescuenet-api` (or Railway private fallback only if Vercel proves unsuitable) and redeploy preview for `/api/v1/ready` HTTP `200` (blocked on owner DB unblock).
+- [ ] Execute complete 25-step M06-A-R3 hosted smoke journey against real preview URL and save screenshots in `docs/evidence/m06/` (blocked on hosted DB setup).
 
 ### Stage 6 — Documentation, Graphify & Full Regression
-- [x] Create `docs/M06.md` and update `AImemory.md`, `docs/DEPLOYMENT.md`, `docs/CTO_ISSUES.md`, `docs/ROADMAP.md`, `docs/TEST_PLAN.md`, `docs/CREATIVE_SKILL_REGISTRY.md`, and `tasks/M06-DEPLOYMENT-READINESS.md`.
-- [x] Refresh Graphify (`graphify update . --no-cluster`) cleanly with zero secret/PII leakage (`1,036` nodes, `2,729` edges, `247` manifest keys).
-- [x] Verify Packet Tracer SHA-256 and snapshot byte equality, Ruff lint/format, `pip check`, Vite build/lint/typecheck/Vitest/`npm audit`, Playwright + axe, `scripts/test_postgres.py` (`161` API pytest + `14` DB Playwright), and `git diff --check`.
-- [ ] Push `feat/m06-deployment-readiness` updates to existing stacked draft PR #8, verify Vercel preview deployments (`target: null`) + CI, and return `RESCUENET — M06-A-R1 DEPLOYMENT HANDOFF`.
+- [x] Create `docs/M06.md` and update `AImemory.md`, `docs/DEPLOYMENT.md`, `docs/CTO_ISSUES.md`, `docs/ROADMAP.md`, `docs/TEST_PLAN.md`, `docs/CREATIVE_SKILL_REGISTRY.md`, and `tasks/M06-DEPLOYMENT-READINESS.md` (removing Neon-only assumptions).
+- [x] Refresh Graphify (`graphify update . --no-cluster`) cleanly with zero secret/PII leakage.
+- [x] Verify Packet Tracer SHA-256 and snapshot byte equality, Ruff lint/format, `pip check`, Vite build/lint/typecheck/Vitest/`npm audit`, Playwright + axe, `scripts/test_postgres.py` (`161` API pytest + `14` DB Playwright), clean-browser `_vercel_share` route checks, and `git diff --check`.
+- [x] Push `feat/m06-deployment-readiness` updates (`5d0c727`) to existing stacked draft PR #8, verify Vercel preview deployments (`target: null`) + CI (`49550391805`), and push M06-A-R3 documentation/verification record.
 
-## M06-B — Public Release & Post-Deployment Verification (Pending CTO Integration)
-- [ ] Reconcile branch with accepted `main` after PR #6, PR #7, and PR #8 are reviewed and merged.
-- [ ] Provision isolated production Neon DB, run `alembic upgrade head` + `grants.sql`.
-- [ ] Stage paired production `rescuenet-api` and `rescuenet-web` builds with production env vars (`COOKIE_SECURE=true`, exact HTTPS `ALLOWED_ORIGINS`, `RESCUENET_API_URL`).
-- [ ] Remove preview `noindex` / confirm final public metadata upon owner release authorization and verify public unauthenticated access end-to-end.
+## M06-B — Public Release & Post-Deployment Verification (Pending Hosted DB + CTO Integration)
+- [ ] Reconcile and merge PRs in strict stack order (`PR #6` `feat/m04-command-center` -> `PR #7` `feat/m05-interactive-network-labs` -> `PR #8` `feat/m06-deployment-readiness`) into `main`.
+- [ ] Provision isolated production PostgreSQL DB, run `alembic upgrade head` (`0004`) + `grants.sql` (plus provider hardening).
+- [ ] Stage paired production `rescuenet-api` and `rescuenet-web` builds from merged `main` with production env vars (`COOKIE_SECURE=true`, exact HTTPS `ALLOWED_ORIGINS`, `RESCUENET_API_URL`, zero shared preview secrets).
+- [ ] Verify public unauthenticated access end-to-end across `rescuenet-web.vercel.app` only after lowering `ssoProtection` to `"preview"` and removing `noindex` upon explicit owner release authorization.
