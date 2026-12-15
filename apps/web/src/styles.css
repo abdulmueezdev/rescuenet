@@ -685,8 +685,23 @@ h3 {
 .command-grid {
   display: grid;
   grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+  grid-template-areas:
+    "queue departments"
+    "activity departments";
   gap: 24px;
   align-items: start;
+}
+
+.command-queue {
+  grid-area: queue;
+}
+
+.command-departments {
+  grid-area: departments;
+}
+
+.command-activity {
+  grid-area: activity;
 }
 
 .filter-row {
@@ -1245,6 +1260,10 @@ h3 {
   }
   .command-grid {
     grid-template-columns: 1fr;
+    grid-template-areas:
+      "queue"
+      "departments"
+      "activity";
   }
 }
 
@@ -1449,5 +1468,26 @@ h3 {
   }
   .paper .home-walkthrough-list a {
     min-height: 100px;
+  }
+}
+
+.command-departments .dept-status-list {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.command-departments .dept-status-card {
+  gap: 8px;
+  padding: 10px;
+}
+
+@media (max-width: 1080px) {
+  .command-departments .dept-status-list {
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  }
+}
+
+@media (max-width: 700px) {
+  .command-departments .dept-status-list {
+    grid-template-columns: 1fr;
   }
 }

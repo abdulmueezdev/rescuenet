@@ -25,9 +25,10 @@ Complete each stage, verify the actual browser view, capture evidence and commit
    - [x] Verify all five walkthrough links reach their intended page
    - [x] Capture and inspect 1366×768 and full page. The existing Slush art remains intact.
 3. **Command center** · emergency reporting, seeded scenarios, queue, departments/resources, activity and clock.
-   - [ ] Inspect empty and active session at 1366×768
-   - [ ] Improve desktop density with live session data
-   - [ ] Verify report, generation, filters, reset and navigation
+   - [x] Inspect empty and active sessions at 1366×768
+   - [x] Improve desktop density with live session data. Department status is two-by-two beside the queue; recent activity sits below the queue.
+   - [x] Verify report/reset dialogs, seeded generation, status filter/clear and incident navigation
+   - [x] Assert desktop panel placement and department card rows in Playwright; axe passes in both session states.
 4. **Incident detail** · classification, lifecycle, notifications, historical paths, acknowledgments, allocation/shortages and timeline.
    - [ ] Inspect classified and dispatched states
    - [ ] Improve placement and scrolling without hiding information

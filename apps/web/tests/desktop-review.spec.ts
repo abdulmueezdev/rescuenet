@@ -56,9 +56,52 @@ test('desktop review captures every main page at laptop scale', async ({ page },
   await page.getByLabel(/Optional scenario seed/).fill('505')
   await page.getByRole('button', { name: 'Start demo session' }).click()
   await expect(page.getByRole('button', { name: 'Report emergency' })).toBeVisible()
+  await expect(page.getByText('No incidents in this session yet')).toBeVisible()
+  await capture(page, info, '02-command-center-empty')
+  await assertAxe(page)
+
+  await page.getByRole('button', { name: 'Report emergency' }).first().click()
+  const reportDialog = page.getByRole('dialog', { name: 'Report emergency' })
+  await expect(reportDialog).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(reportDialog).toBeHidden()
+
   await page.getByRole('button', { name: /Generate Disaster critical/ }).click()
   await expect(page.getByText('Scenario created: Disaster critical')).toBeVisible()
-  await capture(page, info, '02-command-center')
+  await page.getByLabel('Status', { exact: true }).selectOption('resolved')
+  await expect(page.getByText('No incidents match these filters')).toBeVisible()
+  await page.getByRole('button', { name: 'Clear filters' }).click()
+  await expect(page.getByRole('link', { name: 'Open incident', exact: true })).toBeVisible()
+
+  await page.getByRole('button', { name: 'Reset session' }).click()
+  const resetDialog = page.getByRole('alertdialog', { name: 'Reset demo session' })
+  await expect(resetDialog).toBeVisible()
+  await resetDialog.getByRole('button', { name: 'Keep session' }).click()
+  await expect(resetDialog).toBeHidden()
+
+  const commandLayout = await page.evaluate(() => {
+    const rect = (selector: string) => {
+      const element = document.querySelector(selector)
+      if (!element) throw new Error(`Missing command-center region: ${selector}`)
+      const { x, y } = element.getBoundingClientRect()
+      return { x, y }
+    }
+    return {
+      queue: rect('.command-queue'),
+      departments: rect('.command-departments'),
+      activity: rect('.command-activity'),
+    }
+  })
+  expect(commandLayout.activity.x).toBeLessThan(commandLayout.departments.x)
+  expect(commandLayout.activity.y).toBeGreaterThan(commandLayout.queue.y)
+  const cardTops = await page
+    .locator('.command-departments .dept-status-card')
+    .evaluateAll((cards) => cards.map((card) => Math.round(card.getBoundingClientRect().top)))
+  expect(cardTops).toHaveLength(4)
+  expect(cardTops[0]).toBe(cardTops[1])
+  expect(cardTops[2]).toBe(cardTops[3])
+
+  await capture(page, info, '03-command-center-active')
   await assertAxe(page)
 
   await page.getByRole('link', { name: 'Open generated incident' }).click()
