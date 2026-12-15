@@ -7,11 +7,11 @@ from sqlalchemy.exc import SQLAlchemyError
 from werkzeug.exceptions import HTTPException
 
 from .analytics import analytics as analytics_api
-from .db import engine, transaction
+from .db import EXPECTED_SCHEMA_REVISION, engine, transaction
 from .incidents import incidents as incident_api
 from .network import network as network_api
 from .network_model import build_physical_graph
-from .sessions import Problem, api, require_database, success
+from .sessions import Problem, TrafficLimiter, api, require_database, success
 from .topology import SNAPSHOT, load_snapshot
 
 
@@ -26,11 +26,18 @@ def create_app(snapshot_path=SNAPSHOT):
             )
         ),
         DEMO_SESSION_TTL_SECONDS=int(os.getenv("DEMO_SESSION_TTL_SECONDS") or 86400),
+        READY_RATE_LIMIT=int(os.getenv("READY_RATE_LIMIT") or 60),
+        READ_RATE_LIMIT=int(os.getenv("READ_RATE_LIMIT") or 300),
+        TRACE_RATE_LIMIT=int(os.getenv("TRACE_RATE_LIMIT") or 120),
         MAX_CONTENT_LENGTH=4096,
     )
     if not 1 <= app.config["DEMO_SESSION_TTL_SECONDS"] <= 86400:
         raise ValueError("Invalid session lifetime")
+    for key in ("READY_RATE_LIMIT", "READ_RATE_LIMIT", "TRACE_RATE_LIMIT"):
+        if not 1 <= app.config[key] <= 10000:
+            raise ValueError("Invalid rate limit")
     app.extensions["database"] = engine()
+    app.extensions["traffic_limiter"] = TrafficLimiter()
     app.register_blueprint(api)
     app.register_blueprint(incident_api)
     app.register_blueprint(network_api)
@@ -61,6 +68,8 @@ def create_app(snapshot_path=SNAPSHOT):
     @app.after_request
     def no_store(response):
         response.cache_control.no_store = True
+        response.headers.setdefault("X-Content-Type-Options", "nosniff")
+        response.headers.setdefault("Referrer-Policy", "no-referrer")
         if response.status_code == 429:
             response.headers["Retry-After"] = "60"
         return response
@@ -94,12 +103,53 @@ def create_app(snapshot_path=SNAPSHOT):
 
     @app.get("/api/v1/ready")
     def ready():
+        forwarded = (
+            request.headers.get("x-vercel-forwarded-for")
+            or request.headers.get("X-Real-Ip")
+            or request.remote_addr
+            or "anonymous"
+        )
+        client_key = forwarded.split(",")[0].strip() or "anonymous"
+        if not app.extensions["traffic_limiter"].allow(
+            "ready", client_key, app.config["READY_RATE_LIMIT"]
+        ):
+            return error(
+                "limit_reached",
+                "Demo limit reached. Wait before trying again.",
+                429,
+            )
         if snapshot is None:
             return error("snapshot_unavailable", "Saved topology unavailable.")
         require_database()
         with transaction() as conn:
             if conn.exec_driver_sql("SELECT 1").scalar_one() != 1:
                 return error("database_unavailable", "Database unavailable.")
+            try:
+                if (
+                    conn.exec_driver_sql(
+                        "SELECT to_regclass('public.alembic_version')"
+                    ).scalar_one()
+                    is None
+                ):
+                    return error(
+                        "schema_not_ready",
+                        "Database schema is missing or outdated.",
+                    )
+                revisions = (
+                    conn.exec_driver_sql("SELECT version_num FROM alembic_version")
+                    .scalars()
+                    .all()
+                )
+            except SQLAlchemyError, psycopg.Error:
+                return error(
+                    "schema_not_ready",
+                    "Database schema is missing or outdated.",
+                )
+            if revisions != [EXPECTED_SCHEMA_REVISION]:
+                return error(
+                    "schema_not_ready",
+                    "Database schema is missing or outdated.",
+                )
         return success({"status": "ready"}, "service")
 
     @app.get("/api/v1/topology")

@@ -49,6 +49,38 @@ def upgrade_url():
     return url
 
 
+@pytest.fixture(scope="session")
+def upgrade_runtime_url():
+    url = os.getenv("RESCUENET_UPGRADE_URL")
+    if not url:
+        pytest.fail("Run scripts/test_postgres.py to provision upgrade runtime URL.")
+    cfg = conninfo_to_dict(url)
+    if (cfg.get("dbname"), cfg.get("host"), cfg.get("user")) != (
+        "rescuenet_upgrade_test",
+        "127.0.0.1",
+        "rescuenet_runtime",
+    ) or cfg.get("port") in (None, "5432"):
+        pytest.fail("Refusing to use a non-test upgrade runtime database")
+    return url
+
+
+@pytest.fixture(scope="session")
+def empty_url():
+    url = os.getenv("RESCUENET_EMPTY_URL")
+    if not url:
+        pytest.fail(
+            "Run scripts/test_postgres.py to provision empty schema test database."
+        )
+    cfg = conninfo_to_dict(url)
+    if (cfg.get("dbname"), cfg.get("host"), cfg.get("user")) != (
+        "rescuenet_empty_test",
+        "127.0.0.1",
+        "rescuenet_runtime",
+    ) or cfg.get("port") in (None, "5432"):
+        pytest.fail("Refusing to use a non-test empty database")
+    return url
+
+
 @pytest.fixture
 def owner(db_urls):
     with psycopg.connect(db_urls[1], autocommit=True) as db:

@@ -3,8 +3,11 @@ import hmac
 import json
 import re
 import secrets
+from collections import deque
 from datetime import UTC, datetime
 from functools import wraps
+from threading import Lock
+from time import monotonic
 from urllib.parse import urlsplit
 from uuid import uuid4
 
@@ -18,6 +21,8 @@ from .network_model import evaluate_departments
 api = Blueprint("api", __name__, url_prefix="/api/v1")
 COOKIE = "rescuenet"
 SESSION_LIMIT = 1000
+SESSION_CREATION_WINDOW_LIMIT = 60
+CLEANUP_BATCH_LIMIT = 100
 REPORT_LIMIT = 100
 EVENT_LIMIT = 1000
 RECOVERY_EVENT_LIMIT = 500
@@ -25,6 +30,42 @@ RESET_LIMIT = 20
 RESET_WINDOW_LIMIT = 5
 RECOVERY_EVENTS = ("incident_resolved", "incident_cancelled", "allocation_released")
 ROUTE_PARAM_RE = re.compile(r"^[A-Za-z0-9._-]{1,64}$")
+
+
+class TrafficLimiter:
+    """Bounded per-worker sliding-window limiter with hashed keys and no persistence."""
+
+    def __init__(self, *, max_buckets=1024):
+        self._max_buckets = max_buckets
+        self._lock = Lock()
+        self._entries: dict[bytes, deque[float]] = {}
+
+    def allow(self, bucket: str, key: str, limit: int, window: float = 60.0) -> bool:
+        bucket_key = hashlib.sha256(f"{bucket}:{key}".encode()).digest()[:16]
+        now = monotonic()
+        cutoff = now - window
+        with self._lock:
+            dq = self._entries.get(bucket_key)
+            if dq is None:
+                if len(self._entries) >= self._max_buckets:
+                    stale = [
+                        k
+                        for k, vals in self._entries.items()
+                        if not vals or vals[-1] <= cutoff
+                    ]
+                    for k in stale:
+                        del self._entries[k]
+                    if len(self._entries) >= self._max_buckets:
+                        del self._entries[next(iter(self._entries))]
+                dq = deque()
+                self._entries[bucket_key] = dq
+            else:
+                while dq and dq[0] <= cutoff:
+                    dq.popleft()
+            if len(dq) >= limit:
+                return False
+            dq.append(now)
+            return True
 
 
 class Problem(Exception):
@@ -267,10 +308,22 @@ def start():
         run(conn, "SELECT pg_advisory_xact_lock(8472401)")
         counts = run(
             conn,
-            """SELECT count(*) AS total, count(*) FILTER
-            (WHERE created_at>now()-interval '1 minute') AS recent FROM demo_sessions""",
+            """SELECT count(*) AS total,
+            count(*) FILTER (WHERE created_at>now()-interval '1 minute') AS recent,
+            count(*) FILTER (WHERE expires_at<=now()) AS expired
+            FROM demo_sessions""",
         ).one()
-        if counts["recent"] >= 60 or counts["total"] >= SESSION_LIMIT:
+        if counts["recent"] >= SESSION_CREATION_WINDOW_LIMIT:
+            limited()
+        total = counts["total"]
+        if counts["expired"] > 0:
+            removed = run(
+                conn,
+                "SELECT public.cleanup_expired_demo_sessions(:batch) AS removed",
+                batch=CLEANUP_BATCH_LIMIT,
+            ).one()["removed"]
+            total -= removed
+        if total >= SESSION_LIMIT:
             limited()
         token = secrets.token_urlsafe(32)
         ttl = current_app.config["DEMO_SESSION_TTL_SECONDS"]
@@ -306,14 +359,19 @@ def scoped(fn=None, *, emergency=None, read_only=False):
             if mutating or read_only:
                 check_origin()
             require_database()
-            with transaction() as conn:
+            with transaction(read_only=not mutating) as conn:
                 if not mutating:
-                    conn.exec_driver_sql(
-                        "SET TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ ONLY"
-                    )
                     session = authenticated(
                         conn, False, require_csrf=read_only, lock_row=False
                     )
+                    limiter = current_app.extensions.get("traffic_limiter")
+                    if limiter is not None:
+                        bucket = "trace" if read_only else "read"
+                        limit = current_app.config[
+                            "TRACE_RATE_LIMIT" if read_only else "READ_RATE_LIMIT"
+                        ]
+                        if not limiter.allow(bucket, str(session["id"]), limit):
+                            limited()
                     if read_only:
                         body = read_body()
                         return success(fn(conn, session, body=body, **kwargs))

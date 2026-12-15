@@ -37,7 +37,7 @@ python -m flask --app app run --no-reload
 
 In a second terminal, run `cd apps/web && npm run dev -- --host 127.0.0.1 --strictPort`. Open [the web app](http://127.0.0.1:5173/) or [Flask health](http://127.0.0.1:5000/api/v1/health). Vite proxies `/api` to Flask. The network inventory loads the saved snapshot without a database. API online means the process responded to a health request. It says nothing about database or device connectivity.
 
-The landing page and inventory work without a database. Readiness requires the saved snapshot and a successful PostgreSQL `SELECT 1`. It returns 503 without them. See the [M02-A setup, limits and verification record](docs/M02-A.md), [OpenAPI contract](apps/api/openapi.json) and [longer-term design](docs/API_AND_DATA.md).
+The landing page and inventory work without a database. Readiness requires the saved snapshot, a successful PostgreSQL `SELECT 1`, and expected Alembic schema revision `0004`. It returns 503 without them. See [M02-A](docs/M02-A.md), [Deployment & Vercel readiness](docs/DEPLOYMENT.md), [OpenAPI contract](apps/api/openapi.json) and [longer-term design](docs/API_AND_DATA.md).
 
 ## Verify
 
