@@ -26,11 +26,12 @@ const art = {
     </>
   ),
 }
-export function DepartmentIcon({ name }: { name: string }) {
+
+export function DepartmentIcon({ name, size = 60 }: { name: string; size?: number }) {
   return (
     <svg
-      width="60"
-      height="60"
+      width={size}
+      height={size}
       aria-hidden="true"
       viewBox="0 0 64 64"
       stroke="black"
