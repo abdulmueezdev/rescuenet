@@ -18,7 +18,7 @@ Complete each stage, verify the actual browser view, capture evidence and commit
    - [x] Verify keyboard focus, visible states, forms, page status and axe at 1366×768
    - [x] Verify all main page routes at four desktop viewports without horizontal overflow
    - [x] Preserve governing colors, type, width and border tokens. Existing shared shell is consistent, so no new global tokens or overrides were needed.
-   - [ ] Capture shared shell evidence with final desktop screenshots
+   - [x] Capture shared shell evidence with final desktop screenshots
    - [ ] Re-run existing mobile browser tests after desktop refinements
 2. **Landing page** · actual project purpose, working calls to action, original art and restrained motion.
    - [x] Inspect desktop fold and full page
@@ -51,9 +51,9 @@ Complete each stage, verify the actual browser view, capture evidence and commit
    - [x] OSPF and Dijkstra: placed scenario-prioritized primary/backup link controls beside the OSPF player (`link-26`/`link-33` for Hospital, `link-28`/`link-34` for Fire) with all 7 controls accessible; verified Dijkstra relaxation/settled/predecessor steps, primary cost 1, backup cost 101, unreachable, restoration, core `link-30` outage, and `sim_time_s` invariance; saved 1366×768 and full-page evidence in `docs/evidence/m05-desktop/`.
    - [x] NAT/PAT and ACL: converted `Synthetic PAT table` to a responsive semantic table comparing `HStaff1` (`192.168.10.11:49152` → `203.0.113.1:40001`) and `HOp1` (`192.168.11.11:49152` → `203.0.113.1:40002`) with highlighted active overload/lookup/reverse states, improved `link-32` clearance between `ISP` and `Internet`, and verified staff ACL denial (`out · deny`) vs operations ACL permit (`out · permit`); saved 1366×768 and full-page evidence in `docs/evidence/m05-desktop/`.
 8. **Analytics** · charts, denominators, readable metrics and department comparisons.
-   - [ ] Inspect populated and empty states
-   - [ ] Preserve backend-derived filters and calculations
-   - [ ] Capture desktop state
+   - [x] Inspect populated and empty states: verified empty session (`0` incidents, `Unavailable` delivery rate and response time, `0` shares) and populated session (`1` resolved incident, `100%` delivery success, `15s` avg simulated response, all notification status counts visible).
+   - [x] Preserve backend-derived filters and calculations: compacted desktop filter strip so the `summary-strip` KPIs sit above the fold at 1366×768, widened `.chart-row` labels to stop wrapping, verified UTC date/type/status filters, empty filtered cohorts (`Unavailable`), and `Clear filters`.
+   - [x] Capture desktop state: saved `analytics-empty-1366x768.png`, `analytics-empty-full-page.png`, `analytics-populated-1366x768.png`, `analytics-populated-full-page.png`, `07-lab-index-*`, and `shared-shell-1366x768.png` under `docs/evidence/m05-desktop/`.
 
 ## Evidence and final gates
 

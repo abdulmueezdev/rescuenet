@@ -1195,10 +1195,18 @@ h3 {
 }
 
 /* Analytics & Accessible Charts */
+.analytics-workspace {
+  padding-block: 24px;
+}
+
 .analytics-filter-form {
   display: flex;
   flex-direction: column;
   gap: 14px;
+}
+
+.analytics-filter-error {
+  grid-column: 1 / -1;
 }
 
 .summary-strip {
@@ -1255,7 +1263,7 @@ h3 {
 
 .chart-row {
   display: grid;
-  grid-template-columns: minmax(90px, 140px) minmax(0, 1fr) 44px;
+  grid-template-columns: minmax(90px, 170px) minmax(0, 1fr) 44px;
   align-items: center;
   gap: 10px;
   font-size: 0.84rem;
@@ -1587,5 +1595,39 @@ h3 {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     align-items: stretch;
+  }
+
+  .analytics-intro {
+    padding-block: 12px;
+  }
+
+  .analytics-intro > p {
+    max-width: none;
+    margin-top: 6px;
+  }
+
+  .analytics-intro .session-bar {
+    margin-top: 10px;
+  }
+
+  .analytics-workspace {
+    padding-block: 14px 28px;
+    gap: 14px;
+  }
+
+  .analytics-filter-panel {
+    padding: 14px 18px;
+  }
+
+  .analytics-filter-form {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end;
+    gap: 10px 14px;
+  }
+
+  .analytics-filter-form .form-grid {
+    grid-template-columns: repeat(4, minmax(140px, 1fr));
+    gap: 10px;
   }
 }
