@@ -299,7 +299,9 @@ def scoped(fn=None, *, emergency=None, read_only=False):
             require_database()
             with transaction() as conn:
                 if read_only:
-                    conn.exec_driver_sql("SET TRANSACTION READ ONLY")
+                    conn.exec_driver_sql(
+                        "SET TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ ONLY"
+                    )
                     session = authenticated(
                         conn, False, require_csrf=True, lock_row=False
                     )
