@@ -1356,3 +1356,98 @@ h3 {
     transform: translateY(2px);
   }
 }
+
+.paper .home-walkthroughs {
+  display: grid;
+  grid-template-columns: minmax(200px, 0.8fr) minmax(0, 2fr);
+  gap: 40px;
+  align-items: start;
+  padding-block: 32px 48px;
+  border-top: 1px solid black;
+}
+.paper .home-walkthroughs-intro h2 {
+  font-size: clamp(1.4rem, 2vw, 1.8rem);
+  font-weight: 850;
+  letter-spacing: -0.045em;
+  line-height: 1.1;
+}
+.paper .home-walkthroughs-intro p {
+  max-width: 30ch;
+  margin-top: 10px;
+  font-size: 0.92rem;
+  line-height: 1.45;
+}
+.paper .home-walkthrough-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 28px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.paper ul.home-walkthrough-list > li {
+  min-width: 0;
+  border-top: 1px solid black;
+}
+.paper ul.home-walkthrough-list > li > a {
+  position: relative;
+  display: grid;
+  min-height: 112px;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-content: start;
+  gap: 4px 12px;
+  padding: 12px 0 16px;
+  color: black;
+  text-decoration: none;
+}
+.paper .walkthrough-label {
+  grid-column: 1;
+  color: #474747;
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.045em;
+  text-transform: uppercase;
+}
+.paper .home-walkthrough-list strong {
+  grid-column: 1;
+  font-size: 1.02rem;
+  font-weight: 800;
+  line-height: 1.2;
+}
+.paper .home-walkthrough-list a > span:not(.walkthrough-label, .walkthrough-arrow) {
+  grid-column: 1;
+  max-width: 36ch;
+  font-size: 0.82rem;
+  line-height: 1.4;
+}
+.paper .walkthrough-arrow {
+  grid-column: 2;
+  grid-row: 2 / span 2;
+  align-self: center;
+  font-size: 1.35rem;
+  font-weight: 700;
+}
+.paper .home-walkthrough-list a:hover strong {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+}
+
+@media (max-width: 900px) {
+  .paper .home-walkthroughs {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+}
+
+@media (max-width: 700px) {
+  .paper .home-walkthroughs {
+    padding-block: 24px;
+  }
+  .paper .home-walkthrough-list {
+    grid-template-columns: 1fr;
+  }
+  .paper .home-walkthrough-list a {
+    min-height: 100px;
+  }
+}

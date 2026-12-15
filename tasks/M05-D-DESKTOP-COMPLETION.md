@@ -21,9 +21,9 @@ Complete each stage, verify the actual browser view, capture evidence and commit
    - [ ] Capture shared shell evidence with final desktop screenshots
    - [ ] Re-run existing mobile browser tests after desktop refinements
 2. **Landing page** · actual project purpose, working calls to action, original art and restrained motion.
-   - [ ] Inspect desktop fold and full page
-   - [ ] Verify every call to action
-   - [ ] Capture 1366×768 and inspect
+   - [x] Inspect desktop fold and full page
+   - [x] Verify all five walkthrough links reach their intended page
+   - [x] Capture and inspect 1366×768 and full page. The existing Slush art remains intact.
 3. **Command center** · emergency reporting, seeded scenarios, queue, departments/resources, activity and clock.
    - [ ] Inspect empty and active session at 1366×768
    - [ ] Improve desktop density with live session data
