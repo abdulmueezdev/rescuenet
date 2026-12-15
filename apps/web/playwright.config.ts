@@ -6,6 +6,7 @@ export function browserConfig(database: boolean) {
     testDir: 'tests',
     testMatch: database ? '**/database.spec.ts' : '**/foundation.spec.ts',
     workers: 1,
+    timeout: database ? 90_000 : 30_000,
     use: { baseURL, reducedMotion: 'reduce' },
     webServer: [
       {

@@ -14,8 +14,11 @@ for (const width of [360, 768, 1440]) {
   test(`saved network and command center at ${width}px`, async ({ page }, info) => {
     await page.setViewportSize({ width, height: 900 })
     const failures: string[] = []
+    let allowSession503 = false
     page.on('console', (msg) => {
-      if (msg.type() === 'error') failures.push(msg.text())
+      if (msg.type() !== 'error') return
+      if (allowSession503 && msg.text().includes('status of 503')) return
+      failures.push(msg.text())
     })
     page.on('pageerror', (error) => failures.push(error.message))
     page.on('requestfailed', (r) => failures.push(r.url()))
@@ -24,6 +27,7 @@ for (const width of [360, 768, 1440]) {
         expect(r.request().resourceType()).toMatch(/^(script|stylesheet|image|font)$/)
         return
       }
+      if (allowSession503 && r.status() === 503 && r.url().endsWith('/api/v1/session')) return
       if (!r.ok() || !r.url().startsWith('http://127.0.0.1:4173/'))
         failures.push(`${r.status()} ${r.url()}`)
     })
@@ -42,6 +46,9 @@ for (const width of [360, 768, 1440]) {
     )
     await checkLayout(page)
     await page.screenshot({ path: info.outputPath(`home-${width}.png`), fullPage: true })
+    expect(failures).toEqual([])
+
+    allowSession503 = true
     await page.keyboard.press('Tab')
     await expect(page.getByRole('link', { name: 'Skip to content' })).toBeFocused()
     await page.keyboard.press('Enter')
@@ -51,21 +58,38 @@ for (const width of [360, 768, 1440]) {
     await expect(open).toBeFocused()
     await page.keyboard.press('Enter')
     await expect(page.getByRole('heading', { name: 'Command center' })).toBeVisible()
-    await expect(page.getByText(/dispatch are planned/)).toBeVisible()
+    await expect(page.getByText('Simulation database unavailable')).toBeVisible()
     await checkLayout(page)
     await page.screenshot({ path: info.outputPath(`command-${width}.png`), fullPage: true })
-    await page.getByRole('link', { name: 'View network' }).click()
+
+    await page
+      .getByRole('navigation', { name: 'Main' })
+      .getByRole('link', { name: 'Network' })
+      .click()
+    await expect(page.getByRole('heading', { name: 'Network', exact: true })).toBeVisible()
     await page.reload()
     await page.getByText('Devices (36)').click()
     await page.getByText('Links (34)').click()
     await expect(page.locator('details li:visible')).toHaveCount(70)
     await expect(page.getByText(/\(backup\)/)).toHaveCount(2)
     await checkLayout(page)
-    for (const name of ['Protocol labs', 'Analytics']) {
-      await page.getByRole('link', { name }).click()
-      await expect(page.getByRole('heading', { name })).toBeVisible()
-      await expect(page.getByText(/are planned/)).toBeVisible()
-    }
+
+    await page
+      .getByRole('navigation', { name: 'Main' })
+      .getByRole('link', { name: 'Protocol labs' })
+      .click()
+    await expect(page.getByRole('heading', { name: 'Protocol labs', exact: true })).toBeVisible()
+    await expect(page.getByText(/are planned/)).toBeVisible()
+    await checkLayout(page)
+
+    await page
+      .getByRole('navigation', { name: 'Main' })
+      .getByRole('link', { name: 'Analytics' })
+      .click()
+    await expect(page.getByRole('heading', { name: 'Analytics', exact: true })).toBeVisible()
+    await expect(page.getByText('Simulation database unavailable')).toBeVisible()
+    await checkLayout(page)
+
     expect(failures).toEqual([])
   })
 }
