@@ -565,7 +565,7 @@ def dijkstra(logical: LogicalGraph, start: str, end: str) -> DijkstraResult:
 
 def normalize_protocol(
     protocol: str, mode: str | None = None, port: int | None = None
-) -> tuple[str, int | None]:
+) -> tuple[str, str, int | None]:
     if not isinstance(protocol, str) or protocol not in SUPPORTED_PROTOCOLS:
         raise ValueError(
             f"Unsupported protocol. Choose from: {', '.join(SUPPORTED_PROTOCOLS)}."
@@ -576,10 +576,14 @@ def normalize_protocol(
         raise ValueError(
             f"Invalid mode for {protocol}. Choose from: {', '.join(allowed_modes)}."
         )
-    if protocol == "icmp" or (protocol == "ftp" and resolved_mode == "passive_data"):
+    if protocol == "icmp":
         if port is not None:
-            raise ValueError(f"Port must be omitted for {protocol} ({resolved_mode}).")
-        return resolved_mode, None
+            raise ValueError("Port must be omitted for icmp (echo).")
+        return resolved_mode, "icmp", None
+    if protocol == "ftp" and resolved_mode == "passive_data":
+        if port is not None:
+            raise ValueError("Port must be omitted for ftp (passive_data).")
+        return resolved_mode, "tcp", None
     resolved_port = port
     if resolved_port is None:
         resolved_port = (
@@ -589,7 +593,8 @@ def normalize_protocol(
         )
     if type(resolved_port) is not int or not 1 <= resolved_port <= 65535:
         raise ValueError("Port must be an integer from 1 to 65535.")
-    return resolved_mode, resolved_port
+    transport = resolved_mode if protocol in ("dns", "other_ip") else "tcp"
+    return resolved_mode, transport, resolved_port
 
 
 def evaluate_server_access_acl(
@@ -598,6 +603,7 @@ def evaluate_server_access_acl(
     dst: EndpointAttachment,
     protocol: str,
     mode: str,
+    transport_protocol: str,
     port: int | None,
     crosses_server_egress: bool,
 ) -> dict:
@@ -606,6 +612,8 @@ def evaluate_server_access_acl(
         "acl_name": "SERVER-ACCESS",
         "interface": f"{physical.central_router}:GigabitEthernet0/1",
         "direction": "out",
+        "transport_protocol": transport_protocol,
+        "destination_port": port,
     }
     if not crosses_server_egress:
         return {
@@ -615,66 +623,69 @@ def evaluate_server_access_acl(
             "reason": "Traffic does not exit CentralRouter GigabitEthernet0/1 toward 192.168.50.0/24.",
         }
 
+    # Preserve explicit PT-07 labels for unverified protocol behaviors before tuple matching.
+    if protocol == "dns" and mode == "tcp":
+        return {
+            **base,
+            "decision": "unsupported",
+            "matched_rule": None,
+            "reason": "Saved SERVER-ACCESS permits UDP DNS (port 53); TCP DNS fallback is unverified (PT-07).",
+        }
+    if protocol == "ftp" and mode == "passive_data":
+        return {
+            **base,
+            "decision": "unsupported",
+            "matched_rule": None,
+            "reason": "Negotiated passive FTP data ports are not modeled or covered by saved SERVER-ACCESS (PT-07).",
+        }
+
+    # Match ACL strictly on normalized (transport, dst_ip, port) and source subnet.
     dst_ip = str(dst.address) if dst.address else None
-    if protocol == "dns":
-        if mode == "tcp":
-            return {
-                **base,
-                "decision": "unsupported",
-                "matched_rule": None,
-                "reason": "Saved SERVER-ACCESS permits UDP DNS (port 53); TCP DNS fallback is unverified (PT-07).",
-            }
-        if dst.node_id == "DNS" and port == 53:
-            return {
-                **base,
-                "decision": "permit",
-                "matched_rule": f"permit udp any host {dst_ip} eq 53",
-                "reason": "Saved SERVER-ACCESS permits UDP DNS queries to 192.168.50.10.",
-            }
-    elif protocol == "http" and dst.node_id == "HTTP" and port == 80:
+    if transport_protocol == "udp" and dst_ip == "192.168.50.10" and port == 53:
+        return {
+            **base,
+            "decision": "permit",
+            "matched_rule": f"permit udp any host {dst_ip} eq 53",
+            "reason": "Saved SERVER-ACCESS permits UDP port 53 to DNS (192.168.50.10).",
+        }
+    if transport_protocol == "tcp" and dst_ip == "192.168.50.20" and port == 80:
         return {
             **base,
             "decision": "permit",
             "matched_rule": f"permit tcp any host {dst_ip} eq 80",
-            "reason": "Saved SERVER-ACCESS permits TCP HTTP requests to 192.168.50.20.",
+            "reason": "Saved SERVER-ACCESS permits TCP port 80 to HTTP (192.168.50.20).",
         }
-    elif protocol == "smtp" and dst.node_id == "EMAIL" and port == 25:
+    if transport_protocol == "tcp" and dst_ip == "192.168.50.40" and port == 25:
         return {
             **base,
             "decision": "permit",
             "matched_rule": f"permit tcp any host {dst_ip} eq 25",
-            "reason": "Saved SERVER-ACCESS permits TCP SMTP traffic to 192.168.50.40.",
+            "reason": "Saved SERVER-ACCESS permits TCP port 25 (SMTP) to EMAIL (192.168.50.40).",
         }
-    elif protocol == "pop3" and dst.node_id == "EMAIL" and port == 110:
+    if transport_protocol == "tcp" and dst_ip == "192.168.50.40" and port == 110:
         return {
             **base,
             "decision": "permit",
             "matched_rule": f"permit tcp any host {dst_ip} eq 110",
-            "reason": "Saved SERVER-ACCESS permits TCP POP3 traffic to 192.168.50.40.",
+            "reason": "Saved SERVER-ACCESS permits TCP port 110 (POP3) to EMAIL (192.168.50.40).",
         }
-    elif protocol == "ftp":
-        if mode == "passive_data":
+    if transport_protocol == "tcp" and dst_ip == "192.168.50.30" and port in (20, 21):
+        if src.subnet in physical.operations_subnets:
             return {
                 **base,
-                "decision": "unsupported",
-                "matched_rule": None,
-                "reason": "Negotiated passive FTP data ports are not modeled or covered by saved SERVER-ACCESS (PT-07).",
+                "decision": "permit",
+                "matched_rule": f"permit tcp {src.subnet} host {dst_ip} range 20 21",
+                "reason": f"Source subnet {src.subnet} is an operations VLAN permitted for TCP ports 20-21 to FTP.",
             }
-        if dst.node_id == "FTP" and port in (20, 21):
-            if src.subnet in physical.operations_subnets:
-                return {
-                    **base,
-                    "decision": "permit",
-                    "matched_rule": f"permit tcp {src.subnet} host {dst_ip} range 20 21",
-                    "reason": f"Source subnet {src.subnet} is an operations VLAN permitted for FTP ports 20-21.",
-                }
-            return {
-                **base,
-                "decision": "deny",
-                "matched_rule": "deny ip any any (implicit)",
-                "reason": "Saved SERVER-ACCESS allows FTP ports 20-21 only from operations VLANs (.11/.21/.31/.41); staff/other sources are denied.",
-            }
-    elif protocol == "icmp" and dst.subnet == ipaddress.IPv4Network("192.168.50.0/24"):
+        return {
+            **base,
+            "decision": "deny",
+            "matched_rule": "deny ip any any (implicit)",
+            "reason": "Saved SERVER-ACCESS allows TCP ports 20-21 to FTP only from operations VLANs (.11/.21/.31/.41); staff/other sources are denied.",
+        }
+    if transport_protocol == "icmp" and dst.subnet == ipaddress.IPv4Network(
+        "192.168.50.0/24"
+    ):
         return {
             **base,
             "decision": "permit",
@@ -796,6 +807,7 @@ def _base_trace(
     dst_id: str,
     protocol: str,
     mode: str,
+    transport_protocol: str,
     port: int | None,
     topology_revision: int,
     assumptions: list[str],
@@ -827,6 +839,8 @@ def _base_trace(
             "acl_name": "SERVER-ACCESS",
             "interface": f"{physical.central_router}:GigabitEthernet0/1",
             "direction": "out",
+            "transport_protocol": transport_protocol,
+            "destination_port": port,
             "decision": "not_applicable",
             "matched_rule": None,
             "reason": "Route did not reach CentralRouter GigabitEthernet0/1.",
@@ -853,7 +867,9 @@ def trace_packet(
     if source_id == destination_id:
         raise ValueError("Choose two distinct packet-network devices.")
 
-    resolved_mode, resolved_port = normalize_protocol(protocol, mode, port)
+    resolved_mode, transport_protocol, resolved_port = normalize_protocol(
+        protocol, mode, port
+    )
     src = physical.attachments[source_id]
     dst = physical.attachments[destination_id]
     assumptions = _endpoint_assumptions(src, dst)
@@ -864,6 +880,7 @@ def trace_packet(
         destination_id,
         protocol,
         resolved_mode,
+        transport_protocol,
         resolved_port,
         topology_revision,
         assumptions,
@@ -1196,6 +1213,7 @@ def trace_packet(
         dst,
         protocol,
         resolved_mode,
+        transport_protocol,
         resolved_port,
         crosses_server_egress,
     )
@@ -1226,6 +1244,10 @@ def trace_packet(
     result["physical_nodes"] = phys_nodes
     result["physical_links"] = phys_links
     result["outcome"] = "permitted"
+    assumptions.append(
+        "Permitted packet path reflects modeled IP/transport forwarding and SERVER-ACCESS matching only, not a verified TCP handshake, DNS resolution, SMTP delivery or FTP transfer."
+    )
+    result["model_assumptions"] = list(dict.fromkeys(assumptions))
 
     if acl["evaluated"]:
         steps.append(

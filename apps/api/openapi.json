@@ -1143,12 +1143,24 @@
       "AclDecision": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["evaluated", "acl_name", "interface", "direction", "decision", "matched_rule", "reason"],
+        "required": [
+          "evaluated",
+          "acl_name",
+          "interface",
+          "direction",
+          "transport_protocol",
+          "destination_port",
+          "decision",
+          "matched_rule",
+          "reason"
+        ],
         "properties": {
           "evaluated": {"type": "boolean"},
           "acl_name": {"const": "SERVER-ACCESS"},
           "interface": {"type": "string"},
           "direction": {"const": "out"},
+          "transport_protocol": {"enum": ["tcp", "udp", "icmp"]},
+          "destination_port": {"anyOf": [{"type": "integer", "minimum": 1, "maximum": 65535}, {"type": "null"}]},
           "decision": {"enum": ["permit", "deny", "not_applicable", "unsupported"]},
           "matched_rule": {"anyOf": [{"type": "string"}, {"type": "null"}]},
           "reason": {"type": "string"}
