@@ -77,6 +77,49 @@
 .lesson-tools .field {
   min-width: min(100%, 260px);
 }
+@media (min-width: 1181px) {
+  .lab-workbench--ospf {
+    display: grid;
+    grid-template-columns: minmax(0, 2.8fr) minmax(300px, 1fr);
+    align-items: start;
+    gap: 16px;
+  }
+  .lab-workbench--ospf > .lesson-tools {
+    grid-column: 1 / -1;
+    margin: 0;
+  }
+  .lab-workbench--ospf > .player {
+    grid-column: 1;
+    grid-row: 2;
+  }
+  .lab-workbench--ospf > .lab-ospf-controls {
+    grid-column: 2;
+    grid-row: 2;
+    margin: 0;
+  }
+  .lab-workbench--ospf > .session-bar {
+    grid-column: 1 / -1;
+  }
+}
+.lab-ospf-controls .link-control-list {
+  gap: 8px;
+}
+.lab-ospf-controls .link-control-row {
+  padding: 9px 10px;
+  gap: 8px;
+}
+.lab-link-boundary {
+  border-top: 1px solid;
+}
+.lab-link-boundary summary {
+  cursor: pointer;
+  font-weight: 750;
+  min-height: 44px;
+  padding-block: 12px;
+}
+.lab-link-boundary p {
+  padding-bottom: 12px;
+}
 .player,
 .explorer {
   border: 1px solid black;

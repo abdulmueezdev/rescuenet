@@ -48,7 +48,7 @@ Complete each stage, verify the actual browser view, capture evidence and commit
    - [x] DHCP DORA: verified Discover, Offer, Request and ACK movement with the backend-provided address and subnet fields; captured each step at 1366×768 and the full lesson.
    - [x] DNS and HTTP: verified DNS query/answer separately from the TCP HTTP GET; fixed packet-field label compression and captured both exchanges at 1366×768.
    - [x] FTP and email: captured the allowed active-FTP path, a staff ACL denial, SMTP submission and POP3 retrieval with the actual port fields.
-   - [ ] OSPF and Dijkstra
+   - [x] OSPF and Dijkstra: placed scenario-prioritized primary/backup link controls beside the OSPF player (`link-26`/`link-33` for Hospital, `link-28`/`link-34` for Fire) with all 7 controls accessible; verified Dijkstra relaxation/settled/predecessor steps, primary cost 1, backup cost 101, unreachable, restoration, core `link-30` outage, and `sim_time_s` invariance; saved 1366×768 and full-page evidence in `docs/evidence/m05-desktop/`.
    - [ ] NAT/PAT and ACL
 8. **Analytics** · charts, denominators, readable metrics and department comparisons.
    - [ ] Inspect populated and empty states

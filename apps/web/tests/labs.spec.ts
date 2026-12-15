@@ -26,7 +26,7 @@ async function start(page: Page) {
   await page.goto('/command')
   await page.getByLabel(/Optional scenario seed/).fill('505')
   await button(page, 'Start demo session').click()
-  await expect(button(page, 'Report emergency')).toBeVisible()
+  await expect(button(page, 'Report emergency').first()).toBeVisible()
   const errors: string[] = []
   page.on('pageerror', (e) => errors.push(e.message))
   page.on('console', (e) => {

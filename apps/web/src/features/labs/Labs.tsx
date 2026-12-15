@@ -218,9 +218,15 @@ function Workbench({ lab }: { lab: Lab }) {
           .filter((n) => n.type === 'Pc')
           .map((n) => [n.id, n.id + (n.ipv4?.dhcp_enabled ? '' : ' · DHCP off')])
       : Object.entries(lab.choices)
+  const ospfRoute =
+    lab.id === 'ospf'
+      ? scenario === 'hospital'
+        ? { label: 'Hospital', links: ['link-26', 'link-33'] as const }
+        : { label: 'Fire', links: ['link-28', 'link-34'] as const }
+      : null
   const problem = error || snapshot.error?.message || overlay.error?.message
   return (
-    <>
+    <div className={`lab-workbench${ospfRoute ? ' lab-workbench--ospf' : ''}`}>
       <div className="lesson-tools">
         <div className="field">
           <label htmlFor="scenario">Scenario</label>
@@ -239,7 +245,7 @@ function Workbench({ lab }: { lab: Lab }) {
         </div>
         <p>
           {lab.id === 'ospf'
-            ? 'Try disabling the site uplink below. Recalculate, then disable its backup. Restore both to compare costs.'
+            ? 'Disable the site uplink in the link controls, recalculate, then disable its backup. Restore both to compare costs.'
             : 'Step through the model. Replay changes only the diagram.'}
         </p>
       </div>
@@ -263,11 +269,13 @@ function Workbench({ lab }: { lab: Lab }) {
         />
       )}
       {lab.id === 'ospf' && state && (
-        <div className="mt-5">
-          <LinkControls topologyState={state} />
-        </div>
+        <LinkControls
+          topologyState={state}
+          priorityLinkIds={ospfRoute?.links}
+          priorityLabel={ospfRoute?.label}
+        />
       )}
       <SessionBar />
-    </>
+    </div>
   )
 }

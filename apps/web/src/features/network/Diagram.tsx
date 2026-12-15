@@ -451,7 +451,7 @@ export function Diagram({
                   y="36"
                   textAnchor="middle"
                   fontWeight="800"
-                  fontSize={name.length > 10 ? 13 : 15}
+                  fontSize={name.length > 11 ? 11.5 : name.length > 9 ? 13 : 15}
                   stroke="white"
                   paintOrder="stroke"
                   strokeWidth="4"

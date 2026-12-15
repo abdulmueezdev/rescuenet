@@ -61,7 +61,7 @@ test('desktop review captures every main page at laptop scale', async ({ page },
   await page.goto('/command')
   await page.getByLabel(/Optional scenario seed/).fill('505')
   await page.getByRole('button', { name: 'Start demo session' }).click()
-  await expect(page.getByRole('button', { name: 'Report emergency' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Report emergency' }).first()).toBeVisible()
   await expect(page.getByText('No incidents in this session yet')).toBeVisible()
   await capture(page, info, '02-command-center-empty')
   await assertAxe(page)
@@ -281,6 +281,8 @@ test('desktop review captures every main page at laptop scale', async ({ page },
       await expect(player).toContainText('802.1Q')
       await expect(player).toContainText('link-19')
     }
+    await capture(page, info, `lab-${slug}`)
+    await assertAxe(page)
     if (slug === 'dhcp') {
       await expect(player).toContainText('Offer')
       await captureViewport(page, info, 'lab-dhcp-offer')
@@ -320,8 +322,141 @@ test('desktop review captures every main page at laptop scale', async ({ page },
       await expect(player.locator('.insight')).toContainText(':110')
       await captureViewport(page, info, 'lab-mail-pop3')
     }
-    await capture(page, info, `lab-${slug}`)
-    await assertAxe(page)
+    if (slug === 'ospf') {
+      const beforeSimTime = await page.evaluate(
+        async () => (await (await fetch('/api/v1/session')).json()).data.sim_time_s,
+      )
+      const controls = page.locator('.lab-ospf-controls')
+      const [playerBox, controlsBox] = await Promise.all([
+        player.evaluate((element) => {
+          const { x, y, right } = element.getBoundingClientRect()
+          return { x, y, right }
+        }),
+        controls.evaluate((element) => {
+          const { x, y } = element.getBoundingClientRect()
+          return { x, y }
+        }),
+      ])
+      expect(controlsBox.x).toBeGreaterThan(playerBox.right)
+      expect(Math.abs(controlsBox.y - playerBox.y)).toBeLessThanOrEqual(2)
+      const linkOrder = await controls
+        .locator('.link-control-row strong')
+        .evaluateAll((labels) => labels.map((label) => label.textContent?.trim()))
+      expect(linkOrder).toHaveLength(7)
+      expect(linkOrder.slice(0, 2)).toEqual(['link-26', 'link-33'])
+      await expect(player.locator('.insight h2')).toHaveText('Examine CentralRouter → HRouter')
+      await expect(player.locator('.insight')).toContainText('illustrative model')
+      await expect(player.locator('.distances')).toContainText('CentralRouter0Settled')
+      await expect(player.locator('.distances')).toContainText('Predecessor of HRouter · CentralRouter')
+      await expect(player.locator('[data-marker="candidate"]')).toHaveCount(1)
+      await captureViewport(page, info, 'lab-ospf-dijkstra')
+
+      await player.getByRole('button', { name: 'Previous' }).click()
+      await expect(player.locator('.insight h2')).toHaveText('Examine CentralRouter → FRouter')
+      await player.getByRole('button', { name: 'Next' }).click()
+      await expect(player.locator('.insight h2')).toHaveText('Examine CentralRouter → HRouter')
+
+      const advanceToEnd = async () => {
+        const next = player.getByRole('button', { name: 'Next' })
+        while (await next.isEnabled()) await next.click()
+      }
+      await advanceToEnd()
+      await player.getByRole('button', { name: 'Previous' }).click()
+      await expect(player.locator('.insight h2')).toHaveText('Settle HRouter')
+      await expect(player.locator('.distances')).toContainText('HRouter1Settled')
+      await player.getByRole('button', { name: 'Next' }).click()
+      await expect(player).toContainText('Primary route · cost 1')
+      await expect(player.locator('.insight')).toContainText('Illustrative cost1')
+      await expect(player.locator('.insight')).toContainText('Observed cost0')
+      await captureViewport(page, info, 'lab-ospf-primary')
+
+      await controls.getByRole('button', { name: 'Disable link-26 Hospital uplink' }).click()
+      await expect(player).toContainText('Historical trace')
+      await player.getByRole('button', { name: 'Recalculate' }).click()
+      await expect(player).toContainText('Current trace')
+      await advanceToEnd()
+      await expect(player).toContainText('Backup route · cost 101')
+      await expect(player.locator('.insight')).toContainText('PRouter → HRouter')
+      await expect(player.locator('.insight')).toContainText('Observed cost100')
+      await captureViewport(page, info, 'lab-ospf-backup')
+      await assertAxe(page)
+
+      await controls
+        .getByRole('button', { name: 'Disable link-33 Hospital to Police backup' })
+        .click()
+      await expect(player).toContainText('Historical trace')
+      await player.getByRole('button', { name: 'Recalculate' }).click()
+      await expect(player).toContainText('Current trace')
+      await advanceToEnd()
+      await expect(player).toContainText('unreachable')
+      await expect(player.locator('[data-marker="packet"]')).toHaveCount(0)
+      await captureViewport(page, info, 'lab-ospf-unreachable')
+      await assertAxe(page)
+
+      await controls.getByRole('button', { name: 'Restore link-26 Hospital uplink' }).click()
+      await expect(page.getByText(/link-26 restored at topology revision/)).toBeVisible()
+      await controls
+        .getByRole('button', { name: 'Restore link-33 Hospital to Police backup' })
+        .click()
+      await expect(page.getByText(/link-33 restored at topology revision/)).toBeVisible()
+      await player.getByRole('button', { name: 'Recalculate' }).click()
+      await expect(player).toContainText('Current trace')
+      await advanceToEnd()
+      await expect(player).toContainText('Primary route · cost 1')
+      await captureViewport(page, info, 'lab-ospf-restored')
+
+      await controls.getByRole('button', { name: 'Disable link-30 Central backbone' }).click()
+      await expect(player).toContainText('Historical trace')
+      await player.getByRole('button', { name: 'Recalculate' }).click()
+      await expect(player).toContainText('Current trace')
+      await advanceToEnd()
+      await expect(player).toContainText('unreachable')
+      await controls.getByRole('button', { name: 'Restore link-30 Central backbone' }).click()
+      await expect(page.getByText(/link-30 restored at topology revision/)).toBeVisible()
+      await player.getByRole('button', { name: 'Recalculate' }).click()
+      await expect(player).toContainText('Current trace')
+      await advanceToEnd()
+      await expect(player).toContainText('Primary route · cost 1')
+
+      await page.getByLabel('Scenario').selectOption('fire')
+      await expect(player).toContainText('fire · Revision')
+      await expect(player).toContainText('Current trace')
+      await expect(controls).toContainText('Fire route · Primary, then backup')
+      const fireOrder = await controls
+        .locator('.link-control-row strong')
+        .evaluateAll((labels) => labels.map((label) => label.textContent?.trim()))
+      expect(fireOrder.slice(0, 2)).toEqual(['link-28', 'link-34'])
+      await controls.getByRole('button', { name: 'Disable link-28 Fire uplink' }).click()
+      await expect(player).toContainText('Historical trace')
+      await player.getByRole('button', { name: 'Recalculate' }).click()
+      await expect(player).toContainText('Current trace')
+      await advanceToEnd()
+      await expect(player).toContainText('Backup route · cost 101')
+      await expect(player.locator('.insight')).toContainText('RRouter → FRouter')
+      await controls
+        .getByRole('button', { name: 'Disable link-34 Fire to Rescue backup' })
+        .click()
+      await expect(player).toContainText('Historical trace')
+      await player.getByRole('button', { name: 'Recalculate' }).click()
+      await expect(player).toContainText('Current trace')
+      await advanceToEnd()
+      await expect(player).toContainText('unreachable')
+      await controls.getByRole('button', { name: 'Restore link-28 Fire uplink' }).click()
+      await expect(page.getByText(/link-28 restored at topology revision/)).toBeVisible()
+      await controls
+        .getByRole('button', { name: 'Restore link-34 Fire to Rescue backup' })
+        .click()
+      await expect(page.getByText(/link-34 restored at topology revision/)).toBeVisible()
+      await player.getByRole('button', { name: 'Recalculate' }).click()
+      await expect(player).toContainText('Current trace')
+      await advanceToEnd()
+      await expect(player).toContainText('Primary route · cost 1')
+
+      const afterSimTime = await page.evaluate(
+        async () => (await (await fetch('/api/v1/session')).json()).data.sim_time_s,
+      )
+      expect(afterSimTime).toBe(beforeSimTime)
+    }
   }
 
   await page.goto('/analytics')
