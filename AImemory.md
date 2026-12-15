@@ -126,3 +126,7 @@ Reviewed [PR 6](https://github.com/abdulmueezdev/rescuenet/pull/6) on feat/m04-c
 ### M04 repairs · PR 6 · bc893781a55a969266c2f5d96ed208522588eb48
 
 SessionContext now serializes scoped commands and holds the original request through explicit retry. Session creation retains its cookie reconciliation. Reset remounts scoped views. Incident, link and clock handlers separate confirmed commands from failed reads, with read-only refresh. In-memory retry ends on document reload. New database.spec.ts tests verify response loss after commit, safe replay after a second-tab write and six refresh failures. Ruff, pip check, Biome, typecheck, production build, npm audit (0 vulnerabilities), Vitest 10, foundation browser 5, disposable PostgreSQL 16.16 pytest 112 and database Playwright 7 passed. Graphify scoped code refresh 782 nodes, 2154 edges. M04 awaits CTO review. M05 may stack independently.
+
+### M05-A/B · stacked on 7889dc58444b0f776d1e06b6e40af6ab4cf1fea6
+
+feat/m05-interactive-network-labs. Added task, read-only scoped network lesson handler, six bounded models, OpenAPI operation 22 and tests. Targeted disposable run `python scripts/test_postgres.py tests/test_labs.py tests/test_contract.py` passed 35 after correcting transport lookup to use the ACL tuple. No schema migration. Next connect the shared diagram and player and verify CTO-27.

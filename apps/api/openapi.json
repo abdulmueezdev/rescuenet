@@ -1,6 +1,6 @@
 {
   "openapi": "3.1.0",
-  "info": {"title": "RescueNet educational simulator", "version": "1.3.1"},
+  "info": {"title": "RescueNet educational simulator", "version": "1.4.0"},
   "servers": [{"url": "/api/v1"}],
   "paths": {
     "/health": {
@@ -208,6 +208,110 @@
           "default": {
             "description": "Request failed",
             "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+          }
+        }
+      }
+    },
+    "/labs/{lesson}/trace": {
+      "post": {
+        "operationId": "traceLesson",
+        "security": [
+          {
+            "DemoCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "Origin",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uri"
+            }
+          },
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            }
+          },
+          {
+            "name": "lesson",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "enum": [
+                "vlan",
+                "dhcp",
+                "dns-http",
+                "ftp-email",
+                "ospf",
+                "nat-acl"
+              ]
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LessonRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Read-only protocol walkthrough with ordered physical hops",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "data",
+                    "meta"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/LessonResult"
+                    },
+                    "meta": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "request_id",
+                        "source"
+                      ],
+                      "properties": {
+                        "request_id": {
+                          "type": "string",
+                          "format": "uuid"
+                        },
+                        "source": {
+                          "const": "educational_simulation"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Request failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
           }
         }
       }
@@ -1556,6 +1660,255 @@
           "topology_revision": {"type": "integer", "minimum": 0},
           "disabled_links": {"type": "array", "items": {"type": "string"}, "maxItems": 34},
           "event_seq": {"anyOf": [{"type": "integer", "minimum": 1}, {"type": "null"}]}
+        }
+      },
+      "LessonRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "scenario"
+        ],
+        "properties": {
+          "scenario": {
+            "enum": [
+              "FOp1",
+              "FOp2",
+              "FStaff1",
+              "FStaff2",
+              "HOp1",
+              "HOp2",
+              "HStaff1",
+              "HStaff2",
+              "POp1",
+              "POp2",
+              "PStaff1",
+              "PStaff2",
+              "ROp1",
+              "ROp2",
+              "RStaff1",
+              "RStaff2",
+              "cross",
+              "fire",
+              "hospital",
+              "mail",
+              "operations",
+              "passive",
+              "pat",
+              "same",
+              "staff",
+              "tcp-dns",
+              "web"
+            ]
+          }
+        }
+      },
+      "LessonStep": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "title",
+          "explanation",
+          "changed",
+          "nodes",
+          "links",
+          "decision",
+          "packet",
+          "algorithm"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "maxLength": 512
+          },
+          "title": {
+            "type": "string",
+            "maxLength": 512
+          },
+          "explanation": {
+            "type": "string",
+            "maxLength": 512
+          },
+          "changed": {
+            "type": "string",
+            "maxLength": 512
+          },
+          "nodes": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 512
+            },
+            "maxItems": 34,
+            "minItems": 0
+          },
+          "links": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 512
+            },
+            "maxItems": 34,
+            "minItems": 0
+          },
+          "decision": {
+            "type": "string",
+            "maxLength": 512
+          },
+          "packet": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string",
+              "maxLength": 512
+            },
+            "maxProperties": 12
+          },
+          "algorithm": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DijkstraStep"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      },
+      "LessonResult": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "lesson",
+          "scenario",
+          "topology_revision",
+          "disabled_links",
+          "model_provenance",
+          "model_assumptions",
+          "steps",
+          "outcome",
+          "route_cost",
+          "logical_route",
+          "mappings",
+          "summary"
+        ],
+        "properties": {
+          "lesson": {
+            "enum": [
+              "vlan",
+              "dhcp",
+              "dns-http",
+              "ftp-email",
+              "ospf",
+              "nat-acl"
+            ]
+          },
+          "scenario": {
+            "enum": [
+              "FOp1",
+              "FOp2",
+              "FStaff1",
+              "FStaff2",
+              "HOp1",
+              "HOp2",
+              "HStaff1",
+              "HStaff2",
+              "POp1",
+              "POp2",
+              "PStaff1",
+              "PStaff2",
+              "ROp1",
+              "ROp2",
+              "RStaff1",
+              "RStaff2",
+              "cross",
+              "fire",
+              "hospital",
+              "mail",
+              "operations",
+              "passive",
+              "pat",
+              "same",
+              "staff",
+              "tcp-dns",
+              "web"
+            ]
+          },
+          "topology_revision": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "disabled_links": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 512
+            },
+            "maxItems": 34,
+            "minItems": 0
+          },
+          "model_provenance": {
+            "$ref": "#/components/schemas/ModelProvenance"
+          },
+          "model_assumptions": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 512
+            },
+            "maxItems": 34,
+            "minItems": 0
+          },
+          "steps": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LessonStep"
+            },
+            "maxItems": 32,
+            "minItems": 1
+          },
+          "outcome": {
+            "enum": [
+              "permitted",
+              "blocked_by_acl",
+              "unsupported",
+              "unreachable",
+              "disabled"
+            ]
+          },
+          "route_cost": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "logical_route": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 512
+            },
+            "maxItems": 34,
+            "minItems": 0
+          },
+          "mappings": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string",
+                "maxLength": 512
+              },
+              "maxProperties": 12
+            },
+            "maxItems": 2,
+            "minItems": 0
+          },
+          "summary": {
+            "type": "string",
+            "maxLength": 512
+          }
         }
       },
       "TraceRequest": {
