@@ -243,6 +243,12 @@ test('desktop review captures every main page at laptop scale', async ({ page },
     for (const label of ['Previous', 'Play', 'Next', 'Replay']) {
       await expect(player.getByRole('button', { name: label, exact: true })).toBeVisible()
     }
+    if (slug === 'vlan') {
+      await expect(player).toContainText('Enter the access port')
+      await expect(player).toContainText('Untagged')
+      await expect(player).toContainText('VLAN 10')
+      await capture(page, info, 'lab-vlan-untagged')
+    }
     const controlsAndStage = await Promise.all([
       player
         .locator('.player-controls')
@@ -252,6 +258,11 @@ test('desktop review captures every main page at laptop scale', async ({ page },
     expect(controlsAndStage[0]).toBeLessThanOrEqual(controlsAndStage[1])
     await player.focus()
     await page.keyboard.press('ArrowRight')
+    if (slug === 'vlan') {
+      await expect(player).toContainText('Tag the trunk')
+      await expect(player).toContainText('802.1Q')
+      await expect(player).toContainText('link-19')
+    }
     await capture(page, info, `lab-${slug}`)
     await assertAxe(page)
   }

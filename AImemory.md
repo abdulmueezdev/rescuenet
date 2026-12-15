@@ -149,3 +149,9 @@ Opened on feat/m05-interactive-network-labs at `4d851e9fc2876cadb4c8267f6971b1e7
 - `desktop-review.spec.ts` passed across all six lessons and main routes at laptop size; `labs.spec.ts` focused keyboard/replay/reduced-motion and animation tests passed. The animation run measured p95 16.8 ms, and pause/resume/replay left simulation time unchanged. `npm run lint`, typecheck and production build passed.
 - Saved reviewed VLAN and OSPF 1366×768 and full-page images under `docs/evidence/m05-desktop/`. Removed a timing-sensitive second Pause click from the desktop screenshot sequence; the dedicated playback test verifies pause while the screenshot itself may outlast a short trace.
 - Graphify refreshed on the safe source allowlist (878 nodes, 2,441 edges); `Player()` and its `Diagram()` call path verified. No dependency, schema or topology changes. Continue with M05-D Stage 7 on the open draft [PR 7](https://github.com/abdulmueezdev/rescuenet/pull/7); no merge or deployment.
+
+### M05-D Stage 7.1 · VLAN switching · based on `fe4ed5e`
+
+- Reviewed the live 1366×768 screen and full page. Its backend-driven diagram already distinguishes untagged VLAN 10 access from 802.1Q trunk traversal, including the gateway path and `link-19`; no extra decoration or model change was warranted.
+- Added desktop assertions for the access-port and trunk states. `desktop-review.spec.ts` passed against disposable PostgreSQL with axe across the main routes; `npm run lint` and `git diff --check` passed. Captures are under `docs/evidence/m05-desktop/07-vlan-*`.
+- Keep moving through M05-D Stage 7 in order. This evidence commit is based on `fe4ed5e` on the draft [PR 7](https://github.com/abdulmueezdev/rescuenet/pull/7).
