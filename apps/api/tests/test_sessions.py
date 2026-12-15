@@ -822,14 +822,20 @@ def test_cleanup_runner_script(start, owner, db_urls):
 
 
 def test_read_and_trace_traffic_protection(app, start):
+    from unittest.mock import patch
+
+    import rescuenet.sessions as sess_mod
+
     app.config.update(READ_RATE_LIMIT=2, TRACE_RATE_LIMIT=2)
     c1, s1 = start()
     c2, s2 = start()
     assert c1.get(BASE + "/session").status_code == 200
     assert c1.get(BASE + "/departments").status_code == 200
-    blocked_read = c1.get(BASE + "/incidents")
-    assert blocked_read.status_code == 429
-    assert blocked_read.headers["Retry-After"] == "60"
+    with patch("rescuenet.sessions.transaction", wraps=sess_mod.transaction) as tx:
+        blocked_read = c1.get(BASE + "/incidents")
+        assert blocked_read.status_code == 429
+        assert blocked_read.headers["Retry-After"] == "60"
+        assert tx.call_count == 0
     assert c2.get(BASE + "/departments").status_code == 200
 
     trace_headers = headers(s1["csrf_token"])
@@ -850,13 +856,15 @@ def test_read_and_trace_traffic_protection(app, start):
         ).status_code
         == 200
     )
-    blocked_trace = c1.post(
-        BASE + "/labs/ospf/trace",
-        json={"scenario": "hospital"},
-        headers=trace_headers,
-    )
-    assert blocked_trace.status_code == 429
-    assert blocked_trace.headers["Retry-After"] == "60"
+    with patch("rescuenet.sessions.transaction", wraps=sess_mod.transaction) as tx:
+        blocked_trace = c1.post(
+            BASE + "/labs/ospf/trace",
+            json={"scenario": "hospital"},
+            headers=trace_headers,
+        )
+        assert blocked_trace.status_code == 429
+        assert blocked_trace.headers["Retry-After"] == "60"
+        assert tx.call_count == 0
     h2 = headers(s2["csrf_token"])
     h2.pop("Idempotency-Key")
     assert (
@@ -865,3 +873,22 @@ def test_read_and_trace_traffic_protection(app, start):
         ).status_code
         == 200
     )
+
+
+def test_unknown_cookie_flood_blocked_before_db(app):
+    from unittest.mock import patch
+
+    import rescuenet.sessions as sess_mod
+
+    app.config.update(AUTH_MISS_LIMIT=2)
+    c = app.test_client()
+    with patch("rescuenet.sessions.transaction", wraps=sess_mod.transaction) as tx:
+        for ch in ("A", "B"):
+            c.set_cookie("rescuenet", ch * 43, path=BASE)
+            assert c.get(BASE + "/departments").status_code == 401
+        assert tx.call_count == 2
+        c.set_cookie("rescuenet", "C" * 43, path=BASE)
+        blocked = c.get(BASE + "/departments")
+        assert blocked.status_code == 429
+        assert blocked.headers["Retry-After"] == "60"
+        assert tx.call_count == 2

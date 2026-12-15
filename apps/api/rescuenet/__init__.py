@@ -11,7 +11,14 @@ from .db import EXPECTED_SCHEMA_REVISION, engine, transaction
 from .incidents import incidents as incident_api
 from .network import network as network_api
 from .network_model import build_physical_graph
-from .sessions import Problem, TrafficLimiter, api, require_database, success
+from .sessions import (
+    Problem,
+    TrafficLimiter,
+    api,
+    caller_key,
+    require_database,
+    success,
+)
 from .topology import SNAPSHOT, load_snapshot
 
 
@@ -29,11 +36,18 @@ def create_app(snapshot_path=SNAPSHOT):
         READY_RATE_LIMIT=int(os.getenv("READY_RATE_LIMIT") or 60),
         READ_RATE_LIMIT=int(os.getenv("READ_RATE_LIMIT") or 300),
         TRACE_RATE_LIMIT=int(os.getenv("TRACE_RATE_LIMIT") or 120),
+        AUTH_MISS_LIMIT=int(os.getenv("AUTH_MISS_LIMIT") or 30),
+        TRUST_VERCEL_FORWARDED=os.getenv("VERCEL") == "1",
         MAX_CONTENT_LENGTH=4096,
     )
     if not 1 <= app.config["DEMO_SESSION_TTL_SECONDS"] <= 86400:
         raise ValueError("Invalid session lifetime")
-    for key in ("READY_RATE_LIMIT", "READ_RATE_LIMIT", "TRACE_RATE_LIMIT"):
+    for key in (
+        "READY_RATE_LIMIT",
+        "READ_RATE_LIMIT",
+        "TRACE_RATE_LIMIT",
+        "AUTH_MISS_LIMIT",
+    ):
         if not 1 <= app.config[key] <= 10000:
             raise ValueError("Invalid rate limit")
     app.extensions["database"] = engine()
@@ -103,15 +117,8 @@ def create_app(snapshot_path=SNAPSHOT):
 
     @app.get("/api/v1/ready")
     def ready():
-        forwarded = (
-            request.headers.get("x-vercel-forwarded-for")
-            or request.headers.get("X-Real-Ip")
-            or request.remote_addr
-            or "anonymous"
-        )
-        client_key = forwarded.split(",")[0].strip() or "anonymous"
         if not app.extensions["traffic_limiter"].allow(
-            "ready", client_key, app.config["READY_RATE_LIMIT"]
+            "ready", caller_key(), app.config["READY_RATE_LIMIT"]
         ):
             return error(
                 "limit_reached",

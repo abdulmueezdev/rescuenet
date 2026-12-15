@@ -40,32 +40,68 @@ class TrafficLimiter:
         self._lock = Lock()
         self._entries: dict[bytes, deque[float]] = {}
 
-    def allow(self, bucket: str, key: str, limit: int, window: float = 60.0) -> bool:
-        bucket_key = hashlib.sha256(f"{bucket}:{key}".encode()).digest()[:16]
-        now = monotonic()
+    @staticmethod
+    def _bucket_key(bucket: str, key: str) -> bytes:
+        return hashlib.sha256(f"{bucket}:{key}".encode()).digest()[:16]
+
+    def _prune(
+        self, bucket_key: bytes, now: float, window: float
+    ) -> deque[float] | None:
         cutoff = now - window
-        with self._lock:
-            dq = self._entries.get(bucket_key)
-            if dq is None:
+        dq = self._entries.get(bucket_key)
+        if dq is not None:
+            while dq and dq[0] <= cutoff:
+                dq.popleft()
+            if not dq:
+                del self._entries[bucket_key]
+                return None
+        return dq
+
+    def _ensure_bucket(
+        self, bucket_key: bytes, now: float, window: float
+    ) -> deque[float]:
+        dq = self._prune(bucket_key, now, window)
+        if dq is None:
+            cutoff = now - window
+            if len(self._entries) >= self._max_buckets:
+                stale = [
+                    k
+                    for k, vals in self._entries.items()
+                    if not vals or vals[-1] <= cutoff
+                ]
+                for k in stale:
+                    del self._entries[k]
                 if len(self._entries) >= self._max_buckets:
-                    stale = [
-                        k
-                        for k, vals in self._entries.items()
-                        if not vals or vals[-1] <= cutoff
-                    ]
-                    for k in stale:
-                        del self._entries[k]
-                    if len(self._entries) >= self._max_buckets:
-                        del self._entries[next(iter(self._entries))]
-                dq = deque()
-                self._entries[bucket_key] = dq
-            else:
-                while dq and dq[0] <= cutoff:
-                    dq.popleft()
+                    del self._entries[next(iter(self._entries))]
+            dq = deque()
+            self._entries[bucket_key] = dq
+        return dq
+
+    def below(self, bucket: str, key: str, limit: int, window: float = 60.0) -> bool:
+        bucket_key = self._bucket_key(bucket, key)
+        now = monotonic()
+        with self._lock:
+            dq = self._prune(bucket_key, now, window)
+            return dq is None or len(dq) < limit
+
+    def allow(self, bucket: str, key: str, limit: int, window: float = 60.0) -> bool:
+        bucket_key = self._bucket_key(bucket, key)
+        now = monotonic()
+        with self._lock:
+            dq = self._ensure_bucket(bucket_key, now, window)
             if len(dq) >= limit:
                 return False
             dq.append(now)
             return True
+
+
+def caller_key() -> str:
+    """Resolve caller key without trusting arbitrary client-controlled proxy headers."""
+    if current_app.config.get("TRUST_VERCEL_FORWARDED"):
+        header = request.headers.get("x-vercel-forwarded-for", "")
+        if header:
+            return header.split(",")[0].strip() or "direct"
+    return request.remote_addr or "direct"
 
 
 class Problem(Exception):
@@ -150,10 +186,30 @@ def seed_value(value):
     return value
 
 
-def authenticated(conn, write=False, optional=False, require_csrf=False, lock_row=True):
+def extract_cookie_token(*, optional=False):
     token = request.cookies.get(COOKIE, "")
-    row = None
     if re.fullmatch(r"[A-Za-z0-9_-]{43}", token):
+        return token
+    if optional:
+        return None
+    raise Problem(401, "unauthorized", "Start a new demo session.")
+
+
+def verify_csrf(token):
+    if not hmac.compare_digest(
+        request.headers.get("X-CSRF-Token", "").encode(), csrf(token).encode()
+    ):
+        reject()
+
+
+def authenticated(
+    conn, write=False, optional=False, require_csrf=False, lock_row=True, token=None
+):
+    token = token if token is not None else extract_cookie_token(optional=optional)
+    row = None
+    if token is not None:
+        if (write or require_csrf) and not optional:
+            verify_csrf(token)
         # Serialize commands per caller, including the receipt lookup and reset.
         lock = (" FOR UPDATE" if write else " FOR SHARE") if lock_row else ""
         row = run(
@@ -164,15 +220,14 @@ def authenticated(conn, write=False, optional=False, require_csrf=False, lock_ro
     if row is None or row["expires_at"] <= datetime.now(UTC):
         if optional:
             return None
+        limiter = current_app.extensions.get("traffic_limiter")
+        if limiter is not None:
+            limiter.allow(
+                "auth_miss",
+                caller_key(),
+                current_app.config["AUTH_MISS_LIMIT"],
+            )
         raise Problem(401, "unauthorized", "Start a new demo session.")
-    if (
-        (write or require_csrf)
-        and not optional
-        and not hmac.compare_digest(
-            request.headers.get("X-CSRF-Token", "").encode(), csrf(token).encode()
-        )
-    ):
-        reject()
     return row
 
 
@@ -359,26 +414,39 @@ def scoped(fn=None, *, emergency=None, read_only=False):
             if mutating or read_only:
                 check_origin()
             require_database()
-            with transaction(read_only=not mutating) as conn:
+            token = extract_cookie_token()
+            if mutating or read_only:
+                verify_csrf(token)
+            limiter = current_app.extensions.get("traffic_limiter")
+            if limiter is not None:
+                if not limiter.below(
+                    "auth_miss",
+                    caller_key(),
+                    current_app.config["AUTH_MISS_LIMIT"],
+                ):
+                    limited()
                 if not mutating:
-                    session = authenticated(
-                        conn, False, require_csrf=read_only, lock_row=False
-                    )
-                    limiter = current_app.extensions.get("traffic_limiter")
-                    if limiter is not None:
-                        bucket = "trace" if read_only else "read"
-                        limit = current_app.config[
-                            "TRACE_RATE_LIMIT" if read_only else "READ_RATE_LIMIT"
-                        ]
-                        if not limiter.allow(bucket, str(session["id"]), limit):
-                            limited()
+                    bucket = "trace" if read_only else "read"
+                    limit = current_app.config[
+                        "TRACE_RATE_LIMIT" if read_only else "READ_RATE_LIMIT"
+                    ]
+                    token_key = hashlib.sha256(token.encode()).hexdigest()
+                    if not limiter.allow(bucket, token_key, limit):
+                        limited()
+            body = read_body() if (mutating or read_only) else None
+            key = request_key() if mutating else None
+            with transaction(read_only=not mutating) as conn:
+                session = authenticated(
+                    conn,
+                    write=mutating,
+                    require_csrf=read_only,
+                    lock_row=mutating,
+                    token=token,
+                )
+                if not mutating:
                     if read_only:
-                        body = read_body()
                         return success(fn(conn, session, body=body, **kwargs))
                     return success(fn(conn, session, **kwargs))
-                session = authenticated(conn, True)
-                body = read_body()
-                key = request_key()
                 digest = fingerprint(body)
                 sid = session["id"]
                 cached = replay(conn, sid, key, digest)
