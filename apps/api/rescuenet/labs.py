@@ -84,6 +84,8 @@ class Lesson:
         if route["outcome"] != "permitted":
             self.result["outcome"] = route["outcome"]
             reason = route["unreachable_reason"] or acl["reason"]
+            if reason == "no_ospf_route":
+                reason = "No OSPF path connects the routers. The remaining adjacencies cannot reach the destination."
             failure = route["steps"][-1]
             self.add(
                 f"Stopped · {title}",
@@ -248,7 +250,7 @@ class Lesson:
                 )
                 self.add(
                     f"Examine {cur} → {other}",
-                    "The nearest unsettled router becomes permanent. Try its distance plus this adjacency cost.",
+                    f"{cur} is settled at {cost}. Relaxation tests whether this edge improves the best known distance to {other}.",
                     change,
                     edge.physical_nodes,
                     edge.physical_links,
@@ -256,6 +258,10 @@ class Lesson:
                     {
                         "Candidate": f"{cost} + {edge.cost} = {d['proposed_cost']}",
                         "Cost source": edge.cost_source.replace("_", " "),
+                        "Adjacency": "VLAN 100" if not edge.backup else "Direct backup",
+                        "Previous": "∞"
+                        if d["previous_cost"] is None
+                        else str(d["previous_cost"]),
                     },
                     d,
                 )
@@ -274,7 +280,7 @@ class Lesson:
         self.transfer(
             route,
             "Forward along the selected route",
-            "Follow predecessors back to the source, then expand each adjacency into physical links.",
+            "Follow predecessors to the source. Path cost selects an OSPF route. For the same prefix, administrative distance 110 prefers OSPF to a floating static route at 150.",
             f"{route['path_class'].title()} route · cost {route['route_cost']}",
             {
                 "Observed cost": str(breakdown["observed_config_cost"]),
@@ -452,7 +458,7 @@ class Lesson:
         else:
             messages = [
                 (
-                    "FTP control",
+                    "Passive FTP data" if scenario == "passive" else "FTP control",
                     "FTP",
                     "ftp",
                     False,

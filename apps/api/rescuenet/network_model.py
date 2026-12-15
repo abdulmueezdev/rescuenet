@@ -1097,7 +1097,9 @@ def trace_packet(
         "isp_router",
         "internet_server",
     )
-    if uses_static_isp and len(dijk.edges) > 0:
+    if not dijk.reachable:
+        result["routing_mechanism"] = "ospf"
+    elif uses_static_isp and len(dijk.edges) > 0:
         result["routing_mechanism"] = "ospf_plus_static_default"
     elif uses_static_isp:
         result["routing_mechanism"] = "static_default"
@@ -1124,7 +1126,7 @@ def trace_packet(
 
     if uses_static_isp:
         assumptions.append(
-            "Static default routing and conceptual CentralRouter GigabitEthernet0/2 PAT (203.0.113.1) handle the ISP boundary; per-flow NAT tables are deferred to M05."
+            "Static default routing and conceptual CentralRouter GigabitEthernet0/2 PAT (203.0.113.1) handle the ISP boundary; the PAT lab illustrates synthetic per-flow mappings."
         )
         result["model_assumptions"] = list(dict.fromkeys(assumptions))
 

@@ -156,3 +156,29 @@ def test_lesson_api(start, owner):
         assert data["route_cost"] == (101 if down else 1)
         assert data["disabled_links"] == (["link-26"] if down else [])
         assert counters() == before
+
+
+def test_lesson_keeps_one_revision_during_committed_patch(start, monkeypatch):
+    from rescuenet import network
+
+    client, session = start()
+    read_links = network._disabled_links
+    h = headers(session["csrf_token"])
+
+    def patch_during_read(conn, sid):
+        monkeypatch.setattr(network, "_disabled_links", read_links)
+        response = client.patch(
+            BASE + "/topology/links/link-26",
+            headers=h,
+            json={"disabled": True, "expected_revision": 0},
+        )
+        assert response.status_code == 200
+        return read_links(conn, sid)
+
+    monkeypatch.setattr(network, "_disabled_links", patch_during_read)
+    for rev, cost in enumerate((1, 101)):
+        response = client.post(
+            BASE + "/labs/ospf/trace", headers=h, json={"scenario": "hospital"}
+        )
+        data = response.json["data"]
+        assert data["topology_revision"] == rev and data["route_cost"] == cost
