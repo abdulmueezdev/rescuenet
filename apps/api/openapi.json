@@ -1459,7 +1459,8 @@
               "physical_links": {"type": "array", "items": {"type": "string"}},
               "route_cost": {"anyOf": [{"type": "integer", "minimum": 0}, {"type": "null"}]},
               "path_class": {"enum": ["primary", "backup", "local", "none"]},
-              "uses_backup": {"type": "boolean"}
+              "uses_backup": {"type": "boolean"},
+              "path_trace": {"$ref": "#/components/schemas/NotificationTrace"}
             }
           }
         }
@@ -1494,7 +1495,8 @@
               "topology_revision": {"type": "integer", "minimum": 0},
               "physical_links": {"type": "array", "items": {"type": "string"}},
               "route_cost": {"type": "integer", "minimum": 0},
-              "uses_backup": {"type": "boolean"}
+              "uses_backup": {"type": "boolean"},
+              "ack_trace": {"$ref": "#/components/schemas/AckTrace"}
             }
           }
         }

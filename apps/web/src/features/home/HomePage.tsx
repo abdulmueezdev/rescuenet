@@ -24,7 +24,7 @@ export function HomePage() {
         </svg>
         <h1>RescueNet</h1>
         <p className="text-balance">
-          Explore the network connecting hospital, police, fire and rescue teams.
+          Run a practice emergency or trace a packet between the four response teams.
         </p>
         <div className="actions flex flex-wrap justify-center gap-3">
           <Link className="pill primary" to="/command">

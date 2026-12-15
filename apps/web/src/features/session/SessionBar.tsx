@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { formatSimTime, shortId } from '../../lib/format'
+import { formatSimTime } from '../../lib/format'
 import { ClockControls } from '../simulation/ClockControls'
 import { ResetSessionDialog } from './ResetSessionDialog'
 import { useSession } from './SessionContext'
@@ -21,21 +21,23 @@ export function SessionBar({ onResetComplete }: { onResetComplete?: () => void }
         </div>
       )}
       <div className="session-facts">
-        <span>
-          <strong>Session:</strong> {shortId(session.id)}
-        </span>
-        <span>
-          <strong>Seed:</strong> {session.seed}
-        </span>
+        {commandBusy && <span role="status">Updating session…</span>}
         <span>
           <strong>Simulated time:</strong> {formatSimTime(session.sim_time_s)}
         </span>
         <span>
           <strong>Topology rev:</strong> {session.topology_revision}
         </span>
-        <span>
-          <strong>Session v:</strong> {session.version}
-        </span>
+        <details>
+          <summary>Session details</summary>
+          <p>
+            Session {session.id} · Seed {session.seed} · Version {session.version}
+          </p>
+          <p>
+            Only the + buttons advance simulation time. Event records also include real UTC
+            timestamps.
+          </p>
+        </details>
       </div>
       <div className="session-actions">
         <ClockControls />

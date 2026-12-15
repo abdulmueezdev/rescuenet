@@ -47,7 +47,10 @@ function HealthStatus() {
 export function Header() {
   return (
     <header>
-      <div className="notice">Educational simulation only · No real emergency dispatch</div>
+      <div className="notice">
+        Educational simulation · saved topology + ICMP reachability proxy · no real messages or
+        native Packet Tracer traffic
+      </div>
       <div className="wrap masthead">
         <Link to="/" className="brand flex items-center gap-2">
           <img width="38" height="38" src="/mark.svg" alt="" />

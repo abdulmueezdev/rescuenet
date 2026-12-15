@@ -49,3 +49,11 @@ Visual excellence must not postpone network and backend correctness. Optional is
 | CTO-22 | Resolved in M03-A-R1 (`feat/m03-a-network-simulation`): unified `model_provenance` across `/topology/state`, `/network/trace`, OpenAPI and docs. |
 | CTO-23 | Resolved in M04 (`feat/m04-command-center`): aligned `apps/api/rescuenet/analytics.py` strict RFC 3339 UTC timestamp validation (`UTC_RFC3339_RE`) with `apps/api/openapi.json` (`1.3.1`), parameter schema checks, and regression tests. |
 | CTO-24 | Resolved in M04 (`feat/m04-command-center`): upgraded `apps/web/tests/database.spec.ts` to test real visible UI Journeys A–J with axe WCAG 2.2 AA and 13 seeded screenshots against disposable PostgreSQL + Flask. |
+
+## M06-UX · owner acceptance
+
+[Guided local exercise](../tasks/M06-UX-ACCEPTANCE.md) stacks on PR 8. The [beginner guide](USER_GUIDE.md) covers a medical exercise and a Hospital failover. Review the UX head separately. Antigravity owns cloud configuration and hosted acceptance. The loopback exercise does not close CTO-07 or authorize M06-B. M01 still requires native evidence.
+
+### M06-UX-R1 / 6A · incident network demonstration
+
+The incident workspace embeds the canonical device/link map in the command center and incident details, overlays backend-selected incident/department/resource state, and replays each event's own persisted notification or return-ack trace. Failure demonstrations continue to use the existing session link controls. See the [classroom guide](DEMONSTRATION_GUIDE.md), [acceptance matrix](../tasks/M06-UX-ACCEPTANCE.md) and `docs/evidence/m06-ux/incident-network/`. After the final details disclosure and assertion corrections, local regression passed 161 API and all 19 compiled browser tests; the final build passed five foundation browser tests and the focused 6A journey. Fourteen Vitest tests, lint, typecheck, build, Ruff and format passed; npm audit found zero vulnerabilities. The owner acceptance service is running at `http://127.0.0.1:4180` with readiness at `/api/v1/ready`, a dedicated PostgreSQL 16.16 database at migration 0004, and byte-identical built assets; fresh Chromium opened it, started a demo session and showed the incident-report action with zero page errors. Keep original topology hashes, `runtime_verified=false`, hosted DB work and M01 native verification separate.

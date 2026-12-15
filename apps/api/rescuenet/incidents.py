@@ -418,6 +418,8 @@ def attempt_delivery(net, disabled, session, notification, now):
         "route_cost": trace["route_cost"],
         "path_class": trace["path_class"],
         "uses_backup": bool(trace["uses_backup"]),
+        # Preserve the exact modeled route for session-history playback and reports.
+        "path_trace": path_trace,
     }
     return {
         "notification": notification,
@@ -835,6 +837,8 @@ def acknowledge(conn, session, incident_id, notification_id, body):
             "physical_links": list(ret["physical_links"]),
             "route_cost": ret["route_cost"],
             "uses_backup": bool(ret["uses_backup"]),
+            # Keep the return path as recorded evidence; the notification row is mutable.
+            "ack_trace": ack_trace,
         },
     )
     return {

@@ -134,7 +134,7 @@ test('desktop review captures every main page at laptop scale', async ({ page },
   expect(Math.max(...operatorActionBottoms)).toBeLessThanOrEqual(768)
   await capture(page, info, '03-incident-classified')
   await assertAxe(page)
-  await page.getByRole('button', { name: 'Dispatch notifications' }).click()
+  await page.getByRole('button', { name: 'Send emergency notifications' }).click()
   await expect(page.getByText('What changed')).toBeVisible()
   await expect(
     page.getByText(/Historical delivery trace \(Attempt 1, topology rev 0\)/),
@@ -160,19 +160,19 @@ test('desktop review captures every main page at laptop scale', async ({ page },
   await capture(page, info, '05-incident-acknowledged')
   await assertAxe(page)
 
-  await page.getByRole('button', { name: 'Dispatch to allocate' }).click()
+  await page.getByRole('button', { name: 'Allocate required resources' }).click()
   await expect(page.getByText('Full demand allocated')).toHaveCount(4)
   await capture(page, info, '06-incident-allocated')
   await assertAxe(page)
 
   await page.getByRole('button', { name: '+15s' }).click()
   await expect(page.getByText('Simulated time: 15s')).toBeVisible()
-  await page.getByRole('button', { name: 'Mark responding' }).click()
+  await page.getByRole('button', { name: 'Mark units responding' }).click()
   await expect(page.getByText(/Incident transitioned to responding/)).toBeVisible()
   await capture(page, info, '07-incident-responding')
   await assertAxe(page)
 
-  await page.getByRole('button', { name: 'Resolve incident' }).click()
+  await page.getByRole('button', { name: 'Resolve emergency' }).click()
   await expect(page.getByText(/Incident transitioned to resolved/)).toBeVisible()
   await expect(
     page.getByText('All active allocated resource units were released once.'),
@@ -232,6 +232,7 @@ test('desktop review captures every main page at laptop scale', async ({ page },
   await expect(networkPlayer).toContainText('Historical trace')
   await networkPlayer.getByRole('button', { name: 'Recalculate' }).click()
   await expect(networkTrace).toContainText('Backup path')
+  await networkTrace.getByText('Route details and access rules').click()
   await expect(networkTrace.getByText('link-33', { exact: true }).first()).toBeVisible()
   await expect(networkTrace).toContainText(/Cost 101/)
   await capture(page, info, '09-network-backup')
@@ -364,7 +365,9 @@ test('desktop review captures every main page at laptop scale', async ({ page },
       await expect(player.locator('.insight h2')).toHaveText('Examine CentralRouter → HRouter')
       await expect(player.locator('.insight')).toContainText('illustrative model')
       await expect(player.locator('.distances')).toContainText('CentralRouter0Settled')
-      await expect(player.locator('.distances')).toContainText('Predecessor of HRouter · CentralRouter')
+      await expect(player.locator('.distances')).toContainText(
+        'Predecessor of HRouter · CentralRouter',
+      )
       await expect(player.locator('[data-marker="candidate"]')).toHaveCount(1)
       await captureViewport(page, info, 'lab-ospf-dijkstra')
 
@@ -450,9 +453,7 @@ test('desktop review captures every main page at laptop scale', async ({ page },
       await advanceToEnd()
       await expect(player).toContainText('Backup route · cost 101')
       await expect(player.locator('.insight')).toContainText('RRouter → FRouter')
-      await controls
-        .getByRole('button', { name: 'Disable link-34 Fire to Rescue backup' })
-        .click()
+      await controls.getByRole('button', { name: 'Disable link-34 Fire to Rescue backup' }).click()
       await expect(player).toContainText('Historical trace')
       await player.getByRole('button', { name: 'Recalculate' }).click()
       await expect(player).toContainText('Current trace')
@@ -460,9 +461,7 @@ test('desktop review captures every main page at laptop scale', async ({ page },
       await expect(player).toContainText('unreachable')
       await controls.getByRole('button', { name: 'Restore link-28 Fire uplink' }).click()
       await expect(page.getByText(/link-28 restored at topology revision/)).toBeVisible()
-      await controls
-        .getByRole('button', { name: 'Restore link-34 Fire to Rescue backup' })
-        .click()
+      await controls.getByRole('button', { name: 'Restore link-34 Fire to Rescue backup' }).click()
       await expect(page.getByText(/link-34 restored at topology revision/)).toBeVisible()
       await player.getByRole('button', { name: 'Recalculate' }).click()
       await expect(player).toContainText('Current trace')
@@ -497,7 +496,9 @@ test('desktop review captures every main page at laptop scale', async ({ page },
       await expect(patPanel).toContainText('Matched reply')
       await player.getByRole('button', { name: 'Next' }).click()
       await expect(player.locator('.insight h2')).toHaveText('Reverse the translation')
-      await expect(player.locator('.insight')).toContainText('192.168.10.11:49152 receives this reply')
+      await expect(player.locator('.insight')).toContainText(
+        '192.168.10.11:49152 receives this reply',
+      )
       await expect(patPanel).toContainText('Reversed to client')
       await captureViewport(page, info, 'lab-nat-reverse')
       await assertAxe(page)

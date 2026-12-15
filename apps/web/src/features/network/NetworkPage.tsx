@@ -39,7 +39,7 @@ function OperationalNetworkSection() {
   }, [stateQuery.error, departmentsQuery.error, handleAuthError])
 
   return (
-    <div className="wrap pt-8 stack-lg">
+    <div className="wrap pt-3 stack-lg">
       {snapshotQuery.isError && (
         <StateNotice
           kind="error"
@@ -60,6 +60,7 @@ function OperationalNetworkSection() {
           linkControls={<LinkControls topologyState={stateQuery.data} />}
         />
       )}
+      <SessionBar />
       {stateQuery.isPending ? (
         <StateNotice
           kind="loading"
@@ -108,18 +109,14 @@ export function NetworkPage() {
 
   return (
     <>
-      <section className="intro wrap">
+      <section className="intro wrap network-intro">
         <h1 className="text-balance">Network</h1>
-        <p className="text-pretty">
-          Inspect the saved Packet Tracer snapshot and test session-isolated link failures and
-          modeled OSPF failover paths.
-        </p>
-        <SessionBar />
+        <p className="text-pretty">Trace a route, then press Play to watch a simulated packet.</p>
       </section>
       <div className="paper">
         <SessionGate
           heading="Start a demo session for live link controls"
-          description="Operational failure toggles and route traces run against your isolated PostgreSQL session overlay without modifying the saved topology snapshot."
+          description="Test a link failure in your own session. The saved network stays unchanged."
         >
           <OperationalNetworkSection />
         </SessionGate>

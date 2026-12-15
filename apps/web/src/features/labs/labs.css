@@ -538,3 +538,423 @@
   background: #ffd731;
   font-weight: 850;
 }
+
+.network-intro {
+  display: flex;
+  align-items: center;
+  gap: 12px 32px;
+  flex-wrap: wrap;
+  padding-block: 14px;
+}
+.network-intro h1 {
+  font-size: 2.1rem;
+}
+.network-intro > p {
+  margin: 0;
+  max-width: 78ch;
+}
+.network-workspace {
+  gap: 12px;
+}
+.network-workspace > .trace-form {
+  display: flex;
+  flex-direction: row;
+  gap: 12px;
+  align-items: end;
+  flex-wrap: wrap;
+}
+.trace-form .form-grid {
+  flex: 1 1 640px;
+  grid-template-columns: repeat(auto-fit, minmax(min(155px, 100%), 1fr));
+  min-width: 0;
+  gap: 10px;
+}
+.trace-form .field,
+.trace-form select {
+  min-width: 0;
+  width: 100%;
+}
+.network-workspace > .trace-box {
+  background: white;
+  padding: 12px 18px;
+  scroll-margin-top: 8px;
+}
+.network-workspace .explorer .studio:has(aside[hidden]) {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.keyline span:nth-child(4)::before {
+  border-top: 3px dotted #b73000;
+}
+.diagram-scroll {
+  --fit-height: min(60dvh, 415px);
+  max-height: var(--fit-height);
+}
+.explorer .diagram-scroll {
+  --fit-height: clamp(220px, 100dvh - 428px, 68dvh);
+}
+.player-focus .diagram-scroll {
+  --fit-height: min(72dvh, 100dvh - 180px);
+}
+.diagram-scroll > svg[width="100%"],
+.player .diagram-scroll > svg[width="100%"] {
+  max-height: var(--fit-height);
+}
+.explorer .insight {
+  padding: 16px;
+  max-height: min(70dvh, 620px);
+}
+.explorer .insight > * + * {
+  margin-top: 12px;
+}
+.explorer .transport {
+  padding: 10px 16px;
+}
+.speed {
+  white-space: nowrap;
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+.speed select {
+  border: 1px solid;
+  padding: 6px;
+  min-height: 44px;
+  border-radius: 10px;
+  background: white;
+}
+.player-controls-main > .flex {
+  flex-wrap: wrap;
+}
+.takeaway {
+  max-width: 78ch;
+  line-height: 1.55;
+  padding-block: 16px;
+}
+@media (max-width: 1000px) {
+  .explorer .diagram-scroll {
+    --fit-height: 54dvh;
+  }
+  .explorer .insight {
+    max-height: none;
+  }
+  .network-intro {
+    display: block;
+  }
+  .network-intro > p {
+    margin-top: 6px;
+  }
+}
+@media (max-width: 680px) {
+  .trace-form .form-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .trace-form .field {
+    justify-content: end;
+  }
+  .explorer,
+  .explorer .diagram {
+    display: flex;
+    flex-direction: column;
+  }
+  .explorer .player-top,
+  .explorer .studio {
+    display: contents;
+  }
+  .explorer .player-top h2 {
+    background: var(--color-lavender);
+    padding: 6px 12px;
+    border-radius: 18px 18px 0 0;
+    font-size: 1.15rem;
+  }
+  .explorer .player-top .field-inline {
+    display: flex;
+    order: 2;
+    padding: 8px 12px;
+  }
+  .explorer .insight {
+    order: 3;
+  }
+  .explorer .diagram-scroll {
+    order: -1;
+  }
+  .explorer .transport {
+    padding-block: 0;
+  }
+  .network-intro {
+    padding-block: 8px;
+  }
+  .network-workspace > .trace-form {
+    gap: 8px;
+  }
+  .network-workspace .trace-form .form-grid {
+    gap: 6px;
+  }
+  .explorer .canvas-bar {
+    padding: 6px 12px;
+  }
+  .player .canvas-bar {
+    padding-block: 6px;
+  }
+  .player .deck button {
+    white-space: normal;
+  }
+  .explorer .player-top select {
+    width: 100%;
+  }
+  .network-workspace .trace-form > button {
+    width: 100%;
+  }
+}
+
+@media (min-width: 1001px) {
+  .network-workspace > .player:not(.player-focus) .diagram-scroll {
+    --fit-height: clamp(220px, 100dvh - 448px, 415px);
+  }
+}
+
+.incident-network-view {
+  position: relative;
+  scroll-margin-top: 16px;
+}
+.incident-network-view[open] {
+  display: block;
+  margin: 0;
+  width: auto;
+  max-width: none;
+  color: inherit;
+}
+.incident-network-view h2,
+.incident-network-view h3 {
+  text-wrap: balance;
+}
+.incident-network-view :is(button, a, select, summary):focus-visible {
+  outline: 3px solid #5c4ade;
+  outline-offset: 3px;
+}
+.incident-network-controls,
+.incident-communication-picker {
+  display: flex;
+  align-items: end;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.incident-network-controls label,
+.incident-communication-picker label {
+  display: grid;
+  gap: 5px;
+  min-width: min(100%, 340px);
+  font-weight: 800;
+}
+.incident-network-controls select,
+.incident-communication-picker select {
+  min-height: 44px;
+  max-width: 100%;
+  border: 2px solid;
+  padding: 8px 10px;
+  background: #fffdf5;
+}
+.incident-network-next {
+  border: 2px solid;
+  background: #fff3a9;
+  padding: 12px 16px;
+}
+.incident-network-next p {
+  margin: 4px 0 0;
+}
+.incident-network-summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  border-block: 1px solid #333;
+  padding: 10px 0;
+}
+.incident-network-overview > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.incident-network-view .incident-network-overview button {
+  display: grid;
+  gap: 4px;
+  min-height: 54px;
+  max-width: 100%;
+  border: 2px solid;
+  padding: 8px 12px;
+  text-align: left;
+  background: #fffdf5;
+}
+.incident-network-overview button[aria-pressed="true"] {
+  background: #fff3a9;
+  box-shadow: 3px 3px 0 #111;
+}
+.incident-network-overview button span {
+  color: #444;
+  font-size: 0.86rem;
+}
+.incident-network-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(250px, 0.7fr);
+  align-items: start;
+  gap: 20px;
+}
+.incident-network-map {
+  min-width: 0;
+}
+.incident-network-map > .meta-line {
+  margin: 0 0 8px;
+}
+.incident-network-map .diagram-scroll {
+  --fit-height: min(68dvh, 680px);
+  max-height: var(--fit-height);
+}
+.incident-network-view .incident-network-map .diagram-scroll > svg:not([hidden]) {
+  max-height: var(--fit-height);
+}
+.incident-network-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px 14px;
+  border-top: 1px solid;
+  padding: 10px 4px;
+  font-size: 0.86rem;
+  font-weight: 700;
+}
+.incident-network-explainer {
+  border-left: 2px solid;
+  padding: 4px 0 4px 16px;
+  overflow-wrap: anywhere;
+}
+.incident-network-view .incident-network-explainer > * + * {
+  margin-top: 12px;
+}
+.incident-network-explainer h3 {
+  margin-bottom: -6px;
+}
+.incident-network-explainer details {
+  border-block: 1px solid;
+  padding: 8px 0;
+}
+.incident-communication,
+.incident-network-timeline {
+  border-top: 2px solid;
+  padding-top: 16px;
+  min-width: 0;
+}
+.incident-communication .player {
+  margin-top: 12px;
+}
+.incident-communication-picker {
+  justify-content: space-between;
+  margin: 12px 0;
+}
+.incident-communication-summary {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr));
+  gap: 6px 16px;
+  margin: 12px 0 6px;
+  padding: 10px 0;
+}
+.incident-communication-details {
+  margin-bottom: 12px;
+}
+.incident-communication-details > summary {
+  min-height: 44px;
+  padding: 10px 0;
+  font-weight: 750;
+  cursor: pointer;
+}
+.incident-communication-facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+  gap: 6px 16px;
+  margin: 12px 0;
+  border-block: 1px solid;
+  padding: 10px 0;
+  overflow-wrap: anywhere;
+}
+.incident-network-timeline ol {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr));
+  gap: 8px;
+  list-style: none;
+  padding: 0;
+}
+.incident-network-timeline li {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+  border: 1px solid;
+  border-left-width: 5px;
+  padding: 10px;
+  overflow-wrap: anywhere;
+}
+.incident-network-timeline li.has-communication {
+  border-left-color: #5c4ade;
+  background: #f3efff;
+}
+.incident-network-timeline li span,
+.incident-network-provenance {
+  color: #444;
+  font-size: 0.86rem;
+}
+.incident-network-provenance {
+  overflow-wrap: anywhere;
+}
+.incident-network-presentation {
+  position: fixed;
+  z-index: 1000;
+  inset: 0;
+  width: 100%;
+  max-width: none;
+  max-height: none;
+  height: 100dvh;
+  margin: 0;
+  padding: clamp(12px, 2vw, 28px);
+  overflow: auto;
+  border: 0;
+  background: #fff8e7;
+  box-shadow: none;
+}
+.incident-network-presentation .incident-network-map .diagram-scroll {
+  --fit-height: min(52dvh, 660px);
+}
+.incident-network-presentation .player .diagram-scroll {
+  --fit-height: min(38dvh, 420px);
+}
+.incident-network-presentation .incident-network-layout {
+  grid-template-columns: minmax(0, 1.7fr) minmax(230px, 0.55fr);
+}
+@media (max-width: 850px) {
+  .incident-network-layout,
+  .incident-network-presentation .incident-network-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .incident-network-explainer {
+    border-left: 0;
+    border-top: 1px solid;
+    padding: 14px 0 0;
+  }
+  .incident-network-map .diagram-scroll {
+    --fit-height: min(54dvh, 520px);
+  }
+}
+@media (max-width: 520px) {
+  .incident-network-controls,
+  .incident-communication .panel-head > div:last-child {
+    align-items: stretch;
+  }
+  .incident-network-controls > *,
+  .incident-communication .panel-head > div:last-child > * {
+    flex: 1 1 100%;
+  }
+  .incident-network-summary {
+    display: grid;
+    gap: 8px;
+  }
+  .incident-network-map .diagram-scroll {
+    --fit-height: min(50dvh, 430px);
+  }
+  .incident-network-presentation {
+    padding: 10px;
+  }
+}
