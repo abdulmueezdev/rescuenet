@@ -155,3 +155,10 @@ it('excludes Layer 2 switches and power devices from routedEndpoints', () => {
   }
   expect(routedEndpoints(snapshot).map((n) => n.id)).toEqual(['HTTP', 'HRouter'])
 })
+
+it('treats unreadable success, abort and gateway timeout as uncertain', () => {
+  for (const kind of ['envelope', 'abort'] as const) {
+    expect(new ApiError({ kind, message: 'missing' }).isUncertain()).toBe(true)
+  }
+  expect(new ApiError({ status: 504, message: 'timeout' }).isUncertain()).toBe(true)
+})

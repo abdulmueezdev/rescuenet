@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { ModalDialog } from '../../components/ModalDialog'
-import { describeApiError } from '../../lib/api'
+import { ApiError, describeApiError } from '../../lib/api'
 import { useSession } from './SessionContext'
 
 export function ResetSessionDialog({
@@ -22,6 +22,10 @@ export function ResetSessionDialog({
       onClose()
       onResetComplete?.()
     } catch (err) {
+      if (err instanceof ApiError && err.isUncertain()) {
+        onClose()
+        return
+      }
       setErrorMessage(describeApiError(err))
     }
   }

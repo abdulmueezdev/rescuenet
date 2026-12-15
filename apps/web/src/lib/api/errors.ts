@@ -28,7 +28,7 @@ export class ApiError extends Error {
   }
 
   isUncertain(): boolean {
-    return this.kind === 'network' || this.kind === 'timeout' || this.status >= 500
+    return this.kind !== 'http' || this.status === 408 || this.status >= 500
   }
 }
 

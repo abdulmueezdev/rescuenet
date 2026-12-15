@@ -44,7 +44,7 @@ const SCENARIO_LIST: readonly { key: ScenarioName; note: string }[] = [
 
 function CommandWorkspace() {
   const navigate = useNavigate()
-  const { session, acquireKey, settleKey, handleAuthError, invalidateSessionData } = useSession()
+  const { session, command, handleAuthError, invalidateSessionData } = useSession()
   const [statusFilter, setStatusFilter] = useState<IncidentStatus | ''>('')
   const [severityFilter, setSeverityFilter] = useState<Severity | ''>('')
   const [reportOpen, setReportOpen] = useState(false)
@@ -110,15 +110,13 @@ function CommandWorkspace() {
     setBusyScenario(scenario)
     const slot = `incident:generate:${scenario}`
     const body = { scenario }
-    const { key } = acquireKey(slot, body)
     try {
-      const created = await generateIncident(body, session.csrf_token, key)
-      settleKey(slot)
-      await invalidateSessionData(true)
+      const created = await command(slot, body, (key) =>
+        generateIncident(body, session.csrf_token, key),
+      )
       setLastGenerated(created)
     } catch (err) {
       if (handleAuthError(err)) return
-      settleKey(slot)
       setGenerateError(describeApiError(err))
     } finally {
       setBusyScenario(null)
@@ -196,7 +194,7 @@ function CommandWorkspace() {
           </div>
         </div>
         {generateError && (
-          <StateNotice kind="error" title="Scenario generation failed" message={generateError} />
+          <StateNotice kind="error" title="Scenario submission" message={generateError} />
         )}
         <div className="scenario-grid">
           {SCENARIO_LIST.map((item) => (

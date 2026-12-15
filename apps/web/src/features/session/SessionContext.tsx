@@ -18,6 +18,10 @@ import {
   startSession as apiStartSession,
 } from '../../lib/api'
 
+import { ModalDialog } from '../../components/ModalDialog'
+
+type Command = <T>(slot: string, body: unknown, send: (key: string) => Promise<T>) => Promise<T>
+
 export type SessionPhase = 'idle' | 'checking' | 'active' | 'none' | 'expired' | 'unavailable'
 
 export function sKey(sessionId: string | undefined, ...parts: unknown[]) {
@@ -30,15 +34,15 @@ interface SessionContextValue {
   error: ApiError | null
   starting: boolean
   resetting: boolean
-  ledger: IdempotencyLedger
+  resetEpoch: number
+  stale: string | null
+  command: Command
   ensureChecked: () => Promise<Session | null>
   startSession: (seed?: number) => Promise<Session>
   syncSession: () => Promise<Session | null>
   invalidateSessionData: (sync?: boolean) => Promise<void>
   resetCurrentSession: () => Promise<ResetResult>
   handleAuthError: (err: unknown) => boolean
-  acquireKey: (slot: string, body: unknown) => { key: string; reused: boolean }
-  settleKey: (slot: string) => void
 }
 
 const SessionContext = createContext<SessionContextValue | null>(null)
@@ -51,6 +55,10 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   const [starting, setStarting] = useState(false)
   const [resetting, setResetting] = useState(false)
 
+  const [resetEpoch, setResetEpoch] = useState(0)
+  const [stale, setStale] = useState<string | null>(null)
+  const [uncertain, setUncertain] = useState<{ resolve: (retry: boolean) => void } | null>(null)
+  const busy = useRef(false)
   const ledgerRef = useRef(new IdempotencyLedger())
   const hadSessionRef = useRef(false)
   const sessionRef = useRef<Session | null>(null)
@@ -59,6 +67,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
 
   const clearSessionArtifacts = useCallback(() => {
     ledgerRef.current.clearAll()
+    setStale(null)
     queryClient.removeQueries({ queryKey: ['s'] })
   }, [queryClient])
 
@@ -200,51 +209,91 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   )
 
   const invalidateSessionData = useCallback(
-    async (sync = true) => {
+    async (sync = true, confirmed = false) => {
       const sid = sessionRef.current?.id
-      if (sid) {
-        await queryClient.invalidateQueries({ queryKey: ['s', sid] })
-      }
-      if (sync && sessionRef.current) {
-        await syncSession()
-      }
+      if (!sid) return
+      const reads = await Promise.allSettled([
+        queryClient.invalidateQueries({ queryKey: ['s', sid] }, { throwOnError: true }),
+        sync ? syncSession() : null,
+      ])
+      if (sessionRef.current?.id !== sid) return
+      const failed = reads.some((read) => read.status === 'rejected')
+      setStale(
+        failed
+          ? confirmed
+            ? 'Command confirmed. Data may be stale.'
+            : 'Refresh failed. Data may be stale.'
+          : null,
+      )
     },
     [queryClient, syncSession],
   )
 
+  const command: Command = useCallback(
+    async <T,>(slot: string, body: unknown, send: (key: string) => Promise<T>) => {
+      const active = sessionRef.current
+      if (!active || busy.current) throw new Error('Wait for the current command to finish.')
+      busy.current = true
+      const ledger = ledgerRef.current
+      try {
+        const { key } = ledger.acquire(slot, body)
+        let result: T
+        for (;;) {
+          try {
+            result = await send(key)
+            break
+          } catch (err) {
+            if (!(err instanceof ApiError && err.isUncertain())) {
+              ledger.settle(slot)
+              throw err
+            }
+            // The closure owns the original body, including preconditions even if a read advances.
+            const retry = await new Promise<boolean>((resolve) => setUncertain({ resolve }))
+            setUncertain(null)
+            if (!retry || sessionRef.current?.id !== active.id) {
+              await invalidateSessionData()
+              throw new ApiError({
+                kind: 'network',
+                message:
+                  'Outcome still uncertain. Check current data before starting a new command.',
+              })
+            }
+          }
+        }
+        ledger.settle(slot)
+        if (sessionRef.current?.id === active.id) {
+          if (slot === 'session:reset') {
+            ledger.clearAll()
+            queryClient.removeQueries({ queryKey: ['s', active.id] })
+            setResetEpoch((value) => value + 1)
+          }
+          await invalidateSessionData(true, true)
+        }
+        return result
+      } finally {
+        busy.current = false
+      }
+    },
+    [invalidateSessionData, queryClient],
+  )
+
   const resetCurrentSession = useCallback(async (): Promise<ResetResult> => {
     const active = sessionRef.current
-    if (!active) {
-      throw new ApiError({ status: 401, code: 'unauthorized', message: 'No active session.' })
-    }
+    if (!active) throw new Error('No active session.')
     setResetting(true)
-    const slot = 'session:reset'
-    const { key } = ledgerRef.current.acquire(slot, { expected_version: active.version })
     try {
-      const result = await apiResetSession(active.version, active.csrf_token, key)
-      ledgerRef.current.clearAll()
-      const merged: Session = { ...result, csrf_token: active.csrf_token }
-      sessionRef.current = merged
-      setSession(merged)
-      queryClient.removeQueries({ queryKey: ['s', active.id] })
-      await syncSession()
-      return result
+      return await command('session:reset', { expected_version: active.version }, (key) =>
+        apiResetSession(active.version, active.csrf_token, key),
+      )
     } catch (err) {
-      ledgerRef.current.settle(slot)
       if (!handleAuthError(err) && err instanceof ApiError && err.code === 'stale_version') {
-        await syncSession().catch(() => {})
+        await invalidateSessionData()
       }
       throw err
     } finally {
       setResetting(false)
     }
-  }, [handleAuthError, queryClient, syncSession])
-
-  const acquireKey = useCallback(
-    (slot: string, body: unknown) => ledgerRef.current.acquire(slot, body),
-    [],
-  )
-  const settleKey = useCallback((slot: string) => ledgerRef.current.settle(slot), [])
+  }, [command, handleAuthError, invalidateSessionData])
 
   const value = useMemo<SessionContextValue>(
     () => ({
@@ -253,15 +302,15 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       error,
       starting,
       resetting,
-      ledger: ledgerRef.current,
       ensureChecked,
       startSession,
       syncSession,
       invalidateSessionData,
       resetCurrentSession,
       handleAuthError,
-      acquireKey,
-      settleKey,
+      resetEpoch,
+      stale,
+      command,
     }),
     [
       phase,
@@ -275,12 +324,38 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       invalidateSessionData,
       resetCurrentSession,
       handleAuthError,
-      acquireKey,
-      settleKey,
+      resetEpoch,
+      stale,
+      command,
     ],
   )
 
-  return <SessionContext.Provider value={value}>{children}</SessionContext.Provider>
+  return (
+    <SessionContext.Provider value={value}>
+      {children}
+      {uncertain && (
+        <ModalDialog
+          open
+          title="Command timed out or lost connection"
+          role="alertdialog"
+          onClose={() => uncertain.resolve(false)}
+        >
+          <p>
+            The outcome is uncertain. The server may have saved this change. Retry with the original
+            request to check without applying it twice.
+          </p>
+          <div className="flex flex-wrap gap-3">
+            <button type="button" onClick={() => uncertain.resolve(false)}>
+              Refresh state
+            </button>
+            <button type="button" className="primary" onClick={() => uncertain.resolve(true)}>
+              Retry same request
+            </button>
+          </div>
+        </ModalDialog>
+      )}
+    </SessionContext.Provider>
+  )
 }
 
 export function useSession() {

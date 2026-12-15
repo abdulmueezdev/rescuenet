@@ -460,3 +460,96 @@ test('Journey J: keyboard navigation, 200-char wrapping, responsive overflow, an
     }
   }
 })
+
+async function totals(page: Page) {
+  return page.evaluate(async () => {
+    const read = async (path: string) => (await (await fetch(`/api/v1/${path}`)).json()).data
+    const session = await read('session')
+    return {
+      version: session.version,
+      revision: session.topology_revision,
+      incidents: (await read('incidents')).items.map((i: { id: string }) => i.id),
+      events: (await read('events')).items.length,
+    }
+  })
+}
+
+test('a lost committed generation and reset replay the exact receipt, even after a later write', async ({
+  page,
+}) => {
+  await startUiSession(page, '73')
+  for (const path of ['incidents/generate', 'session/reset']) {
+    const requests: string[] = []
+    await page.route(
+      `**/api/v1/${path}`,
+      async (route) => {
+        const req = route.request()
+        requests.push(req.headers()['idempotency-key'] + req.postData())
+        if (requests.length > 1) return route.continue()
+        const committed = await route.fetch()
+        expect(committed.status()).toBe(path === 'session/reset' ? 200 : 201)
+        await route.abort('failed')
+      },
+      { times: 2 },
+    )
+    if (path === 'session/reset') {
+      await page.getByRole('button', { name: 'Reset session' }).click()
+      await page.getByRole('button', { name: 'Confirm reset' }).click()
+    } else {
+      await page.getByRole('button', { name: /Generate Medical small/ }).click()
+    }
+    await expect(page.getByText(/timed out or lost connection/)).toBeVisible()
+    if (path === 'session/reset') {
+      expect((await totals(page)).incidents).toHaveLength(0)
+      const tab = await page.context().newPage()
+      await tab.goto('/command')
+      await tab.getByRole('button', { name: /Generate Fire multi/ }).click()
+      await expect(tab.getByText('Scenario created: Fire multi')).toBeVisible()
+      await tab.close()
+    }
+    const before = await totals(page)
+    expect(before.incidents).toHaveLength(1)
+    await page.getByRole('button', { name: 'Retry same request' }).click()
+    await expect.poll(() => requests.length).toBe(2)
+    await expect(page.getByRole('alertdialog')).toHaveCount(0)
+    expect(requests[1]).toEqual(requests[0])
+    expect(await totals(page)).toEqual(before)
+  }
+  await expect(page.getByText('Open or active: 1')).toBeVisible()
+})
+
+test('confirmed commands survive failed refreshes, recovery issues reads only', async ({
+  page,
+}) => {
+  await startUiSession(page, '72')
+  const writes: string[] = []
+  page.on('request', (req) => {
+    if (req.method() !== 'GET' && req.url().includes('/api/v1/')) writes.push(req.url())
+  })
+  async function confirm(name: string | RegExp, read = 'session') {
+    const count = writes.length
+    await page.route(`**/api/v1/${read}`, (route) => route.abort(), { times: 1 })
+    await page.getByRole('button', { name }).click()
+    await expect(page.getByText('Command confirmed. Data may be stale.')).toBeVisible()
+    await expect(page.getByRole('button', { name: 'Retry same request' })).toHaveCount(0)
+    await page.getByRole('button', { name: 'Retry refresh' }).click()
+    await expect(page.getByText(/Data may be stale/)).toHaveCount(0)
+    expect(writes.length).toEqual(count + 1)
+  }
+  await confirm(/Generate Medical small/)
+  await confirm('+5s')
+  await page.getByRole('button', { name: 'Report emergency' }).click()
+  await confirm('Submit report')
+  await page.getByRole('button', { name: 'Dispatch notifications' }).click()
+  await expect(page.getByText('Attempts: 1 / 5').first()).toBeVisible()
+  await confirm('Acknowledge Hospital')
+  await page
+    .getByRole('navigation', { name: 'Main' })
+    .getByRole('link', { name: 'Network' })
+    .click()
+  await expect(page.getByRole('button', { name: /Disable link-26/ })).toBeVisible()
+  await confirm(/Disable link-26/, 'topology/state')
+  await page.getByRole('button', { name: 'Reset session' }).click()
+  await confirm('Confirm reset')
+  expect((await totals(page)).incidents).toHaveLength(0)
+})

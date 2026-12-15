@@ -1,4 +1,4 @@
-import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { useQuery } from '@tanstack/react-query'
 import { useEffect, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router'
 import { usePageMeta } from '../../app/usePageMeta'
@@ -45,17 +45,8 @@ const LIFECYCLE_STAGES = [
   'resolved',
 ] as const
 
-interface UncertainRetryAction {
-  slot: string
-  body: unknown
-  label: string
-  execute: (key: string) => Promise<void>
-}
-
 function IncidentDetailWorkspace({ incidentId }: { incidentId: string }) {
-  const queryClient = useQueryClient()
-  const { session, acquireKey, settleKey, handleAuthError, invalidateSessionData, syncSession } =
-    useSession()
+  const { session, command, handleAuthError, invalidateSessionData } = useSession()
 
   const busyRef = useRef(false)
   const [busyLabel, setBusyLabel] = useState<string | null>(null)
@@ -66,7 +57,6 @@ function IncidentDetailWorkspace({ incidentId }: { incidentId: string }) {
   } | null>(null)
   const [whatChanged, setWhatChanged] = useState<string[]>([])
   const [dispatchResult, setDispatchResult] = useState<DispatchResult | null>(null)
-  const [uncertainRetry, setUncertainRetry] = useState<UncertainRetryAction | null>(null)
 
   const sid = session?.id
 
@@ -104,56 +94,25 @@ function IncidentDetailWorkspace({ incidentId }: { incidentId: string }) {
     busyRef.current = true
     setBusyLabel(label)
     setActionError(null)
-    setUncertainRetry(null)
 
-    const { key } = acquireKey(slot, body)
     try {
-      await execute(key)
-      settleKey(slot)
-      await invalidateSessionData(true)
+      await command(slot, body, execute)
     } catch (err) {
       if (handleAuthError(err)) return
-      if (err instanceof ApiError && err.isUncertain()) {
-        setUncertainRetry({ slot, body, label, execute })
-        setActionError({
-          title: `${label} timed out or lost connection`,
-          message:
-            'The server may have already applied this command. Retry the same request to safely reuse its idempotency key, or refresh state first.',
-          requestId: err.requestId,
-        })
+      if (err instanceof ApiError && err.code === 'stale_version') {
+        await invalidateSessionData()
+        setActionError({ title: 'Incident version changed', message: err.message })
       } else {
-        settleKey(slot)
-        if (err instanceof ApiError && err.code === 'stale_version') {
-          await invalidateSessionData(true).catch(() => {})
-          setActionError({
-            title: 'Incident version changed',
-            message: `${err.message} Latest incident state has been loaded below.`,
-            requestId: err.requestId,
-          })
-        } else {
-          await queryClient.invalidateQueries({ queryKey: sKey(sid) }).catch(() => {})
-          await syncSession().catch(() => {})
-          setActionError({
-            title: `${label} rejected`,
-            message: describeApiError(err),
-            requestId: err instanceof ApiError ? err.requestId : null,
-          })
-        }
+        await invalidateSessionData()
+        setActionError({
+          title: err instanceof ApiError && err.isUncertain() ? label : `${label} rejected`,
+          message: describeApiError(err),
+        })
       }
     } finally {
       busyRef.current = false
       setBusyLabel(null)
     }
-  }
-
-  async function retryUncertain() {
-    if (!uncertainRetry || !session || busyRef.current) return
-    await runSerialized(
-      uncertainRetry.label,
-      uncertainRetry.slot,
-      uncertainRetry.body,
-      uncertainRetry.execute,
-    )
   }
 
   if (detailQuery.isPending) {
@@ -459,32 +418,6 @@ function IncidentDetailWorkspace({ incidentId }: { incidentId: string }) {
           title={actionError.title}
           message={actionError.message}
           requestId={actionError.requestId}
-          action={
-            uncertainRetry ? (
-              <div className="flex flex-wrap gap-2">
-                <button
-                  type="button"
-                  className="btn-sm primary"
-                  disabled={busy}
-                  onClick={() => void retryUncertain()}
-                >
-                  Retry same request
-                </button>
-                <button
-                  type="button"
-                  className="btn-sm"
-                  disabled={busy}
-                  onClick={() => {
-                    setUncertainRetry(null)
-                    setActionError(null)
-                    void invalidateSessionData(true)
-                  }}
-                >
-                  Refresh state
-                </button>
-              </div>
-            ) : undefined
-          }
         />
       )}
 

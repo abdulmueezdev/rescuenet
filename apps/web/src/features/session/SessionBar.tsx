@@ -5,13 +5,21 @@ import { ResetSessionDialog } from './ResetSessionDialog'
 import { useSession } from './SessionContext'
 
 export function SessionBar({ onResetComplete }: { onResetComplete?: () => void }) {
-  const { session } = useSession()
+  const { session, stale, invalidateSessionData } = useSession()
   const [resetOpen, setResetOpen] = useState(false)
 
   if (!session) return null
 
   return (
     <div className="session-bar tabular-nums">
+      {stale && (
+        <div role="alert" className="state-notice state-warning">
+          <strong>{stale}</strong>{' '}
+          <button type="button" onClick={() => void invalidateSessionData()}>
+            Retry refresh
+          </button>
+        </div>
+      )}
       <div className="session-facts">
         <span>
           <strong>Session:</strong> {shortId(session.id)}

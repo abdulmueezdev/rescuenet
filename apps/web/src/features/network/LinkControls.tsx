@@ -11,7 +11,7 @@ import {
 import { useSession } from '../session/SessionContext'
 
 export function LinkControls({ topologyState }: { topologyState: TopologyState }) {
-  const { session, acquireKey, settleKey, handleAuthError, invalidateSessionData } = useSession()
+  const { session, command, handleAuthError, invalidateSessionData } = useSession()
   const [busyLinkId, setBusyLinkId] = useState<string | null>(null)
   const [patchError, setPatchError] = useState<string | null>(null)
   const [lastUpdate, setLastUpdate] = useState<string | null>(null)
@@ -24,26 +24,24 @@ export function LinkControls({ topologyState }: { topologyState: TopologyState }
     setBusyLinkId(linkId)
     const body = { disabled: nextDisabled, expected_revision: topologyState.topology_revision }
     const slot = `topology:link:${linkId}:rev${topologyState.topology_revision}`
-    const { key } = acquireKey(slot, body)
     try {
-      const result = await patchTopologyLink(
-        linkId,
-        nextDisabled,
-        topologyState.topology_revision,
-        session.csrf_token,
-        key,
+      const result = await command(slot, body, (key) =>
+        patchTopologyLink(
+          linkId,
+          nextDisabled,
+          topologyState.topology_revision,
+          session.csrf_token,
+          key,
+        ),
       )
-      settleKey(slot)
       setLastUpdate(
         `${result.link_id} ${result.disabled ? 'disabled' : 'restored'} at topology revision ${result.topology_revision}.`,
       )
-      await invalidateSessionData(true)
     } catch (err) {
       if (handleAuthError(err)) return
-      settleKey(slot)
       if (err instanceof ApiError && err.code === 'stale_revision') {
         await invalidateSessionData(true).catch(() => {})
-        setPatchError('Topology revision changed. Refreshed the latest link overlay.')
+        setPatchError('Topology revision changed. Check the latest link overlay.')
       } else {
         setPatchError(describeApiError(err))
       }
@@ -71,9 +69,7 @@ export function LinkControls({ topologyState }: { topologyState: TopologyState }
         message="Disabling or restoring links updates only your isolated PostgreSQL session overlay. It does not edit cnproject.pkt or verify live Cisco IOS connectivity."
       />
 
-      {patchError && (
-        <StateNotice kind="error" title="Could not update link" message={patchError} />
-      )}
+      {patchError && <StateNotice kind="error" title="Link update" message={patchError} />}
 
       {lastUpdate && <StateNotice kind="info" title="Overlay updated" message={lastUpdate} />}
 

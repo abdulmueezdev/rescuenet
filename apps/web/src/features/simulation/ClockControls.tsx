@@ -5,8 +5,7 @@ import { useSession } from '../session/SessionContext'
 const STEP_OPTIONS = [5, 15, 30, 60] as const
 
 export function ClockControls() {
-  const { session, acquireKey, settleKey, handleAuthError, invalidateSessionData, syncSession } =
-    useSession()
+  const { session, command, handleAuthError, syncSession } = useSession()
   const [pendingSeconds, setPendingSeconds] = useState<number | null>(null)
   const [stepError, setStepError] = useState<string | null>(null)
 
@@ -18,14 +17,12 @@ export function ClockControls() {
     setPendingSeconds(seconds)
     const body = { expected_version: session.version, seconds }
     const slot = 'simulation:step'
-    const { key } = acquireKey(slot, body)
     try {
-      await advanceSimulation(session.version, seconds, session.csrf_token, key)
-      settleKey(slot)
-      await invalidateSessionData(true)
+      await command(slot, body, (key) =>
+        advanceSimulation(session.version, seconds, session.csrf_token, key),
+      )
     } catch (err) {
       if (handleAuthError(err)) return
-      settleKey(slot)
       if (err instanceof ApiError && err.code === 'stale_version') {
         await syncSession().catch(() => {})
         setStepError('Session version changed. Latest session loaded; click again to step.')

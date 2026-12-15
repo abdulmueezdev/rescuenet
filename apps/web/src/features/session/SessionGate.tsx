@@ -1,4 +1,4 @@
-import { type ReactNode, useEffect, useState } from 'react'
+import { Fragment, type ReactNode, useEffect, useState } from 'react'
 import { StateNotice } from '../../components/StateNotice'
 import { describeApiError } from '../../lib/api'
 import { useSession } from './SessionContext'
@@ -12,7 +12,7 @@ export function SessionGate({
   description: string
   children: ReactNode
 }) {
-  const { phase, session, error, starting, ensureChecked, startSession } = useSession()
+  const { resetEpoch, phase, session, error, starting, ensureChecked, startSession } = useSession()
   const [seedInput, setSeedInput] = useState('')
   const [validationError, setValidationError] = useState<string | null>(null)
   const [startError, setStartError] = useState<string | null>(null)
@@ -22,7 +22,7 @@ export function SessionGate({
   }, [ensureChecked])
 
   if (phase === 'active' && session) {
-    return <>{children}</>
+    return <Fragment key={session.id + resetEpoch}>{children}</Fragment>
   }
 
   async function handleStart(event: React.FormEvent) {

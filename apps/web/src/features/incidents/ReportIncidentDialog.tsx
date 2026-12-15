@@ -2,7 +2,6 @@ import { useState } from 'react'
 import { ModalDialog } from '../../components/ModalDialog'
 import { StateNotice } from '../../components/StateNotice'
 import {
-  ApiError,
   type DepartmentId,
   type IncidentDetail,
   type IncidentType,
@@ -35,7 +34,7 @@ export function ReportIncidentDialog({
   onClose: () => void
   onCreated: (incident: IncidentDetail) => void
 }) {
-  const { session, acquireKey, settleKey, handleAuthError, invalidateSessionData } = useSession()
+  const { session, command, handleAuthError } = useSession()
   const [type, setType] = useState<IncidentType>('medical')
   const [site, setSite] = useState<DepartmentId>('hospital')
   const [affectedText, setAffectedText] = useState('4')
@@ -46,7 +45,6 @@ export function ReportIncidentDialog({
   const [submitting, setSubmitting] = useState(false)
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({})
   const [submitError, setSubmitError] = useState<string | null>(null)
-  const [uncertainRetry, setUncertainRetry] = useState(false)
 
   function buildValidatedPayload(): ReportPayload | null {
     const errors: Record<string, string> = {}
@@ -89,26 +87,15 @@ export function ReportIncidentDialog({
 
     setSubmitting(true)
     const slot = 'incident:report'
-    const { key } = acquireKey(slot, payload)
     try {
-      const created = await reportIncident(payload, session.csrf_token, key)
-      settleKey(slot)
-      setUncertainRetry(false)
-      await invalidateSessionData(true)
+      const created = await command(slot, payload, (key) =>
+        reportIncident(payload, session.csrf_token, key),
+      )
       onClose()
       onCreated(created)
     } catch (err) {
       if (handleAuthError(err)) return
-      if (err instanceof ApiError && err.isUncertain()) {
-        setUncertainRetry(true)
-        setSubmitError(
-          `${describeApiError(err)} Retry the same report to avoid creating duplicates.`,
-        )
-      } else {
-        settleKey(slot)
-        setUncertainRetry(false)
-        setSubmitError(describeApiError(err))
-      }
+      setSubmitError(describeApiError(err))
     } finally {
       setSubmitting(false)
     }
@@ -145,18 +132,7 @@ export function ReportIncidentDialog({
         )}
 
         {submitError && (
-          <StateNotice
-            kind="error"
-            title="Report submission failed"
-            message={submitError}
-            action={
-              uncertainRetry ? (
-                <button type="button" className="btn-sm primary" onClick={() => void submitForm()}>
-                  Retry same request
-                </button>
-              ) : undefined
-            }
-          />
+          <StateNotice kind="error" title="Report submission" message={submitError} />
         )}
 
         <div className="form-grid">
@@ -167,7 +143,6 @@ export function ReportIncidentDialog({
               value={type}
               onChange={(e) => {
                 setType(e.target.value as IncidentType)
-                setUncertainRetry(false)
               }}
             >
               {TYPES.map((option) => (
@@ -185,7 +160,6 @@ export function ReportIncidentDialog({
               value={site}
               onChange={(e) => {
                 setSite(e.target.value as DepartmentId)
-                setUncertainRetry(false)
               }}
             >
               {SITES.map((option) => (
@@ -210,7 +184,6 @@ export function ReportIncidentDialog({
                   delete next.affected
                   return next
                 })
-                setUncertainRetry(false)
               }}
               aria-invalid={Boolean(fieldErrors.affected)}
               aria-describedby={fieldErrors.affected ? 'report-affected-err' : undefined}
@@ -232,7 +205,6 @@ export function ReportIncidentDialog({
               checked={immediateDanger}
               onChange={(e) => {
                 setImmediateDanger(e.target.checked)
-                setUncertainRetry(false)
               }}
             />
             <span>Immediate danger</span>
@@ -244,7 +216,6 @@ export function ReportIncidentDialog({
               checked={hazardActive}
               onChange={(e) => {
                 setHazardActive(e.target.checked)
-                setUncertainRetry(false)
               }}
             />
             <span>Active hazard</span>
@@ -256,7 +227,6 @@ export function ReportIncidentDialog({
               checked={infrastructureBlocked}
               onChange={(e) => {
                 setInfrastructureBlocked(e.target.checked)
-                setUncertainRetry(false)
               }}
             />
             <span>Blocked infrastructure</span>
@@ -279,7 +249,6 @@ export function ReportIncidentDialog({
                 delete next.description
                 return next
               })
-              setUncertainRetry(false)
             }}
             placeholder="Optional fictional scenario note (up to 200 characters)"
             aria-invalid={Boolean(fieldErrors.description)}
