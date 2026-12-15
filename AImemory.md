@@ -167,3 +167,9 @@ Opened on feat/m05-interactive-network-labs at `4d851e9fc2876cadb4c8267f6971b1e7
 - Reviewed separate DNS query, DNS answer and HTTP GET states. The server-backed trace keeps UDP port 53 name resolution distinct from the TCP port 80 request; targeted assertions and 1366×768 query/answer/GET captures are saved under `docs/evidence/m05-desktop/07-dns-*`.
 - Visual inspection found long ACL values collapsing the short `ACL` and `Rule` labels. Scoped flex sizing to the lesson packet inspector so labels retain their width and values wrap cleanly. `npm run lint`, typecheck, build and `desktop-review.spec.ts` passed; axe passed across reviewed routes.
 - Continue to FTP/email on draft [PR 7](https://github.com/abdulmueezdev/rescuenet/pull/7).
+
+### M05-D Stage 7.4 · FTP and email · based on `e91b988`
+
+- Reviewed actual allowed active-FTP data, denied staff FTP, SMTP submission and POP3 retrieval states. The denial stops at CentralRouter with no packet marker; the permitted mail exchange shows TCP ports 25 and 110. Evidence is in `docs/evidence/m05-desktop/07-ftp-*` and `07-email-*`.
+- Extended desktop assertions and captures for the allowed/denied and mail paths. Final `desktop-review.spec.ts` passed on disposable PostgreSQL with axe. The inspected layout already makes the route outcomes clear, so no extra decoration was added.
+- Continue in order with OSPF/Dijkstra on draft [PR 7](https://github.com/abdulmueezdev/rescuenet/pull/7).

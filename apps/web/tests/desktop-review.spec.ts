@@ -301,6 +301,25 @@ test('desktop review captures every main page at laptop scale', async ({ page },
       await expect(player.locator('.insight')).toContainText('TCP')
       await captureViewport(page, info, 'lab-http-get')
     }
+    if (slug === 'ftp-email') {
+      await expect(player.locator('.insight h2')).toHaveText('Active FTP data')
+      await expect(player.locator('.insight')).toContainText('separate connection')
+      await captureViewport(page, info, 'lab-ftp-active-data')
+      await assertAxe(page)
+      await page.getByLabel('Scenario').selectOption('staff')
+      await expect(player.locator('.insight h2')).toHaveText('Stopped · FTP control')
+      await expect(player.locator('.insight')).toContainText(/blocked by acl/i)
+      await expect(player.locator('[data-marker="packet"]')).toHaveCount(0)
+      await captureViewport(page, info, 'lab-ftp-blocked')
+      await page.getByLabel('Scenario').selectOption('mail')
+      await expect(player.locator('.insight h2')).toHaveText('SMTP submission')
+      await expect(player.locator('.insight')).toContainText(':25')
+      await captureViewport(page, info, 'lab-mail-smtp')
+      await player.getByRole('button', { name: 'Next' }).click()
+      await expect(player.locator('.insight h2')).toHaveText('POP3 retrieval')
+      await expect(player.locator('.insight')).toContainText(':110')
+      await captureViewport(page, info, 'lab-mail-pop3')
+    }
     await capture(page, info, `lab-${slug}`)
     await assertAxe(page)
   }

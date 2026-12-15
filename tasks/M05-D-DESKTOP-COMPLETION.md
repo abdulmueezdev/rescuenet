@@ -47,7 +47,7 @@ Complete each stage, verify the actual browser view, capture evidence and commit
    - [x] VLAN switching: verified the untagged access-port frame, VLAN 10 grouping and the 802.1Q trunk frame on link-19; saved both states at 1366×768 and full page.
    - [x] DHCP DORA: verified Discover, Offer, Request and ACK movement with the backend-provided address and subnet fields; captured each step at 1366×768 and the full lesson.
    - [x] DNS and HTTP: verified DNS query/answer separately from the TCP HTTP GET; fixed packet-field label compression and captured both exchanges at 1366×768.
-   - [ ] FTP and email
+   - [x] FTP and email: captured the allowed active-FTP path, a staff ACL denial, SMTP submission and POP3 retrieval with the actual port fields.
    - [ ] OSPF and Dijkstra
    - [ ] NAT/PAT and ACL
 8. **Analytics** · charts, denominators, readable metrics and department comparisons.
