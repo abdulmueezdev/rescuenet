@@ -1,5 +1,6 @@
+import json
 import re
-from datetime import datetime
+from datetime import UTC, datetime
 from uuid import UUID
 
 from flask import Blueprint, request
@@ -7,17 +8,37 @@ from psycopg.types.json import Jsonb
 
 from .db import run
 from .domain import PRIMARY, SCENARIOS, TERMINAL, classify, generate, transition
+from .network_model import (
+    DEPARTMENT_ROUTERS,
+    REPRESENTATIVE_ORIGIN,
+    evaluate_departments,
+    trace_packet,
+)
 from .sessions import (
     REPORT_LIMIT,
     Problem,
+    disabled_links,
     ensure_event_capacity,
     invalid,
     limited,
+    network_graph,
     scoped,
     seed_value,
 )
 
 incidents = Blueprint("incidents", __name__, url_prefix="/api/v1")
+MAX_DELIVERY_ATTEMPTS = 5
+MAX_TRACE_BYTES = 8192
+MAX_ACK_TRACE_BYTES = 4096
+DELIVERY_PROXY_PROTOCOL = "icmp"
+DELIVERY_PROXY_NOTE = (
+    "Modeled ICMP diagnostic reachability proxy for a synthetic notification envelope; "
+    "not a real application session or packet."
+)
+ACK_PROXY_NOTE = (
+    "Modeled ICMP diagnostic return-path proxy for a synthetic acknowledgment; "
+    "not a real network acknowledgment or packet."
+)
 
 
 def dto(row):
@@ -315,7 +336,100 @@ def allocation_rows(conn, sid, incident_id, active_only=True):
     ).all()
 
 
-def allocate(conn, session, incident, notifications):
+def _check_json_bound(payload, limit):
+    if len(json.dumps(payload).encode("utf-8")) > limit:
+        raise Problem(500, "trace_too_large", "Serialized trace exceeds storage bound.")
+
+
+def attempt_delivery(net, disabled, session, notification, now):
+    if notification["attempt_count"] >= MAX_DELIVERY_ATTEMPTS:
+        raise Problem(
+            409,
+            "attempt_limit_reached",
+            f"Maximum of {MAX_DELIVERY_ATTEMPTS} delivery attempts reached for this notification.",
+        )
+    department_id = notification["department_id"]
+    origin = REPRESENTATIVE_ORIGIN
+    destination = DEPARTMENT_ROUTERS[department_id][1]
+    trace = trace_packet(
+        net,
+        origin,
+        destination,
+        DELIVERY_PROXY_PROTOCOL,
+        disabled_links=disabled,
+        topology_revision=session["topology_revision"],
+    )
+    model_outcome = trace["outcome"]
+    if model_outcome == "permitted":
+        status = "delivered"
+        reason = "modeled_route_permitted"
+    elif model_outcome == "unreachable":
+        status = "unreachable"
+        reason = trace["unreachable_reason"] or "no_modeled_route"
+    elif model_outcome == "blocked_by_acl":
+        status = "blocked"
+        reason = trace["acl"]["matched_rule"] or "blocked_by_acl"
+    else:
+        raise Problem(
+            422,
+            "unsupported_delivery_model",
+            "Modeled network trace returned an unsupported outcome; no delivery was recorded.",
+        )
+
+    attempt_number = notification["attempt_count"] + 1
+    path_trace = {
+        "notification_id": str(notification["id"]),
+        "incident_id": str(notification["incident_id"]),
+        "department_id": department_id,
+        "attempt_number": attempt_number,
+        "origin": origin,
+        "destination": destination,
+        "proxy_protocol": DELIVERY_PROXY_PROTOCOL,
+        "proxy_note": DELIVERY_PROXY_NOTE,
+        "topology_revision": trace["topology_revision"],
+        "outcome": status,
+        "model_outcome": model_outcome,
+        "reason": reason,
+        "logical_path": list(trace["logical_route"]),
+        "physical_nodes": list(trace["physical_nodes"]),
+        "physical_links": list(trace["physical_links"]),
+        "route_cost": trace["route_cost"],
+        "cost_breakdown": dict(trace["cost_breakdown"]),
+        "path_class": trace["path_class"],
+        "uses_backup": bool(trace["uses_backup"]),
+        "snapshot_provenance": dict(trace["snapshot_provenance"]),
+        "model_provenance": dict(trace["model_provenance"]),
+        "simulated_s": session["sim_time_s"],
+        "recorded_at": now.isoformat(),
+    }
+    _check_json_bound(path_trace, MAX_TRACE_BYTES)
+
+    event_payload = {
+        "notification_id": str(notification["id"]),
+        "department_id": department_id,
+        "attempt_number": attempt_number,
+        "origin": origin,
+        "destination": destination,
+        "topology_revision": trace["topology_revision"],
+        "outcome": status,
+        "reason": reason[:160],
+        "logical_path": list(trace["logical_route"]),
+        "physical_links": list(trace["physical_links"]),
+        "route_cost": trace["route_cost"],
+        "path_class": trace["path_class"],
+        "uses_backup": bool(trace["uses_backup"]),
+    }
+    return {
+        "notification": notification,
+        "attempt_number": attempt_number,
+        "status": status,
+        "reason": reason,
+        "path_trace": path_trace,
+        "event_payload": event_payload,
+    }
+
+
+def allocate(conn, session, incident, notifications, reachable_departments=None):
     sid, incident_id = session["id"], incident["id"]
     pools = lock_pools(conn, sid)
     capacity = {(r["department_id"], r["resource_kind"]): r["capacity"] for r in pools}
@@ -341,11 +455,18 @@ def allocate(conn, session, incident, notifications):
             new = 0
             reason = None
             if notification["status"] == "acknowledged":
-                available = max(0, capacity[key] - used.get(key, 0))
-                new = min(outstanding, available)
-                used[key] = used.get(key, 0) + new
-                if new < outstanding:
-                    reason = "insufficient_capacity"
+                if (
+                    outstanding
+                    and reachable_departments is not None
+                    and notification["department_id"] not in reachable_departments
+                ):
+                    reason = "current_network_unreachable"
+                else:
+                    available = max(0, capacity[key] - used.get(key, 0))
+                    new = min(outstanding, available)
+                    used[key] = used.get(key, 0) + new
+                    if new < outstanding:
+                        reason = "insufficient_capacity"
             elif outstanding:
                 reason = {
                     "pending": "notification_pending",
@@ -372,7 +493,8 @@ def allocate(conn, session, incident, notifications):
 @scoped
 def dispatch(conn, session, incident_id, body):
     command_body(body, ("expected_version",))
-    incident = incident_for_update(conn, session["id"], incident_id)
+    sid = session["id"]
+    incident = incident_for_update(conn, sid, incident_id)
     check_version(incident, body["expected_version"])
     if incident["status"] not in ("classified", "dispatching"):
         raise Problem(
@@ -384,12 +506,34 @@ def dispatch(conn, session, incident_id, body):
         conn,
         """SELECT * FROM notifications WHERE session_id=:sid AND incident_id=:id
            ORDER BY department_id FOR UPDATE""",
-        sid=session["id"],
+        sid=sid,
         id=incident_id,
     ).all()
-    plan = allocate(conn, session, incident, notifications)
+    net = network_graph()
+    disabled = frozenset(disabled_links(conn, sid))
+    topo_rev = session["topology_revision"]
+    now = datetime.now(UTC)
+
+    attempts = []
+    attempted_by_id = {}
+    for notification in notifications:
+        if notification["status"] == "pending":
+            attempt = attempt_delivery(net, disabled, session, notification, now)
+            attempts.append(attempt)
+            attempted_by_id[notification["id"]] = attempt
+
+    effective = [
+        {**n, "status": attempted_by_id[n["id"]]["status"]}
+        if n["id"] in attempted_by_id
+        else n
+        for n in notifications
+    ]
+    reach = evaluate_departments(net, disabled, topo_rev)
+    reachable = {d for d, info in reach.items() if info["endpoint_reachable"]}
+    plan = allocate(conn, session, incident, effective, reachable)
     additions = [p for p in plan if p["newly_allocated_units"]]
-    ensure_event_capacity(conn, session["id"], ordinary=1 + len(additions))
+    ensure_event_capacity(conn, sid, ordinary=1 + len(attempts) + len(additions))
+
     target = "dispatching"
     try:
         if incident["status"] == "classified":
@@ -399,12 +543,13 @@ def dispatch(conn, session, incident_id, body):
     version = incident["version"] + 1
     run(
         conn,
-        """UPDATE incidents SET status=:status,version=:version,updated_at=now()
+        """UPDATE incidents SET status=:status,version=:version,updated_at=:now
            WHERE session_id=:sid AND id=:id""",
-        sid=session["id"],
+        sid=sid,
         id=incident_id,
         status=target,
         version=version,
+        now=now,
     )
     append_event(
         conn,
@@ -413,8 +558,44 @@ def dispatch(conn, session, incident_id, body):
         "incident_dispatching"
         if incident["status"] == "classified"
         else "dispatch_evaluated",
-        {"status": target, "version": version},
+        {"status": target, "version": version, "topology_revision": topo_rev},
     )
+    delivery_summaries = []
+    for attempt in attempts:
+        n = attempt["notification"]
+        run(
+            conn,
+            """UPDATE notifications
+               SET status=:status,attempt_count=:attempt,path_trace=:trace,updated_at=:now
+               WHERE id=:id AND session_id=:sid AND incident_id=:incident""",
+            status=attempt["status"],
+            attempt=attempt["attempt_number"],
+            trace=Jsonb(attempt["path_trace"]),
+            now=now,
+            id=n["id"],
+            sid=sid,
+            incident=incident_id,
+        )
+        append_event(
+            conn,
+            session,
+            incident_id,
+            "notification_delivery_attempted",
+            attempt["event_payload"],
+        )
+        delivery_summaries.append(
+            {
+                "notification_id": str(n["id"]),
+                "department_id": n["department_id"],
+                "attempt_number": attempt["attempt_number"],
+                "status": attempt["status"],
+                "reason": attempt["reason"],
+                "topology_revision": topo_rev,
+                "route_cost": attempt["path_trace"]["route_cost"],
+                "uses_backup": attempt["path_trace"]["uses_backup"],
+                "path_trace": attempt["path_trace"],
+            }
+        )
     for item in additions:
         old = item.pop("allocation")
         if old:
@@ -425,7 +606,7 @@ def dispatch(conn, session, incident_id, body):
                      AND status='active'
                    RETURNING id""",
                 id=old["id"],
-                sid=session["id"],
+                sid=sid,
                 incident=incident_id,
                 units=item["newly_allocated_units"],
             ).one()
@@ -434,7 +615,7 @@ def dispatch(conn, session, incident_id, body):
                 conn,
                 """INSERT INTO allocations(session_id,incident_id,department_id,resource_kind,units,status)
                    VALUES(:sid,:incident,:department,:kind,:units,'active') RETURNING id""",
-                sid=session["id"],
+                sid=sid,
                 incident=incident_id,
                 department=item["department_id"],
                 kind=item["resource_kind"],
@@ -456,9 +637,92 @@ def dispatch(conn, session, incident_id, body):
         "id": str(incident_id),
         "status": target,
         "version": version,
+        "topology_revision": topo_rev,
+        "delivery_attempts": delivery_summaries,
         "resources": [
             {k: v for k, v in item.items() if k != "allocation"} for item in plan
         ],
+    }, 200
+
+
+@incidents.post(
+    "/incidents/<uuid:incident_id>/notifications/<uuid:notification_id>/retry"
+)
+@scoped
+def retry_notification(conn, session, incident_id, notification_id, body):
+    command_body(body, ("expected_version",))
+    sid = session["id"]
+    incident = incident_for_update(conn, sid, incident_id)
+    check_version(incident, body["expected_version"])
+    if incident["status"] in TERMINAL or incident["status"] != "dispatching":
+        raise Problem(
+            409,
+            "invalid_transition",
+            "Only nonterminal dispatching incidents can retry notification delivery.",
+        )
+    notification = run(
+        conn,
+        """SELECT * FROM notifications WHERE session_id=:sid AND incident_id=:incident
+           AND id=:notification FOR UPDATE""",
+        sid=sid,
+        incident=incident_id,
+        notification=notification_id,
+    ).one_or_none()
+    if notification is None:
+        raise Problem(404, "not_found", "Notification not found.")
+    if notification["status"] not in ("blocked", "unreachable"):
+        raise Problem(
+            409,
+            "notification_not_retryable",
+            "Only blocked or unreachable notifications can be retried.",
+        )
+    net = network_graph()
+    disabled = frozenset(disabled_links(conn, sid))
+    topo_rev = session["topology_revision"]
+    now = datetime.now(UTC)
+    attempt = attempt_delivery(net, disabled, session, notification, now)
+    ensure_event_capacity(conn, sid, ordinary=1)
+    version = incident["version"] + 1
+    run(
+        conn,
+        """UPDATE notifications
+           SET status=:status,attempt_count=:attempt,path_trace=:trace,updated_at=:now
+           WHERE id=:id AND session_id=:sid AND incident_id=:incident""",
+        status=attempt["status"],
+        attempt=attempt["attempt_number"],
+        trace=Jsonb(attempt["path_trace"]),
+        now=now,
+        id=notification_id,
+        sid=sid,
+        incident=incident_id,
+    )
+    run(
+        conn,
+        "UPDATE incidents SET version=:version,updated_at=:now WHERE session_id=:sid AND id=:id",
+        sid=sid,
+        id=incident_id,
+        version=version,
+        now=now,
+    )
+    event_seq = append_event(
+        conn,
+        session,
+        incident_id,
+        "notification_delivery_attempted",
+        attempt["event_payload"],
+    )
+    return {
+        "id": str(notification_id),
+        "incident_id": str(incident_id),
+        "department_id": notification["department_id"],
+        "status": attempt["status"],
+        "attempt_count": attempt["attempt_number"],
+        "max_attempts": MAX_DELIVERY_ATTEMPTS,
+        "incident_version": version,
+        "topology_revision": topo_rev,
+        "reason": attempt["reason"],
+        "path_trace": attempt["path_trace"],
+        "event_seq": event_seq,
     }, 200
 
 
@@ -468,7 +732,8 @@ def dispatch(conn, session, incident_id, body):
 @scoped
 def acknowledge(conn, session, incident_id, notification_id, body):
     command_body(body, ("expected_version",))
-    incident = incident_for_update(conn, session["id"], incident_id)
+    sid = session["id"]
+    incident = incident_for_update(conn, sid, incident_id)
     check_version(incident, body["expected_version"])
     if incident["status"] in TERMINAL:
         raise Problem(
@@ -478,7 +743,7 @@ def acknowledge(conn, session, incident_id, notification_id, body):
         conn,
         """SELECT * FROM notifications WHERE session_id=:sid AND incident_id=:incident
            AND id=:notification FOR UPDATE""",
-        sid=session["id"],
+        sid=sid,
         incident=incident_id,
         notification=notification_id,
     ).one_or_none()
@@ -490,35 +755,95 @@ def acknowledge(conn, session, incident_id, notification_id, body):
             "notification_not_delivered",
             "Only a delivered notification can be acknowledged.",
         )
-    ensure_event_capacity(conn, session["id"], ordinary=1)
+
+    net = network_graph()
+    disabled = frozenset(disabled_links(conn, sid))
+    topo_rev = session["topology_revision"]
+    department_id = notification["department_id"]
+    origin = DEPARTMENT_ROUTERS[department_id][1]
+    destination = REPRESENTATIVE_ORIGIN
+    ret = trace_packet(
+        net,
+        origin,
+        destination,
+        DELIVERY_PROXY_PROTOCOL,
+        disabled_links=disabled,
+        topology_revision=topo_rev,
+    )
+    if ret["outcome"] == "unsupported":
+        raise Problem(
+            422,
+            "unsupported_delivery_model",
+            "Modeled acknowledgment return trace returned an unsupported outcome.",
+        )
+    if ret["outcome"] != "permitted":
+        raise Problem(
+            409,
+            "ack_return_path_unavailable",
+            "Modeled acknowledgment return path from department endpoint to HTTP is unavailable; restore connectivity and retry.",
+        )
+
+    now = datetime.now(UTC)
+    ack_trace = {
+        "origin": origin,
+        "destination": destination,
+        "proxy_protocol": DELIVERY_PROXY_PROTOCOL,
+        "proxy_note": ACK_PROXY_NOTE,
+        "topology_revision": topo_rev,
+        "outcome": ret["outcome"],
+        "logical_path": list(ret["logical_route"]),
+        "physical_nodes": list(ret["physical_nodes"]),
+        "physical_links": list(ret["physical_links"]),
+        "route_cost": ret["route_cost"],
+        "path_class": ret["path_class"],
+        "uses_backup": bool(ret["uses_backup"]),
+        "simulated_s": session["sim_time_s"],
+        "recorded_at": now.isoformat(),
+    }
+    _check_json_bound(ack_trace, MAX_ACK_TRACE_BYTES)
+
+    ensure_event_capacity(conn, sid, ordinary=1)
     version = incident["version"] + 1
     run(
         conn,
-        """UPDATE notifications SET status='acknowledged',updated_at=now()
+        """UPDATE notifications SET status='acknowledged',ack_trace=:ack_trace,updated_at=:now
            WHERE id=:id AND session_id=:sid AND incident_id=:incident""",
+        ack_trace=Jsonb(ack_trace),
+        now=now,
         id=notification_id,
-        sid=session["id"],
+        sid=sid,
         incident=incident_id,
     )
     run(
         conn,
-        "UPDATE incidents SET version=:version,updated_at=now() WHERE session_id=:sid AND id=:id",
-        sid=session["id"],
+        "UPDATE incidents SET version=:version,updated_at=:now WHERE session_id=:sid AND id=:id",
+        sid=sid,
         id=incident_id,
         version=version,
+        now=now,
     )
     append_event(
         conn,
         session,
         incident_id,
         "notification_acknowledged",
-        {"notification_id": str(notification_id), "version": version},
+        {
+            "notification_id": str(notification_id),
+            "department_id": department_id,
+            "version": version,
+            "topology_revision": topo_rev,
+            "physical_links": list(ret["physical_links"]),
+            "route_cost": ret["route_cost"],
+            "uses_backup": bool(ret["uses_backup"]),
+        },
     )
     return {
         "id": str(notification_id),
         "incident_id": str(incident_id),
         "status": "acknowledged",
         "incident_version": version,
+        "topology_revision": topo_rev,
+        "ack_trace": ack_trace,
     }, 200
 
 
