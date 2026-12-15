@@ -3,7 +3,7 @@ GRANT SELECT ON departments TO rescuenet_runtime;
 GRANT SELECT, INSERT, UPDATE (disabled), DELETE ON topology_overrides TO rescuenet_runtime;
 -- Reset deletes only the authenticated session's event rows; incident rows cascade their timeline.
 GRANT SELECT, INSERT, DELETE ON events TO rescuenet_runtime;
-GRANT SELECT, INSERT, UPDATE (status, updated_at) ON notifications TO rescuenet_runtime;
+GRANT SELECT, INSERT, UPDATE (status, updated_at, path_trace, attempt_count, ack_trace) ON notifications TO rescuenet_runtime;
 GRANT SELECT, INSERT, UPDATE (units, status, released_at) ON allocations TO rescuenet_runtime;
 GRANT SELECT, INSERT, UPDATE (status, version, updated_at, responded_sim_s, resolved_sim_s), DELETE
     ON incidents TO rescuenet_runtime;

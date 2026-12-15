@@ -1,29 +1,21 @@
-from flask import Blueprint, current_app
+from flask import Blueprint
 
 from .db import run
 from .incidents import append_event
 from .network_model import model_provenance, trace_packet
-from .sessions import Problem, ensure_event_capacity, invalid, scoped
+from .sessions import (
+    Problem,
+    disabled_links,
+    ensure_event_capacity,
+    invalid,
+    network_graph,
+    scoped,
+)
 
 network = Blueprint("network", __name__, url_prefix="/api/v1")
 
-
-def _network_graph():
-    net = current_app.extensions.get("network")
-    if net is None:
-        raise Problem(503, "snapshot_unavailable", "Saved topology unavailable.")
-    return net
-
-
-def _disabled_links(conn, sid):
-    return [
-        row["link_id"]
-        for row in run(
-            conn,
-            "SELECT link_id FROM topology_overrides WHERE session_id=:sid AND disabled ORDER BY link_id",
-            sid=sid,
-        )
-    ]
+_network_graph = network_graph
+_disabled_links = disabled_links
 
 
 @network.get("/topology/state")
