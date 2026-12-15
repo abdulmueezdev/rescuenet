@@ -21,6 +21,7 @@ import {
 import {
   DEPARTMENT_NAMES,
   INCIDENT_TYPE_LABELS,
+  RESOURCE_LABELS,
   SCENARIO_LABELS,
   SCORE_REASON_LABELS,
   SEVERITY_LABELS,
@@ -175,29 +176,49 @@ function IncidentDetailWorkspace({ incidentId }: { incidentId: string }) {
       )
     }
   }
+  function outstanding(n: Notification) {
+    const required = Object.values(n.required_resources)[0] ?? 0
+    return Math.max(0, required - (activeAllocatedByDept.get(n.department_id) ?? 0))
+  }
   const totalOutstanding = terminal
     ? 0
-    : incident.notifications.reduce((sum, notif) => {
-        const req = Object.values(notif.required_resources)[0] ?? 0
-        const allocated = activeAllocatedByDept.get(notif.department_id) ?? 0
-        return sum + Math.max(0, req - allocated)
-      }, 0)
+    : incident.notifications.reduce((sum, n) => sum + outstanding(n), 0)
 
+  const initial = incident.status === 'classified' || hasPending
+  const waiting = incident.notifications.filter((n) => n.status !== 'acknowledged')
+  const name = (n: Notification) => labelFor(DEPARTMENT_NAMES, n.department_id)
+  const reachable = (n: Notification) =>
+    deptMap.get(n.department_id)?.reachability !== 'modeled_unreachable'
+  const delivered = waiting.find((n) => n.status === 'delivered' && reachable(n))
+  const failed = waiting.find((n) => n.status === 'blocked' || n.status === 'unreachable')
+  const needed = incident.notifications.filter(
+    (n) => n.status === 'acknowledged' && outstanding(n) > 0,
+  )
+  const offline = [...waiting, ...needed].filter((n) => !reachable(n))
+  const short = needed.filter((n) => {
+    const dept = deptMap.get(n.department_id)
+    return dept && reachable(n) && dept.available < outstanding(n)
+  })
+  const released = incident.allocations
+    .filter((a) => a.status === 'released')
+    .map(
+      (a) =>
+        `${labelFor(DEPARTMENT_NAMES, a.department_id)} · ${a.units} ${labelFor(RESOURCE_LABELS, a.resource_kind)}`,
+    )
   const canDispatch =
-    !terminal &&
-    incident.status !== 'responding' &&
-    (incident.status === 'classified' || hasPending || totalOutstanding > 0)
+    !terminal && incident.status !== 'responding' && (initial || needed.length > 0)
   const canRespond = incident.status === 'dispatching' && allAcknowledged && totalOutstanding === 0
   const canResolve = incident.status === 'responding'
-  const canCancel = !terminal
   const busy = busyLabel !== null || commandBusy
 
   const dispatchButtonText =
     busyLabel === 'Dispatch'
-      ? 'Dispatching…'
-      : incident.status === 'classified' || hasPending
-        ? 'Dispatch notifications'
-        : 'Dispatch to allocate'
+      ? initial
+        ? 'Dispatching…'
+        : 'Allocating…'
+      : initial
+        ? 'Send emergency notifications'
+        : 'Allocate required resources'
 
   function handleDispatch() {
     if (!session) return
@@ -283,7 +304,9 @@ function IncidentDetailWorkspace({ incidentId }: { incidentId: string }) {
         )
         setWhatChanged([
           `${deptName} retry #${result.attempt_count} at topology rev ${result.topology_revision}: ${result.status}.`,
-          result.reason,
+          result.reason === 'modeled_route_permitted'
+            ? 'The route is open. Confirm the reply from the department.'
+            : result.reason.replaceAll('_', ' '),
         ])
       },
     )
@@ -306,7 +329,7 @@ function IncidentDetailWorkspace({ incidentId }: { incidentId: string }) {
         )
         setWhatChanged([
           `Incident transitioned to ${updated.status} (version ${updated.version}).`,
-          ...(target === 'resolved' || target === 'cancelled'
+          ...((target === 'resolved' || target === 'cancelled') && activeAllocatedByDept.size > 0
             ? ['All active allocated resource units were released once.']
             : []),
         ])
@@ -366,16 +389,22 @@ function IncidentDetailWorkspace({ incidentId }: { incidentId: string }) {
                 {labelFor(DEPARTMENT_NAMES, incident.site)}
               </h2>
               <p className="meta-line">
-                ID {incident.id} · Version {incident.version} · Affected {incident.affected_count} ·{' '}
+                Affected {incident.affected_count} ·{' '}
                 {flags.length > 0 ? flags.join(', ') : 'No risk flags'}
               </p>
             </div>
-            <div className="sim-times-box">
-              <span>Reported sim: {formatSimTime(incident.reported_sim_s)}</span>
-              <span>Responded sim: {formatSimTime(incident.responded_sim_s)}</span>
-              <span>Resolved sim: {formatSimTime(incident.resolved_sim_s)}</span>
-              <span>Created: {formatUtc(incident.created_at)}</span>
-            </div>
+            <details>
+              <summary>Incident ID and times</summary>
+              <div className="sim-times-box">
+                <span>
+                  {incident.id} · Version {incident.version}
+                </span>
+                <span>Reported sim: {formatSimTime(incident.reported_sim_s)}</span>
+                <span>Responded sim: {formatSimTime(incident.responded_sim_s)}</span>
+                <span>Resolved sim: {formatSimTime(incident.resolved_sim_s)}</span>
+                <span>Created: {formatUtc(incident.created_at)}</span>
+              </div>
+            </details>
           </div>
 
           {incident.description && (
@@ -419,9 +448,21 @@ function IncidentDetailWorkspace({ incidentId }: { incidentId: string }) {
         <section className="panel stack-md incident-controls" aria-labelledby="actions-heading">
           <div className="panel-head">
             <div>
-              <h2 id="actions-heading">Operator workflow controls</h2>
-              <p className="meta-line">
-                Each command runs atomically under incident version {incident.version}.
+              <h2 id="actions-heading">{terminal ? 'Incident closed' : 'Next action'}</h2>
+              <p className="next-message" role="status">
+                {terminal
+                  ? released.length
+                    ? `Released · ${released.join(', ')}`
+                    : 'No units were reserved.'
+                  : initial
+                    ? 'The report was classified automatically. Send a message to each required department.'
+                    : canResolve
+                      ? 'Units are responding. Resolve when the exercise ends to release them.'
+                      : canRespond
+                        ? 'Every department confirmed receipt and all units are reserved. Send the units out.'
+                        : waiting.length
+                          ? `Waiting for ${waiting.map(name).join(', ')}. Confirm each reply, then allocate units.`
+                          : `All departments confirmed receipt. Reserve the remaining ${totalOutstanding} units before marking them responding.`}
               </p>
             </div>
             <button
@@ -434,49 +475,108 @@ function IncidentDetailWorkspace({ incidentId }: { incidentId: string }) {
             </button>
           </div>
 
-          <div className="flex flex-wrap gap-3">
-            <button
-              type="button"
-              className={canDispatch ? 'pill primary' : 'pill'}
-              disabled={busy || !canDispatch}
-              onClick={handleDispatch}
-            >
-              {dispatchButtonText}
-            </button>
-            <button
-              type="button"
-              className={canRespond ? 'pill primary' : 'pill'}
-              disabled={busy || !canRespond}
-              onClick={() => handleTransition('responding', 'Mark responding')}
-            >
-              {busyLabel === 'Mark responding' ? 'Updating…' : 'Mark responding'}
-            </button>
-            <button
-              type="button"
-              className={canResolve ? 'pill primary' : 'pill'}
-              disabled={busy || !canResolve}
-              onClick={() => handleTransition('resolved', 'Resolve incident')}
-            >
-              {busyLabel === 'Resolve incident' ? 'Resolving…' : 'Resolve incident'}
-            </button>
-            <button
-              type="button"
-              className="danger-btn"
-              disabled={busy || !canCancel}
-              onClick={() => handleTransition('cancelled', 'Cancel incident')}
-            >
-              {busyLabel === 'Cancel incident' ? 'Cancelling…' : 'Cancel incident'}
-            </button>
-          </div>
+          {terminal ? (
+            <Link className="inline-link" to="/analytics">
+              Review session analytics
+            </Link>
+          ) : (
+            <>
+              {!initial && offline.length > 0 && (
+                <p>
+                  No route to {offline.map(name).join(', ')}.{' '}
+                  <Link className="inline-link" to="/network">
+                    Restore a disabled link
+                  </Link>{' '}
+                  and return here to continue.
+                </p>
+              )}
+              {failed && (
+                <p>
+                  {name(failed)} delivery {failed.status}.{' '}
+                  {failed.attempt_count >= 5
+                    ? 'All five attempts were used. Cancel this incident to close it.'
+                    : 'Check the route, then retry delivery in Department notifications below.'}
+                </p>
+              )}
+              {short.length > 0 && (
+                <p>
+                  Too few free units at {short.map(name).join(', ')}.{' '}
+                  <Link className="inline-link" to="/command">
+                    Check other incidents
+                  </Link>{' '}
+                  and resolve a finished response to free units. Then allocate again.
+                </p>
+              )}
+              <div className="flex flex-wrap gap-3">
+                {!delivered && failed && reachable(failed) && failed.attempt_count < 5 && (
+                  <button
+                    type="button"
+                    className="pill primary"
+                    disabled={busy}
+                    onClick={() => handleRetry(failed)}
+                  >
+                    Retry delivery to {name(failed)}
+                  </button>
+                )}
+                {delivered && (
+                  <button
+                    type="button"
+                    className="pill primary"
+                    disabled={busy}
+                    onClick={() => handleAck(delivered)}
+                  >
+                    Confirm receipt from {name(delivered)}
+                  </button>
+                )}
+                {canDispatch && (
+                  <button
+                    type="button"
+                    className={
+                      (allAcknowledged || initial) && !offline.length && !short.length
+                        ? 'pill primary'
+                        : 'btn-sm'
+                    }
+                    disabled={busy}
+                    onClick={handleDispatch}
+                  >
+                    {!initial && !allAcknowledged && !busy
+                      ? 'Allocate confirmed units'
+                      : dispatchButtonText}
+                  </button>
+                )}
+                <button
+                  type="button"
+                  className={canRespond ? 'pill primary' : 'pill'}
+                  disabled={busy || !canRespond}
+                  onClick={() => handleTransition('responding', 'Mark units responding')}
+                >
+                  {busyLabel === 'Mark units responding' ? 'Updating…' : 'Mark units responding'}
+                </button>
+                <button
+                  type="button"
+                  className={canResolve ? 'pill primary' : 'pill'}
+                  disabled={busy || !canResolve}
+                  onClick={() => handleTransition('resolved', 'Resolve emergency')}
+                >
+                  {busyLabel === 'Resolve emergency' ? 'Resolving…' : 'Resolve emergency'}
+                </button>
+                <button
+                  type="button"
+                  className="danger-btn"
+                  disabled={busy}
+                  onClick={() => handleTransition('cancelled', 'Cancel incident')}
+                >
+                  {busyLabel === 'Cancel incident' ? 'Cancelling…' : 'Cancel incident'}
+                </button>
+              </div>
 
-          {!terminal && incident.status !== 'responding' && !canRespond && (
-            <p className="meta-line">
-              {!allAcknowledged
-                ? 'To mark responding: deliver and acknowledge all required notifications, then dispatch to allocate resources.'
-                : totalOutstanding > 0
-                  ? 'All notifications are acknowledged. Run Dispatch to allocate remaining units.'
-                  : 'Ready to mark responding.'}
-            </p>
+              {!canResolve && (
+                <p className="meta-line">
+                  Responding requires every acknowledgment and all requested units. Resolve becomes
+                  available once units are responding.
+                </p>
+              )}
+            </>
           )}
         </section>
       </div>
@@ -491,7 +591,12 @@ function IncidentDetailWorkspace({ incidentId }: { incidentId: string }) {
       )}
 
       {whatChanged.length > 0 && (
-        <section className="what-changed" role="status" aria-label="Latest command outcome">
+        <section
+          key={incident.version}
+          className="what-changed"
+          role="status"
+          aria-label="Latest command outcome"
+        >
           <strong>What changed</strong>
           <ul>
             {whatChanged.map((line) => (
@@ -505,8 +610,8 @@ function IncidentDetailWorkspace({ incidentId }: { incidentId: string }) {
         <div>
           <h2 id="notifications-heading">Department notifications</h2>
           <p className="meta-line">
-            Simulated dispatch evaluates forward paths (HTTP to department endpoint); acknowledgment
-            checks the return path (department endpoint to HTTP).
+            Delivery checks the route from the HTTP server. Acknowledgment checks whether a reply
+            can get back.
           </p>
         </div>
         <div className="notif-grid">
@@ -549,7 +654,8 @@ function IncidentDetailWorkspace({ incidentId }: { incidentId: string }) {
         <div>
           <h2 id="timeline-heading">Incident event timeline</h2>
           <p className="meta-line">
-            Ordered PostgreSQL event history ({incident.timeline.length} events recorded).
+            Simulation time advances with the clock buttons. Open an event for the real time it was
+            recorded.
           </p>
         </div>
         <EventTimeline events={incident.timeline} />
@@ -569,8 +675,7 @@ export function IncidentDetailPage() {
       <section className="intro wrap incident-intro">
         <h1 className="text-balance">Incident detail</h1>
         <p className="text-pretty">
-          Manage notification dispatch, retries, return-path acknowledgments, resource allocations,
-          and lifecycle transitions.
+          Follow the next action. Use the clock buttons to simulate delays between actions.
         </p>
         <SessionBar />
       </section>

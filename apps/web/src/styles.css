@@ -36,6 +36,15 @@ body {
   font-weight: 500;
 }
 
+summary {
+  cursor: pointer;
+  padding-block: 10px;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+details > * + * {
+  margin-top: 8px;
+}
 .wrap {
   width: min(92%, 1440px);
   margin-inline: auto;
@@ -1144,14 +1153,6 @@ h3 {
   gap: 12px;
 }
 
-.trace-form {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 14px;
-  width: 100%;
-}
-
 .trace-form .form-grid {
   width: 100%;
 }
@@ -1171,10 +1172,6 @@ h3 {
 }
 
 @media (min-width: 1081px) {
-  .network-operation-grid .trace-form .form-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
   .network-operation-grid .deck button {
     min-width: 0;
     padding-inline: 8px;
@@ -1551,7 +1548,7 @@ h3 {
 
 .incident-workflow-grid {
   display: grid;
-  grid-template-columns: minmax(0, 1.7fr) minmax(320px, 1fr);
+  grid-template-columns: minmax(0, 1.28fr) minmax(384px, 1fr);
   gap: 24px;
   align-items: start;
 }
@@ -1629,5 +1626,71 @@ h3 {
   .analytics-filter-form .form-grid {
     grid-template-columns: repeat(4, minmax(140px, 1fr));
     gap: 10px;
+  }
+}
+
+.incident-controls .panel-head {
+  align-items: center;
+}
+.incident-controls .panel-head > div {
+  display: contents;
+}
+.incident-controls {
+  align-self: start;
+  background: #fff8d7;
+}
+.incident-controls .flex {
+  gap: 8px;
+}
+.session-facts {
+  align-items: center;
+}
+.session-facts details[open] {
+  max-width: 44ch;
+}
+.session-facts details {
+  overflow-wrap: anywhere;
+}
+
+.next-message {
+  order: 1;
+  width: 100%;
+  font-size: 1.04rem;
+  line-height: 1.45;
+  margin-top: 8px;
+  max-width: 54ch;
+}
+.notif-grid > :only-child {
+  grid-column: 1 / -1;
+}
+.notif-card .trace-box {
+  background: #f7fbff;
+  padding: 12px;
+}
+.route-direction {
+  font-weight: 700;
+}
+.incident-summary details {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 1080px) {
+  .incident-controls {
+    grid-row: 1;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .unit-count,
+  .what-changed,
+  .incident-controls .primary,
+  .incident-summary .current,
+  .route-direction {
+    animation: confirm-action 170ms ease-out;
+  }
+}
+@keyframes confirm-action {
+  from {
+    opacity: 0.55;
+    transform: translateY(3px);
   }
 }

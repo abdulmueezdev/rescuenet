@@ -42,13 +42,31 @@ export function routeWalkthrough(trace: TraceResult): Walkthrough {
   return {
     ...trace,
     mappings: [],
-    summary: trace.unreachable_reason ?? trace.acl.reason,
+    summary:
+      trace.outcome === 'permitted'
+        ? `The packet can reach ${trace.destination_id}. ${trace.acl.reason}`
+        : trace.unreachable_reason
+          ? (trace.steps.at(-1)?.explanation ?? 'No route is available.')
+          : trace.acl.reason,
     steps: trace.steps.map((step) => ({
       ...step,
+      title: step.title
+        .replace('ospf_backup_link', 'backup link')
+        .replace('backbone_vlan100', 'VLAN 100'),
+      explanation: step.explanation
+        .replace('observed_config', 'saved cost')
+        .replace('illustrative_model', 'example cost'),
       // An ACL check identifies the inspected interface, not a transmitted hop.
       nodes: step.kind === 'acl_evaluation' ? step.nodes.slice(0, 1) : step.nodes,
       links: step.kind === 'acl_evaluation' ? [] : step.links,
-      changed: step.kind === 'acl_evaluation' ? trace.acl.reason : step.nodes.join(' → '),
+      changed:
+        step.kind === 'acl_evaluation'
+          ? trace.acl.reason
+          : step.decision === 'unreachable'
+            ? 'Forwarding stops here.'
+            : step.kind === 'ospf_hop'
+              ? 'The router passes the packet to the next router on the lowest-cost available path.'
+              : step.nodes.join(' → '),
       packet: {
         Protocol: step.packet.protocol,
         Mode: step.packet.mode,

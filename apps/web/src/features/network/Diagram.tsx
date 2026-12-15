@@ -1,4 +1,4 @@
-import { useEffect, useId, useMemo, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useId, useMemo, useRef, useState } from 'react'
 import { type Snapshot, sites } from '../../lib/api'
 import type { Step } from '../labs/model'
 import { Hardware } from './Hardware'
@@ -100,48 +100,50 @@ function lessonLayout(
 
 function Marker({
   points,
+  speed,
+  motionAllowed,
   playing,
   stop,
   algorithm,
 }: {
   points: Point[]
+  speed: number
+  motionAllowed: boolean
   playing: boolean
   stop: boolean
   algorithm: boolean
 }) {
   const ref = useRef<SVGGElement>(null)
-  const animation = useRef<Animation | null>(null)
+  const position = useRef<number | null>(null)
   const data = points.map(([x, y]) => `translate(${x}px,${y}px)`).join('|')
-  useEffect(() => {
-    const motion = matchMedia('(prefers-reduced-motion: reduce)')
+  useLayoutEffect(() => {
     const node = ref.current
-    if (!node || stop || !data) return
-    function update() {
-      animation.current?.cancel()
-      animation.current = null
-      if (!motion.matches && node && data.includes('|')) {
-        animation.current = node.animate(
-          data.split('|').map((transform) => ({ transform })),
-          { duration: 1550, fill: 'forwards' },
-        )
-        animation.current.pause()
-      }
+    if (!node || stop || !motionAllowed || !data.includes('|')) return
+    const frames = data.split('|').map((transform) => ({ transform }))
+    const duration = 1900
+    const packet = node.animate(frames, { duration, fill: 'both' })
+    const animations = [packet]
+    // Equal time per hop, including return trips over the same cable.
+    const hop = duration / (frames.length - 1)
+    node.ownerSVGElement?.querySelectorAll('[data-progress]').forEach((line, i) => {
+      animations.push(
+        line.animate([{ strokeDashoffset: '1' }, { strokeDashoffset: '0' }], {
+          duration: hop,
+          delay: hop * i,
+          fill: 'both',
+        }),
+      )
+    })
+    for (const a of animations) {
+      a.playbackRate = speed
+      a.currentTime = position.current ?? (playing ? 0 : duration)
+      if (!playing) a.pause()
     }
-    update()
-    motion.addEventListener('change', update)
     return () => {
-      motion.removeEventListener('change', update)
-      animation.current?.cancel()
-      animation.current = null
+      position.current = Number(packet.currentTime)
+      for (const a of animations) a.cancel()
     }
-  }, [data, stop])
-  useEffect(() => {
-    const a = animation.current
-    if (!a) return
-    if (playing) a.play()
-    else if (a.currentTime === 0) a.finish()
-    else a.pause()
-  }, [playing])
+  }, [data, playing, motionAllowed, speed, stop])
   if (!points.length) return null
   const [x, y] = points[points.length - 1]
   return (
@@ -174,6 +176,8 @@ export function Diagram({
   disabled,
   step,
   playing = false,
+  speed = 1,
+  motionAllowed = false,
   cycle = 0,
   selected,
   onSelect,
@@ -185,6 +189,8 @@ export function Diagram({
   disabled: string[]
   step?: Step
   playing?: boolean
+  speed?: number
+  motionAllowed?: boolean
   cycle?: number
   selected?: string
   onSelect?: (id: string) => void
@@ -244,9 +250,10 @@ export function Diagram({
     <div className="diagram">
       <div className="canvas-bar">
         <div className="keyline">
-          <span>Physical</span>
+          <span>Primary</span>
           <span>Backup</span>
           <span>Active</span>
+          <span>× Disabled</span>
         </div>
         <div className="flex flex-wrap gap-1">
           <button
@@ -274,7 +281,8 @@ export function Diagram({
         <svg
           width={`${zoom * 100}%`}
           style={{ maxWidth: 'none' }}
-          viewBox={`0 0 ${width} ${height}`}
+          viewBox={`-6 -6 ${width + 12} ${height + 12}`}
+          preserveAspectRatio="xMidYMid meet"
           role={onSelect ? 'group' : 'img'}
           aria-label={
             step
@@ -384,6 +392,36 @@ export function Diagram({
               </g>
             )
           })}
+          {step &&
+            !stopped &&
+            !step.algorithm &&
+            path.slice(1).map((id, i) => {
+              const link = links.find((l) => l.id === step.links[i])
+              if (
+                !link ||
+                disabled.includes(link.id) ||
+                !(
+                  (link.source === path[i] && link.target === id) ||
+                  (link.target === path[i] && link.source === id)
+                )
+              )
+                return null
+              return (
+                <line
+                  key={`${link.id}-${id}`}
+                  data-progress={link.id}
+                  x1={motion[i][0]}
+                  y1={motion[i][1]}
+                  x2={layout[id][0]}
+                  y2={layout[id][1]}
+                  pathLength={1}
+                  strokeDasharray="1"
+                  stroke="#ffd731"
+                  strokeWidth="4"
+                  pointerEvents="none"
+                />
+              )
+            })}
           {snapshot.nodes.map((device) => {
             const point = layout[device.id]
             if (!point) return null
@@ -465,7 +503,9 @@ export function Diagram({
           })}
           {step && (!step.algorithm || step.links.length > 0) && (
             <Marker
-              key={`${step.id}-${cycle}-${narrow}`}
+              key={`${step.id}-${cycle}`}
+              speed={speed}
+              motionAllowed={motionAllowed}
               points={stopped && step.decision === 'unreachable' ? motion.slice(0, 1) : motion}
               playing={playing}
               stop={stopped}

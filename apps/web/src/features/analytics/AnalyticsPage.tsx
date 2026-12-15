@@ -71,7 +71,10 @@ function AnalyticsWorkspace() {
 
   return (
     <div className="wrap analytics-workspace stack-lg tabular-nums">
-      <section className="panel stack-sm analytics-filter-panel" aria-labelledby="analytics-filters-heading">
+      <section
+        className="panel stack-sm analytics-filter-panel"
+        aria-labelledby="analytics-filters-heading"
+      >
         <div>
           <h2 id="analytics-filters-heading">Cohort filters (UTC)</h2>
           <p className="meta-line">
@@ -377,8 +380,8 @@ export function AnalyticsPage() {
       <section className="intro wrap analytics-intro">
         <h1 className="text-balance">Analytics</h1>
         <p className="text-pretty">
-          Inspect persisted PostgreSQL incident metrics, delivery denominators, and current
-          department reachability.
+          Compare successful deliveries with all attempts, including retries. Check reachability to
+          see which departments can receive messages now.
         </p>
         <SessionBar />
       </section>

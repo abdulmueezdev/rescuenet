@@ -1,3 +1,4 @@
+import { useFocusView } from '../network/useFocusView'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { Snapshot } from '../../lib/api'
 import { Diagram } from '../network/Diagram'
@@ -5,12 +6,14 @@ import { useSession } from '../session/SessionContext'
 import { move, type Walkthrough } from './model'
 
 export function Player({
+  network = false,
   trace,
   snapshot,
   historical,
   parameters,
   recalculate,
 }: {
+  network?: boolean
   trace: Walkthrough
   snapshot: Snapshot
   historical: boolean
@@ -21,11 +24,12 @@ export function Player({
   const [cursor, setCursor] = useState(0)
   const [cycle, setCycle] = useState(0)
   const [playing, setPlaying] = useState(false)
-  const [focused, setFocused] = useState(false)
+  const { root, focused, setFocused } = useFocusView()
+  const [whole, setWhole] = useState(false)
+  const [speed, setSpeed] = useState(1)
   const [motion, setMotion] = useState(
     () => !matchMedia('(prefers-reduced-motion: reduce)').matches,
   )
-  const root = useRef<HTMLElement>(null)
   const stage = useRef<HTMLDivElement>(null)
   const { steps } = trace
   const step = steps[cursor]
@@ -38,14 +42,20 @@ export function Player({
   )
   const algorithm = step.algorithm
   const end = last && !running
-  const currentCycle = useRef(0)
+  const timing = useRef({ key: '', elapsed: 0 })
+  const playbackKey = `${cycle}-${cursor}`
   const paused = useRef(false)
+  const active = useRef(false)
   function jump(n: number) {
     paused.current = false
     setPlaying(false)
     setCursor(move(cursor, n, steps.length))
   }
+  function revealStage() {
+    if (!visible) stage.current?.scrollIntoView({ block: 'center' })
+  }
   function replay() {
+    revealStage()
     paused.current = false
     setCycle((x) => x + 1)
     setCursor(0)
@@ -57,6 +67,7 @@ export function Player({
       setPlaying(false)
     } else if (last && !paused.current) replay()
     else {
+      revealStage()
       if (!paused.current) setCycle((x) => x + 1)
       paused.current = false
       setPlaying(true)
@@ -66,29 +77,41 @@ export function Player({
     if (historical) setPlaying(false)
   }, [historical])
   useEffect(() => {
-    currentCycle.current = cycle
     if (!running) return
-    const timer = window.setTimeout(() => {
-      if (cycle !== currentCycle.current) return
-      if (cursor === steps.length - 1) {
-        paused.current = false
-        setPlaying(false)
-      } else setCursor(cursor + 1)
-    }, 2400)
-    return () => clearTimeout(timer)
-  }, [running, cursor, steps.length, cycle])
+    active.current = true
+    const start = performance.now()
+    const offset = timing.current.key === playbackKey ? timing.current.elapsed : 0
+    const timer = window.setTimeout(
+      () => {
+        if (cursor === steps.length - 1) {
+          paused.current = false
+          setPlaying(false)
+        } else setCursor(cursor + 1)
+      },
+      (2400 - offset) / speed,
+    )
+    return () => {
+      active.current = false
+      clearTimeout(timer)
+      timing.current = { key: playbackKey, elapsed: offset + (performance.now() - start) * speed }
+    }
+  }, [running, cursor, steps.length, speed, playbackKey])
   useEffect(() => {
     const media = matchMedia('(prefers-reduced-motion: reduce)')
     const preference = () => {
       setMotion(!media.matches)
       setPlaying(false)
     }
+    function suspend() {
+      if (active.current) paused.current = true
+      setPlaying(false)
+    }
     const visibility = () => {
-      if (document.hidden) setPlaying(false)
+      if (document.hidden) suspend()
     }
     const observer = new IntersectionObserver(([entry]) => {
       setVisible(entry.isIntersecting)
-      if (!entry.isIntersecting) setPlaying(false)
+      if (!entry.isIntersecting) suspend()
     })
     if (stage.current) observer.observe(stage.current)
     document.addEventListener('visibilitychange', visibility)
@@ -99,26 +122,6 @@ export function Player({
       media.removeEventListener('change', preference)
     }
   }, [])
-  useEffect(() => {
-    if (!focused) return
-    const dialog = root.current
-    const previous = document.body.style.overflow
-    document.body.style.overflow = 'hidden'
-    const inactive: HTMLElement[] = []
-    for (let current = dialog; current?.parentElement; current = current.parentElement) {
-      for (const other of current.parentElement.children) {
-        if (other instanceof HTMLElement && other !== current && !other.inert) {
-          inactive.push(other)
-          other.inert = true
-        }
-      }
-    }
-    dialog?.focus()
-    return () => {
-      document.body.style.overflow = previous
-      for (const other of inactive) other.inert = false
-    }
-  }, [focused])
   const failed = ['blocked_by_acl', 'unreachable', 'unsupported', 'disabled'].includes(
     step.decision,
   )
@@ -152,6 +155,11 @@ export function Player({
           <strong>{historical ? 'Historical trace' : 'Current trace'}</strong> · {parameters} ·
           Revision {trace.topology_revision}
         </span>
+        {network && (
+          <button type="button" aria-pressed={whole} onClick={() => setWhole(!whole)}>
+            {whole ? 'Route only' : 'Show entire network'}
+          </button>
+        )}
         <button type="button" onClick={() => setFocused(!focused)}>
           {focused ? 'Exit focus' : 'Focus view'}
         </button>
@@ -187,6 +195,20 @@ export function Player({
               Step {cursor + 1} of {steps.length}
             </strong>
             <progress aria-label="Lesson progress" max={steps.length} value={cursor + 1} />
+            <label className="speed">
+              Speed{' '}
+              <select
+                value={speed}
+                onChange={(e) => setSpeed(Number(e.target.value))}
+                disabled={historical}
+              >
+                {[0.5, 1, 1.5, 2].map((n) => (
+                  <option value={n} key={n}>
+                    {n}×
+                  </option>
+                ))}
+              </select>
+            </label>
           </div>
           <div className="deck">
             <button type="button" disabled={!cursor || historical} onClick={() => jump(-1)}>
@@ -215,7 +237,9 @@ export function Player({
               snapshot={snapshot}
               step={step}
               disabled={trace.disabled_links}
-              ids={ids}
+              ids={whole ? undefined : ids}
+              speed={speed}
+              motionAllowed={motion}
               playing={running && motion}
               cycle={cycle}
             />
@@ -232,7 +256,10 @@ export function Player({
           {algorithm && (
             <div className="distances">
               <h3>Tentative distances</h3>
-              <p className="meta-line">Yellow dot · candidate edge. ∞ · no route found yet.</p>
+              <p className="meta-line">
+                Yellow marks a candidate edge. No packet is sent during the search. ∞ means no known
+                route.
+              </p>
               <div>
                 {Object.entries(algorithm.tentative_distances).map(([node, distance]) => (
                   <span
@@ -345,15 +372,18 @@ export function Player({
             <h3>What changed</h3>
             <p>{step.changed}</p>
           </div>
-          <h3>{algorithm ? 'Routing decision' : 'Packet & frame'}</h3>
-          <dl>
-            {Object.entries(step.packet).map(([key, value]) => (
-              <div key={key}>
-                <dt>{key}</dt>
-                <dd>{value}</dd>
-              </div>
-            ))}
-          </dl>
+          <details>
+            <summary>{algorithm ? 'Routing decision' : 'Packet & frame'}</summary>
+            <dl>
+              {Object.entries(step.packet).map(([key, value]) => (
+                <div key={key}>
+                  <dt>{key}</dt>
+                  <dd>{value}</dd>
+                </div>
+              ))}
+            </dl>
+            <p>{step.links.join(' · ') || 'No link traversed'}</p>
+          </details>
           <h3>{failed ? 'Decision point' : 'Highlighted path'}</h3>
           {end && trace.logical_route.length > 0 && (
             <p>
@@ -361,7 +391,7 @@ export function Player({
             </p>
           )}
           <p>{step.nodes.join(' → ')}</p>
-          <p className="meta-line">{step.links.join(' · ') || 'No link traversed'}</p>
+
           {end && (
             <p className="finish">
               <strong>Outcome · {trace.outcome.replaceAll('_', ' ')}</strong>
@@ -372,12 +402,9 @@ export function Player({
         </aside>
       </div>
       <details className="model-note">
-        <summary>
-          Model &amp; limits · Session {session?.id.slice(0, 8)} · Snapshot{' '}
-          {trace.model_provenance.snapshot_sha256.slice(0, 10)}
-        </summary>
+        <summary>Model and limits</summary>
         <p>
-          {trace.model_provenance.snapshot_source} · SHA-256{' '}
+          Session {session?.id} · {trace.model_provenance.snapshot_source} · SHA-256{' '}
           {trace.model_provenance.snapshot_sha256}
         </p>
         <p>Disabled links · {trace.disabled_links.join(', ') || 'None'}</p>

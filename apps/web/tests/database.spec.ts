@@ -94,7 +94,7 @@ test('Journeys A, F, G, I and reset: complete visible emergency lifecycle, isola
   await page.setViewportSize({ width: 1440, height: 900 })
 
   // Dispatch notifications -> 4 delivered, 0 units allocated yet
-  await page.getByRole('button', { name: 'Dispatch notifications' }).click()
+  await page.getByRole('button', { name: 'Send emergency notifications' }).click()
   await expect(page.getByText('What changed')).toBeVisible()
   await expect(page.getByText('Attempts: 1 / 5')).toHaveCount(4)
 
@@ -105,7 +105,7 @@ test('Journeys A, F, G, I and reset: complete visible emergency lifecycle, isola
   }
 
   // Dispatch again -> allocate required resources
-  await page.getByRole('button', { name: 'Dispatch to allocate' }).click()
+  await page.getByRole('button', { name: 'Allocate required resources' }).click()
   await expect(page.getByText('Allocated 2 rescue team to Rescue.')).toBeVisible()
 
   // Journey F: reload preserves session, incident status, notifications, and allocations
@@ -129,9 +129,10 @@ test('Journeys A, F, G, I and reset: complete visible emergency lifecycle, isola
   // Advance simulated clock by 15s -> mark responding -> resolve
   await page.getByRole('button', { name: '+15s' }).click()
   await expect(page.getByText('Simulated time: 15s')).toBeVisible()
-  await page.getByRole('button', { name: 'Mark responding' }).click()
+  await page.getByRole('button', { name: 'Mark units responding' }).click()
+  await page.getByText('Incident ID and times').click()
   await expect(page.getByText('Responded sim: 15s')).toBeVisible()
-  await page.getByRole('button', { name: 'Resolve incident' }).click()
+  await page.getByRole('button', { name: 'Resolve emergency' }).click()
   await expect(
     page.getByText('All active allocated resource units were released once.'),
   ).toBeVisible()
@@ -203,6 +204,7 @@ test('Journeys B, C, D: network failover cost 101 via link-33, return-path ack e
   await page.getByRole('button', { name: 'Trace modeled route' }).click()
   const traceRegion = page.getByRole('region', { name: 'Modeled trace result' })
   await expect(traceRegion).toBeVisible()
+  await traceRegion.getByText('Route details and access rules').click()
   await expect(traceRegion.getByText('link-33', { exact: true }).first()).toBeVisible()
   await expect(traceRegion.getByText(/Cost 101/)).toBeVisible()
   await capture(page, '11-network-controls.png')
@@ -224,8 +226,9 @@ test('Journeys B, C, D: network failover cost 101 via link-33, return-path ack e
   await expect(page).toHaveURL(/\/incidents\/[0-9a-f-]+$/)
   const firstIncidentUrl = page.url()
 
-  await page.getByRole('button', { name: 'Dispatch notifications' }).click()
+  await page.getByRole('button', { name: 'Send emergency notifications' }).click()
   await expect(page.getByText('Backup path', { exact: true })).toBeVisible()
+  await page.getByText('Delivery evidence').click()
   await expect(page.getByText('link-33', { exact: true }).first()).toBeVisible()
   await expect(page.getByText(/Route cost: 101/)).toBeVisible()
   await capture(page, '06-delivered-backup-path.png')
@@ -269,7 +272,7 @@ test('Journeys B, C, D: network failover cost 101 via link-33, return-path ack e
   await page.getByRole('button', { name: /Generate Medical small/ }).click()
   await page.getByRole('link', { name: 'Open generated incident' }).click()
   const secondIncidentUrl = page.url()
-  await page.getByRole('button', { name: 'Dispatch notifications' }).click()
+  await page.getByRole('button', { name: 'Send emergency notifications' }).click()
   await expect(page.getByText('Attempts: 1 / 5')).toBeVisible()
   await expect(page.getByRole('button', { name: 'Retry Hospital delivery' })).toBeEnabled()
   await capture(page, '07-unreachable-retry-controls.png')
@@ -298,12 +301,12 @@ test('Journey E: competing resource demands produce insufficient_capacity shorta
   await page.getByRole('button', { name: /Generate Fire multi/ }).click()
   await page.getByRole('link', { name: 'Open generated incident' }).click()
   const firstFireUrl = page.url()
-  await page.getByRole('button', { name: 'Dispatch notifications' }).click()
+  await page.getByRole('button', { name: 'Send emergency notifications' }).click()
   for (const dept of ['Fire', 'Hospital', 'Rescue']) {
     await page.getByRole('button', { name: `Acknowledge ${dept}` }).click()
     await expect(page.getByText(`${dept} notification acknowledged via return path`)).toBeVisible()
   }
-  await page.getByRole('button', { name: 'Dispatch to allocate' }).click()
+  await page.getByRole('button', { name: 'Allocate required resources' }).click()
   await expect(page.getByText('Allocated 2 fire engine to Fire.')).toBeVisible()
 
   // Second critical fire needs 2 fire engines when only 1 remains
@@ -314,15 +317,15 @@ test('Journey E: competing resource demands produce insufficient_capacity shorta
   await page.getByRole('button', { name: /Generate Fire multi/ }).click()
   await page.getByRole('link', { name: 'Open generated incident' }).click()
   const secondFireUrl = page.url()
-  await page.getByRole('button', { name: 'Dispatch notifications' }).click()
+  await page.getByRole('button', { name: 'Send emergency notifications' }).click()
   for (const dept of ['Fire', 'Hospital', 'Rescue']) {
     await page.getByRole('button', { name: `Acknowledge ${dept}` }).click()
     await expect(page.getByText(`${dept} notification acknowledged via return path`)).toBeVisible()
   }
-  await page.getByRole('button', { name: 'Dispatch to allocate' }).click()
+  await page.getByRole('button', { name: 'Allocate required resources' }).click()
   await expect(page.getByText('Fire shortage: insufficient capacity.')).toBeVisible()
   await expect(page.getByText('insufficient capacity', { exact: true })).toBeVisible()
-  await expect(page.getByRole('button', { name: 'Mark responding' })).toBeDisabled()
+  await expect(page.getByRole('button', { name: 'Mark units responding' })).toBeDisabled()
   await capture(page, '08-resource-shortage.png')
 
   // Cancel first incident to release 2 fire engines, then allocate remaining 1 on second incident
@@ -333,9 +336,30 @@ test('Journey E: competing resource demands produce insufficient_capacity shorta
   ).toBeVisible()
 
   await page.goto(secondFireUrl)
-  await page.getByRole('button', { name: 'Dispatch to allocate' }).click()
+  await page.getByRole('button', { name: 'Allocate required resources' }).click()
   await expect(page.getByText('Allocated 1 fire engine to Fire.')).toBeVisible()
-  await expect(page.getByRole('button', { name: 'Mark responding' })).toBeEnabled()
+  await expect(page.getByRole('button', { name: 'Mark units responding' })).toBeEnabled()
+})
+
+test('M06-UX first report can be resolved using Next action alone', async ({ page }) => {
+  await startUiSession(page, '606')
+  await page.getByRole('button', { name: 'Report emergency' }).first().click()
+  await page.getByLabel('Affected count (0 to 100)').fill('1')
+  await page.getByRole('button', { name: 'Submit report' }).click()
+  const guide = page.locator('.incident-controls')
+  await expect(guide).toContainText('classified automatically')
+  await guide.getByRole('button', { name: 'Send emergency notifications' }).click()
+  await expect(guide).toContainText('Waiting for Hospital')
+  await guide.getByRole('button', { name: 'Confirm receipt from Hospital' }).click()
+  await expect(guide).toContainText('All departments confirmed')
+  await guide.getByRole('button', { name: 'Allocate required resources' }).click()
+  await guide.getByRole('button', { name: 'Mark units responding' }).click()
+  await page.getByRole('button', { name: '+15s' }).click()
+  await expect(page.getByText('Simulated time: 15s')).toBeVisible()
+  await guide.getByRole('button', { name: 'Resolve emergency' }).click()
+  await expect(guide).toContainText('Released · Hospital · 1 Ambulance')
+  await page.reload()
+  await expect(guide).toContainText('Released · Hospital · 1 Ambulance')
 })
 
 test('Journey H: duplicate-click guard, uncertain retry idempotency key reuse, stale_version recovery, and 401 session expiry', async ({
@@ -363,7 +387,7 @@ test('Journey H: duplicate-click guard, uncertain retry idempotency key reuse, s
     },
     { times: 1 },
   )
-  const dispatchBtn = page.getByRole('button', { name: 'Dispatch notifications' })
+  const dispatchBtn = page.getByRole('button', { name: 'Send emergency notifications' })
   await dispatchBtn.click()
   await expect(page.getByRole('button', { name: 'Dispatching…' })).toBeDisabled()
   releaseDispatch()
@@ -415,7 +439,7 @@ test('Journey H: duplicate-click guard, uncertain retry idempotency key reuse, s
   }, incidentId)
   expect(bumped).toBe(200)
 
-  await page.getByRole('button', { name: 'Dispatch to allocate' }).click()
+  await page.getByRole('button', { name: 'Allocate required resources' }).click()
   await expect(page.getByText('Incident version changed')).toBeVisible()
   await expect(page.getByText('Full demand allocated')).toBeVisible()
 
@@ -540,7 +564,7 @@ test('confirmed commands survive failed refreshes, recovery issues reads only', 
   await confirm('+5s')
   await page.getByRole('button', { name: 'Report emergency' }).click()
   await confirm('Submit report')
-  await page.getByRole('button', { name: 'Dispatch notifications' }).click()
+  await page.getByRole('button', { name: 'Send emergency notifications' }).click()
   await expect(page.getByText('Attempts: 1 / 5').first()).toBeVisible()
   await confirm('Acknowledge Hospital')
   await page

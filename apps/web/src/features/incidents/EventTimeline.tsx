@@ -57,13 +57,14 @@ export function EventTimeline({ events }: { events: EventItem[] }) {
                 <strong>
                   #{ev.event_seq} {labelFor(EVENT_TYPE_LABELS, ev.event_type)}
                 </strong>
-                <span className="meta-line">
-                  Sim {formatSimTime(ev.simulated_s)} · {formatUtc(ev.created_at)}
-                </span>
+                <span className="meta-line">Sim {formatSimTime(ev.simulated_s)}</span>
               </div>
               {summary && <p className="text-pretty">{summary}</p>}
               <details className="timeline-details">
-                <summary>Event payload</summary>
+                <summary>Event details</summary>
+                <p>
+                  {formatUtc(ev.created_at)} · {ev.id}
+                </p>
                 <pre className="json-pre">{JSON.stringify(ev.payload, null, 2)}</pre>
               </details>
             </li>

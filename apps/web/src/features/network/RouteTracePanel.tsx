@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import { StateNotice } from '../../components/StateNotice'
 import { StatusBadge, toneForStatus } from '../../components/StatusBadge'
@@ -50,6 +50,12 @@ export function RouteTracePanel({
   const [result, setResult] = useState<TraceResult | null>(null)
 
   const [run, setRun] = useState(0)
+  const output = useRef<HTMLElement>(null)
+  useEffect(() => {
+    if (!run) return
+    output.current?.focus({ preventScroll: true })
+    output.current?.scrollIntoView({ block: 'start' })
+  }, [run])
   const previous =
     !!result &&
     historical(
@@ -96,6 +102,185 @@ export function RouteTracePanel({
 
   return (
     <div className="network-workspace">
+      <form onSubmit={(e) => void handleTrace(e)} className="trace-form" noValidate>
+        <div className="form-grid">
+          <div className="field">
+            <label htmlFor="trace-source">Source endpoint</label>
+            <select
+              id="trace-source"
+              value={sourceId}
+              onChange={(e) => setSourceId(e.target.value)}
+            >
+              {endpoints.length > 0 ? (
+                endpoints.map((ep) => (
+                  <option key={ep.id} value={ep.id}>
+                    {ep.id} ({ep.type})
+                  </option>
+                ))
+              ) : (
+                <option value="HTTP">HTTP</option>
+              )}
+            </select>
+          </div>
+
+          <div className="field">
+            <label htmlFor="trace-destination">Destination endpoint</label>
+            <select
+              id="trace-destination"
+              value={destinationId}
+              onChange={(e) => setDestinationId(e.target.value)}
+            >
+              {endpoints.length > 0 ? (
+                endpoints.map((ep) => (
+                  <option key={ep.id} value={ep.id}>
+                    {ep.id} ({ep.type})
+                  </option>
+                ))
+              ) : (
+                <option value="HOp1">HOp1</option>
+              )}
+            </select>
+          </div>
+
+          <div className="field">
+            <label htmlFor="trace-protocol">Protocol</label>
+            <select
+              id="trace-protocol"
+              value={protocol}
+              onChange={(e) => {
+                const nextProto = e.target.value as TraceProtocol
+                setProtocol(nextProto)
+                const found = PROTOCOL_OPTIONS.find((item) => item.value === nextProto)
+                if (found) setMode(found.modes[0])
+              }}
+            >
+              {PROTOCOL_OPTIONS.map((item) => (
+                <option key={item.value} value={item.value}>
+                  {item.label}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div className="field">
+            <label htmlFor="trace-mode">Mode</label>
+            <select
+              id="trace-mode"
+              value={mode}
+              onChange={(e) => setMode(e.target.value as TraceMode)}
+            >
+              {currentProtocol.modes.map((m) => (
+                <option key={m} value={m}>
+                  {m.replaceAll('_', ' ')}
+                </option>
+              ))}
+            </select>
+          </div>
+        </div>
+
+        <button type="submit" className="pill primary" disabled={tracing}>
+          {tracing ? 'Tracing route…' : 'Trace modeled route'}
+        </button>
+      </form>
+
+      {traceError && <StateNotice kind="error" title="Trace error" message={traceError} />}
+
+      {result && (
+        <section
+          ref={output}
+          tabIndex={-1}
+          className="trace-box stack-sm"
+          aria-label="Modeled trace result"
+        >
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <strong>
+              {previous ? 'Historical · ' : ''}
+              {result.source_id} to {result.destination_id} ({result.protocol.toUpperCase()} /{' '}
+              {result.mode})
+            </strong>
+            <div className="flex flex-wrap gap-2">
+              {result.uses_backup && <StatusBadge label="Backup path" tone="warn" glyph="route" />}
+              <StatusBadge
+                label={labelFor(STATUS_LABELS, result.outcome)}
+                tone={toneForStatus(result.outcome).tone}
+                glyph={toneForStatus(result.outcome).glyph}
+              />
+            </div>
+          </div>
+
+          <p className="meta-line">
+            {previous
+              ? 'Recalculate to use the current settings.'
+              : result.outcome === 'permitted'
+                ? 'Choose Play to follow each hop.'
+                : 'Step through the decision to see where the route stops.'}{' '}
+            Class {result.path_class} · Cost{' '}
+            {result.route_cost !== null ? result.route_cost : 'Unreachable'} · Revision{' '}
+            {result.topology_revision}
+          </p>
+
+          {result.unreachable_reason && <p className="field-error">{playback?.summary}</p>}
+
+          <details key={run}>
+            <summary>Route details and access rules</summary>
+            {result.unreachable_reason && <p>{result.unreachable_reason}</p>}
+            <p>
+              Mechanism · {result.routing_mechanism.replaceAll('_', ' ')} · Observed cost{' '}
+              {result.cost_breakdown.observed_config_cost} · Illustrative cost{' '}
+              {result.cost_breakdown.illustrative_model_cost}
+            </p>
+            {result.logical_route.length > 0 && (
+              <p className="trace-path">
+                <strong>Logical path:</strong> {result.logical_route.join(' -> ')}
+              </p>
+            )}
+
+            {result.physical_links.length > 0 && (
+              <div className="link-chip-row">
+                <strong>Physical links:</strong>
+                {result.physical_links.map((lid, hop) => {
+                  const isBackupLink = lid === 'link-33' || lid === 'link-34'
+                  return (
+                    <span
+                      key={`${result.physical_nodes[hop]}-${lid}`}
+                      className={isBackupLink ? 'link-chip backup' : 'link-chip'}
+                    >
+                      {lid}
+                    </span>
+                  )
+                })}
+              </div>
+            )}
+
+            <p className="text-pretty">
+              <strong>
+                ACL ({result.acl.acl_name} {result.acl.direction}):
+              </strong>{' '}
+              {result.acl.decision} · {result.acl.reason}
+            </p>
+
+            <ol className="trace-steps">
+              {result.steps.map((step) => (
+                <li key={step.id}>
+                  <strong>{step.title}:</strong> {step.explanation}
+                </li>
+              ))}
+            </ol>
+          </details>
+        </section>
+      )}
+
+      {result && playback && (
+        <Player
+          key={run}
+          network
+          trace={playback}
+          snapshot={snapshot}
+          historical={previous}
+          parameters={`${result.source_id} → ${result.destination_id} · ${result.protocol} / ${result.mode}`}
+          recalculate={() => void handleTrace()}
+        />
+      )}
       <Explorer
         snapshot={snapshot}
         state={state}
@@ -107,176 +292,18 @@ export function RouteTracePanel({
           <div>
             <h2 id="trace-heading">Modeled route and ACL inspector</h2>
             <p className="meta-line">
-              Read-only Dijkstra and SERVER-ACCESS ACL inspection across the 27 routed endpoints.
-              Layer 2 switches and auxiliary power devices are excluded.
+              Try HTTP to HOp1 with ICMP. Disable the Hospital uplink (link-26), then trace again.
+              If the backup is available, the route through Police costs 101 instead of 1. Restore
+              the link when finished.
             </p>
+            <p>
+              Lower cost wins. A route can still be blocked by an access rule. Only the 27 routed
+              endpoints can send or receive this test.
+            </p>
+            <a href="#trace-source" className="inline-link">
+              Choose endpoints and trace
+            </a>
           </div>
-
-          <form onSubmit={(e) => void handleTrace(e)} className="trace-form" noValidate>
-            <div className="form-grid">
-              <div className="field">
-                <label htmlFor="trace-source">Source endpoint</label>
-                <select
-                  id="trace-source"
-                  value={sourceId}
-                  onChange={(e) => setSourceId(e.target.value)}
-                >
-                  {endpoints.length > 0 ? (
-                    endpoints.map((ep) => (
-                      <option key={ep.id} value={ep.id}>
-                        {ep.id} ({ep.type})
-                      </option>
-                    ))
-                  ) : (
-                    <option value="HTTP">HTTP</option>
-                  )}
-                </select>
-              </div>
-
-              <div className="field">
-                <label htmlFor="trace-destination">Destination endpoint</label>
-                <select
-                  id="trace-destination"
-                  value={destinationId}
-                  onChange={(e) => setDestinationId(e.target.value)}
-                >
-                  {endpoints.length > 0 ? (
-                    endpoints.map((ep) => (
-                      <option key={ep.id} value={ep.id}>
-                        {ep.id} ({ep.type})
-                      </option>
-                    ))
-                  ) : (
-                    <option value="HOp1">HOp1</option>
-                  )}
-                </select>
-              </div>
-
-              <div className="field">
-                <label htmlFor="trace-protocol">Protocol</label>
-                <select
-                  id="trace-protocol"
-                  value={protocol}
-                  onChange={(e) => {
-                    const nextProto = e.target.value as TraceProtocol
-                    setProtocol(nextProto)
-                    const found = PROTOCOL_OPTIONS.find((item) => item.value === nextProto)
-                    if (found) setMode(found.modes[0])
-                  }}
-                >
-                  {PROTOCOL_OPTIONS.map((item) => (
-                    <option key={item.value} value={item.value}>
-                      {item.label}
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              <div className="field">
-                <label htmlFor="trace-mode">Mode</label>
-                <select
-                  id="trace-mode"
-                  value={mode}
-                  onChange={(e) => setMode(e.target.value as TraceMode)}
-                >
-                  {currentProtocol.modes.map((m) => (
-                    <option key={m} value={m}>
-                      {m}
-                    </option>
-                  ))}
-                </select>
-              </div>
-            </div>
-
-            <button type="submit" className="pill primary" disabled={tracing}>
-              {tracing ? 'Tracing route…' : 'Trace modeled route'}
-            </button>
-          </form>
-
-          {traceError && <StateNotice kind="error" title="Trace error" message={traceError} />}
-
-          {result && (
-            <section className="trace-box stack-md" aria-label="Modeled trace result">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <strong>
-                  {previous ? 'Historical · ' : ''}
-                  {result.source_id} to {result.destination_id} ({result.protocol.toUpperCase()} /{' '}
-                  {result.mode})
-                </strong>
-                <div className="flex flex-wrap gap-2">
-                  {result.uses_backup && (
-                    <StatusBadge label="Backup path" tone="warn" glyph="route" />
-                  )}
-                  <StatusBadge
-                    label={labelFor(STATUS_LABELS, result.outcome)}
-                    tone={toneForStatus(result.outcome).tone}
-                    glyph={toneForStatus(result.outcome).glyph}
-                  />
-                </div>
-              </div>
-
-              <p className="meta-line">
-                Topology rev {result.topology_revision} · Mechanism {result.routing_mechanism} ·
-                Class {result.path_class} · Cost{' '}
-                {result.route_cost !== null ? result.route_cost : 'Unreachable'} (observed{' '}
-                {result.cost_breakdown.observed_config_cost}, illustrative{' '}
-                {result.cost_breakdown.illustrative_model_cost})
-              </p>
-
-              {result.unreachable_reason && (
-                <p className="field-error">{result.unreachable_reason}</p>
-              )}
-
-              {result.logical_route.length > 0 && (
-                <p className="trace-path">
-                  <strong>Logical path:</strong> {result.logical_route.join(' -> ')}
-                </p>
-              )}
-
-              {result.physical_links.length > 0 && (
-                <div className="link-chip-row">
-                  <strong>Physical links:</strong>
-                  {result.physical_links.map((lid, hop) => {
-                    const isBackupLink = lid === 'link-33' || lid === 'link-34'
-                    return (
-                      <span
-                        key={`${result.physical_nodes[hop]}-${lid}`}
-                        className={isBackupLink ? 'link-chip backup' : 'link-chip'}
-                      >
-                        {lid}
-                      </span>
-                    )
-                  })}
-                </div>
-              )}
-
-              <p className="text-pretty">
-                <strong>
-                  ACL ({result.acl.acl_name} {result.acl.direction}):
-                </strong>{' '}
-                {result.acl.decision} · {result.acl.reason}
-              </p>
-
-              <ol className="trace-steps">
-                {result.steps.map((step) => (
-                  <li key={step.id}>
-                    <strong>{step.title}:</strong> {step.explanation}
-                  </li>
-                ))}
-              </ol>
-            </section>
-          )}
-
-          {result && playback && (
-            <Player
-              key={run}
-              trace={playback}
-              snapshot={snapshot}
-              historical={previous}
-              parameters={`${result.source_id} → ${result.destination_id} · ${result.protocol} / ${result.mode}`}
-              recalculate={() => void handleTrace()}
-            />
-          )}
         </section>
         {linkControls}
       </div>
