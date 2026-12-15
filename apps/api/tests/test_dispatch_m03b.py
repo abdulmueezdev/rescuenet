@@ -979,3 +979,49 @@ def test_deterministic_seeded_dispatch_repeatability(start):
         )
 
     assert run_sequence() == run_sequence()
+
+
+def test_analytics_rfc3339_utc_validation_matches_openapi(start):
+    import json
+    from pathlib import Path
+
+    from jsonschema import Draft202012Validator
+
+    client, _ = start(seed=99)
+    contract = json.loads((Path(__file__).parents[1] / "openapi.json").read_text())
+    analytics_params = {
+        p["name"]: p["schema"]
+        for p in contract["paths"]["/analytics"]["get"]["parameters"]
+    }
+    validator = Draft202012Validator(analytics_params["from"])
+
+    valid_timestamps = (
+        ("2026-12-15T10:00:00Z", "2026-12-15T10:00:00Z"),
+        ("2026-12-15T10:00:00.123456Z", "2026-12-15T10:00:00.123456Z"),
+        ("2026-12-15T10:00:00+00:00", "2026-12-15T10:00:00%2B00:00"),
+    )
+    for raw_value, encoded in valid_timestamps:
+        assert validator.is_valid(raw_value)
+        r = client.get(f"{BASE}/analytics?from={encoded}&to={encoded}")
+        assert r.status_code == 200
+        assert r.json["data"]["incidents"]["total"] == 0
+
+    invalid_cases = (
+        ("2026-12-15 10:00:00Z", "2026-12-15%2010:00:00Z", False),
+        ("2026-12-15t10:00:00Z", "2026-12-15t10:00:00Z", False),
+        ("2026-12-15T10:00:00z", "2026-12-15T10:00:00z", False),
+        ("20261215T100000Z", "20261215T100000Z", False),
+        ("2026-12-15T10:00Z", "2026-12-15T10:00Z", False),
+        ("2026-12-15T10:00:00.1234567Z", "2026-12-15T10:00:00.1234567Z", False),
+        ("2026-12-15T10:00:00-00:00", "2026-12-15T10:00:00-00:00", False),
+        ("2026-12-15T10:00:00+00", "2026-12-15T10:00:00%2B00", False),
+        ("2026-12-15T10:00:00+05:00", "2026-12-15T10:00:00%2B05:00", False),
+        # Regex accepts 2026-02-30 calendar string shape; datetime.fromisoformat rejects it.
+        ("2026-02-30T00:00:00Z", "2026-02-30T00:00:00Z", True),
+    )
+    for raw_value, encoded, regex_valid in invalid_cases:
+        assert validator.is_valid(raw_value) is regex_valid
+        r = client.get(f"{BASE}/analytics?from={encoded}")
+        assert r.status_code == 400
+        assert r.json["error"]["code"] == "invalid_query"
+        assert client.get(f"{BASE}/analytics?to={encoded}").status_code == 400

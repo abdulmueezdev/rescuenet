@@ -47,6 +47,8 @@ def test_openapi_routes_and_status_codes(app):
         Draft202012Validator.check_schema(schema)
     for methods in paths.values():
         for spec in methods.values():
+            for param in spec.get("parameters", []):
+                Draft202012Validator.check_schema(param["schema"])
             for response in spec["responses"].values():
                 Draft202012Validator.check_schema(
                     response["content"]["application/json"]["schema"]

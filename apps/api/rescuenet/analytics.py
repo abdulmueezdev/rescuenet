@@ -1,3 +1,4 @@
+import re
 from datetime import UTC, datetime
 
 from flask import Blueprint, request
@@ -8,6 +9,9 @@ from .sessions import Problem, department_states, scoped
 
 analytics = Blueprint("analytics", __name__, url_prefix="/api/v1")
 ALLOWED_FILTERS = ("from", "to", "type", "status")
+UTC_RFC3339_RE = re.compile(
+    r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,6})?(?:Z|\+00:00)$"
+)
 
 
 def _bad_analytics_query():
@@ -15,11 +19,7 @@ def _bad_analytics_query():
 
 
 def _parse_utc_timestamp(raw):
-    if (
-        not raw
-        or len(raw) > 64
-        or ("T" not in raw and "t" not in raw and " " not in raw)
-    ):
+    if not isinstance(raw, str) or not UTC_RFC3339_RE.fullmatch(raw):
         _bad_analytics_query()
     try:
         parsed = datetime.fromisoformat(raw)

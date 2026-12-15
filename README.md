@@ -1,9 +1,9 @@
-# RescueNet | M02-A
+# RescueNet | Engineering workspace
 
-**Date:** 2026-12-15 · **Status:** M00 merged. M02-A in review. Native connectivity and deployment remain unverified.
+**Status** M03-B merged. [M04](docs/M04.md) under review. Native connectivity and deployment remain unverified.
 **Purpose:** University Computer Networks project, synthetic emergency response simulator and interactive networking lab. Not a real emergency service.
 
-Start with this file, `AGENTS.md`, `AImemory.md`, and [the M02-A assignment](tasks/M02-A-EMERGENCY-ENGINE.md). All requirements marked P0 must pass before final submission. The user owns the repository and release; CTO defines requirements and reviews; Codex writes and tests code. The five assigned workstreams are all in scope, not five independent products.
+Start with this file, `AGENTS.md`, `AImemory.md`, and [the issue register](docs/CTO_ISSUES.md). All requirements marked P0 must pass before final submission. The user owns the repository and release; CTO defines requirements and reviews; Codex writes and tests code. The five assigned workstreams are all in scope, not five independent products.
 
 | Document | Authoritative subject |
 |---|---|
