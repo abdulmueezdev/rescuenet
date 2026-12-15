@@ -1,0 +1,97 @@
+import AxeBuilder from '@axe-core/playwright'
+import { expect, test, type Page, type TestInfo } from '@playwright/test'
+
+const sizes = [
+  { width: 1366, height: 768 },
+  { width: 1280, height: 800 },
+  { width: 1440, height: 900 },
+  { width: 1920, height: 1080 },
+]
+
+async function capture(page: Page, info: TestInfo, name: string) {
+  await page.mouse.move(0, 0)
+  await page.evaluate(() => document.fonts.ready)
+  await page.screenshot({ path: info.outputPath(`${name}.png`), fullPage: true })
+}
+
+async function assertViewport(page: Page, viewport: (typeof sizes)[number]) {
+  await page.setViewportSize(viewport)
+  await expect(page.getByRole('heading', { level: 1 }).first()).toBeVisible()
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
+}
+
+async function assertAxe(page: Page) {
+  const result = await new AxeBuilder({ page })
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
+    .analyze()
+  expect(result.violations.map((v) => [v.id, v.nodes.map((n) => n.target)])).toEqual([])
+}
+
+test('desktop review captures every main page at laptop scale', async ({ page }, info) => {
+  test.setTimeout(180_000)
+  await page.setViewportSize(sizes[0])
+  const pageErrors: string[] = []
+  page.on('pageerror', (error) => pageErrors.push(error.message))
+  await page.goto('/')
+  await expect(page.getByRole('status', { name: 'API health' })).toHaveText('API online')
+  await capture(page, info, '01-home')
+  await assertAxe(page)
+
+  await page.goto('/command')
+  await page.getByLabel(/Optional scenario seed/).fill('505')
+  await page.getByRole('button', { name: 'Start demo session' }).click()
+  await expect(page.getByRole('button', { name: 'Report emergency' })).toBeVisible()
+  await page.getByRole('button', { name: /Generate Disaster critical/ }).click()
+  await expect(page.getByText('Scenario created: Disaster critical')).toBeVisible()
+  await capture(page, info, '02-command-center')
+  await assertAxe(page)
+
+  await page.getByRole('link', { name: 'Open generated incident' }).click()
+  await expect(page.getByText('Classification score: 11 / 11')).toBeVisible()
+  const incidentPath = new URL(page.url()).pathname
+  await capture(page, info, '03-incident-classified')
+  await assertAxe(page)
+  await page.getByRole('button', { name: 'Dispatch notifications' }).click()
+  await expect(page.getByText('What changed')).toBeVisible()
+  await capture(page, info, '04-incident-dispatched')
+  await assertAxe(page)
+
+  await page.goto('/network')
+  await expect(page.locator('.equipment')).toHaveCount(36)
+  await capture(page, info, '05-network')
+  await assertAxe(page)
+  await page.getByRole('button', { name: 'Trace modeled route' }).click()
+  await expect(page.getByRole('region', { name: 'Modeled trace result' })).toBeVisible()
+  await capture(page, info, '06-network-primary')
+
+  await page.goto('/labs')
+  await capture(page, info, '07-lab-index')
+  await assertAxe(page)
+  for (const slug of ['vlan', 'dhcp', 'dns-http', 'ftp-email', 'ospf', 'nat-acl']) {
+    await page.goto(`/labs/${slug}`)
+    await expect(page.getByRole('region', { name: 'Trace playback' })).toContainText('Step 1 of')
+    await page.getByRole('region', { name: 'Trace playback' }).focus()
+    await page.keyboard.press('ArrowRight')
+    await capture(page, info, `lab-${slug}`)
+    await assertAxe(page)
+  }
+
+  await page.goto('/analytics')
+  await expect(page.getByRole('heading', { name: 'Analytics', exact: true })).toBeVisible()
+  await capture(page, info, '14-analytics')
+  await assertAxe(page)
+
+  for (const route of [
+    '/',
+    '/command',
+    incidentPath,
+    '/network',
+    '/labs',
+    '/labs/ospf',
+    '/analytics',
+  ]) {
+    await page.goto(route)
+    for (const viewport of sizes) await assertViewport(page, viewport)
+  }
+  expect(pageErrors).toEqual([])
+})

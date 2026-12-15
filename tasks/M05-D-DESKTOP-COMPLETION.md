@@ -1,0 +1,65 @@
+# M05-D · Desktop completion
+
+Owner priority · 15 December 2026. Continue on `feat/m05-interactive-network-labs`, PR #7. Preserve mobile behavior and tests. No merge, deployment, schema changes, new runtime dependencies, native Packet Tracer claims, or redesign of the saved topology.
+
+## Acceptance viewports
+
+- [x] Primary 1366×768
+- [x] 1280×800
+- [x] 1440×900
+- [x] 1920×1080
+
+## Page-by-page checklist
+
+Complete each stage, verify the actual browser view, capture evidence and commit before advancing.
+
+1. **Shared desktop system** · header/navigation, width, type, spacing, buttons, forms, panels, focus, statuses, loading/errors. Preserve light Slush palette and small-screen branches.
+   - [x] Audit at four desktop viewports
+   - [x] Verify keyboard focus, visible states, forms, page status and axe at 1366×768
+   - [x] Verify all main page routes at four desktop viewports without horizontal overflow
+   - [x] Preserve governing colors, type, width and border tokens. Existing shared shell is consistent, so no new global tokens or overrides were needed.
+   - [ ] Capture shared shell evidence with final desktop screenshots
+   - [ ] Re-run existing mobile browser tests after desktop refinements
+2. **Landing page** · actual project purpose, working calls to action, original art and restrained motion.
+   - [ ] Inspect desktop fold and full page
+   - [ ] Verify every call to action
+   - [ ] Capture 1366×768 and inspect
+3. **Command center** · emergency reporting, seeded scenarios, queue, departments/resources, activity and clock.
+   - [ ] Inspect empty and active session at 1366×768
+   - [ ] Improve desktop density with live session data
+   - [ ] Verify report, generation, filters, reset and navigation
+4. **Incident detail** · classification, lifecycle, notifications, historical paths, acknowledgments, allocation/shortages and timeline.
+   - [ ] Inspect classified and dispatched states
+   - [ ] Improve placement and scrolling without hiding information
+   - [ ] Verify idempotent actions and historical trace labels
+5. **Network explorer** · topology workspace, inspector, controls and playback together.
+   - [ ] Inspect current/failed link and route states
+   - [ ] Keep failure controls beside OSPF walkthrough
+   - [ ] Verify primary, backup, unreachable and restoration
+6. **Shared lab experience** · scenario, diagram, explanation, packet fields, changes, controls and progress.
+   - [ ] Fit useful player controls on laptop height
+   - [ ] Verify pause/resume, replay, focus, keyboard, reduced motion
+   - [ ] Capture rendered playback
+7. **Individual labs** · complete and capture every lesson in sequence.
+   - [ ] VLAN switching
+   - [ ] DHCP DORA
+   - [ ] DNS and HTTP
+   - [ ] FTP and email
+   - [ ] OSPF and Dijkstra
+   - [ ] NAT/PAT and ACL
+8. **Analytics** · charts, denominators, readable metrics and department comparisons.
+   - [ ] Inspect populated and empty states
+   - [ ] Preserve backend-derived filters and calculations
+   - [ ] Capture desktop state
+
+## Evidence and final gates
+
+- [ ] Save exact-viewport captures and targeted Playwright/axe results in `docs/evidence/m05-desktop/`.
+- [ ] Preserve 146 API, 12 Vitest, 13 database browser, five foundation browser and mobile regression coverage.
+- [ ] Re-run disposable PostgreSQL suite; compare snapshot and Packet Tracer hashes.
+- [ ] Refresh the local Graphify index, update `docs/M05.md`, `docs/DESIGN_ADAPTATION.md`, `docs/CTO_ISSUES.md`, `docs/ROADMAP.md`, `docs/CREATIVE_SKILL_REGISTRY.md` and `AImemory.md`.
+- [ ] Keep PR #7 in draft and obtain review before any merge or release.
+
+## Deferred mobile refinements
+
+Preserve current responsive rendering and existing 360/768 regression tests. Dedicated mobile interface changes are outside this milestone. Record new phone/tablet requests here for a later owner-prioritized task.
