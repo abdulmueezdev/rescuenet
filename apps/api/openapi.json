@@ -1,6 +1,6 @@
 {
   "openapi": "3.1.0",
-  "info": {"title": "RescueNet educational simulator", "version": "1.3.0"},
+  "info": {"title": "RescueNet educational simulator", "version": "1.3.1"},
   "servers": [{"url": "/api/v1"}],
   "paths": {
     "/health": {
@@ -684,8 +684,28 @@
           }
         },
         "parameters": [
-          {"name": "from", "in": "query", "required": false, "schema": {"type": "string", "format": "date-time"}},
-          {"name": "to", "in": "query", "required": false, "schema": {"type": "string", "format": "date-time"}},
+          {
+            "name": "from",
+            "in": "query",
+            "required": false,
+            "description": "Strict RFC 3339 UTC timestamp (inclusive lower bound, Z or +00:00; must be <= to).",
+            "schema": {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,6})?(?:Z|\\+00:00)$"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "required": false,
+            "description": "Strict RFC 3339 UTC timestamp (exclusive upper bound, Z or +00:00; must be >= from).",
+            "schema": {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,6})?(?:Z|\\+00:00)$"
+            }
+          },
           {"name": "type", "in": "query", "required": false, "schema": {"enum": ["medical", "fire", "security", "disaster"]}},
           {"name": "status", "in": "query", "required": false, "schema": {"enum": ["reported", "classified", "dispatching", "responding", "resolved", "cancelled"]}}
         ]
