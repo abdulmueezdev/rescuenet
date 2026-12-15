@@ -373,6 +373,7 @@ export interface TraceStep {
 }
 
 export interface TraceResult {
+  disabled_links: string[]
   source_id: string
   destination_id: string
   protocol: TraceProtocol

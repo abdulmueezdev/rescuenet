@@ -281,3 +281,50 @@ test('M05 recovers from lost lab response and clears the old session after expir
   await button(page, 'Start new demo session').click()
   await expect(player(page)).toContainText('Step 1 of 4')
 })
+
+test('M05 moving primary and backup paths keep the overlay read by the trace', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  const errors = await start(page)
+  await page.goto('/network')
+  const panel = player(page)
+  async function travel(link: string) {
+    await button(page, 'Focus view').click()
+    await expect(panel.locator(`[data-link="${link}"] path`)).toHaveCount(1)
+    await button(page, 'Play').click()
+    const marker = panel.locator('[data-marker="packet"]')
+    await expect
+      .poll(() =>
+        marker.evaluate((node) =>
+          node.getAnimations().some((a) => a.playState === 'running' && Number(a.currentTime) > 0),
+        ),
+      )
+      .toBe(true)
+    await button(page, 'Pause').click()
+    await page.keyboard.press('Escape')
+  }
+  await button(page, 'Trace modeled route').click()
+  await button(page, 'Next').click()
+  await travel('link-26')
+
+  // Hold the real request until another tab changes the overlay.
+  const other = await page.context().newPage()
+  await other.goto('/network')
+  await page.route(
+    '**/network/trace',
+    async (route) => {
+      await button(other, /Disable link-26/).click()
+      await expect(other.getByRole('heading', { name: 'Topology · Rev 1' })).toBeVisible()
+      await route.continue()
+    },
+    { times: 1 },
+  )
+  await button(page, 'Trace modeled route').click()
+  await expect(panel).toContainText('Revision 1')
+  await expect(panel).toContainText('Current trace')
+  await expect(panel.locator('[data-link="link-26"] text')).toContainText('×')
+  await button(page, 'Next').click()
+  await button(page, 'Next').click()
+  await travel('link-33')
+  await other.close()
+  expect(errors).toEqual([])
+})

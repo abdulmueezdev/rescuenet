@@ -135,7 +135,7 @@ def trace(conn, session, body):
 
     disabled = frozenset(_disabled_links(conn, session["id"]))
     try:
-        return trace_packet(
+        result = trace_packet(
             net,
             body["source_id"],
             body["destination_id"],
@@ -145,6 +145,7 @@ def trace(conn, session, body):
             disabled_links=disabled,
             topology_revision=session["topology_revision"],
         )
+        return {**result, "disabled_links": sorted(disabled)}
     except LookupError as exc:
         raise Problem(404, "not_found", str(exc)) from None
     except ValueError as exc:

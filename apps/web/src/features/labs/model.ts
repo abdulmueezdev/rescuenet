@@ -38,10 +38,9 @@ export interface Lesson extends Walkthrough {
   scenario: string
 }
 
-export function routeWalkthrough(trace: TraceResult, disabled_links: string[]): Walkthrough {
+export function routeWalkthrough(trace: TraceResult): Walkthrough {
   return {
     ...trace,
-    disabled_links,
     mappings: [],
     summary: trace.unreachable_reason ?? trace.acl.reason,
     steps: trace.steps.map((step) => ({

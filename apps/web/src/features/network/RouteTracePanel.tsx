@@ -46,7 +46,6 @@ export function RouteTracePanel({
   const [traceError, setTraceError] = useState<string | null>(null)
   const [result, setResult] = useState<TraceResult | null>(null)
 
-  const [disabled, setDisabled] = useState<string[]>([])
   const [run, setRun] = useState(0)
   const previous =
     !!result &&
@@ -61,10 +60,7 @@ export function RouteTracePanel({
         result.protocol !== protocol ||
         result.mode !== mode,
     )
-  const playback = useMemo(
-    () => (result ? routeWalkthrough(result, disabled) : null),
-    [result, disabled],
-  )
+  const playback = useMemo(() => (result ? routeWalkthrough(result) : null), [result])
 
   const currentProtocol =
     PROTOCOL_OPTIONS.find((item) => item.value === protocol) ?? PROTOCOL_OPTIONS[0]
@@ -85,7 +81,6 @@ export function RouteTracePanel({
       )
       if (stale || unavailable || data.topology_revision !== state.topology_revision)
         await invalidateSessionData()
-      setDisabled(data.topology_revision === state.topology_revision ? state.disabled_links : [])
       setRun((x) => x + 1)
       setResult(data)
     } catch (err) {
