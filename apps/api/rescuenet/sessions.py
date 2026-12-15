@@ -307,18 +307,18 @@ def scoped(fn=None, *, emergency=None, read_only=False):
                 check_origin()
             require_database()
             with transaction() as conn:
-                if read_only:
+                if not mutating:
                     conn.exec_driver_sql(
                         "SET TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ ONLY"
                     )
                     session = authenticated(
-                        conn, False, require_csrf=True, lock_row=False
+                        conn, False, require_csrf=read_only, lock_row=False
                     )
-                    body = read_body()
-                    return success(fn(conn, session, body=body, **kwargs))
-                session = authenticated(conn, mutating)
-                if not mutating:
+                    if read_only:
+                        body = read_body()
+                        return success(fn(conn, session, body=body, **kwargs))
                     return success(fn(conn, session, **kwargs))
+                session = authenticated(conn, True)
                 body = read_body()
                 key = request_key()
                 digest = fingerprint(body)
