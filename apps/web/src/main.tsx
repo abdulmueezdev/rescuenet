@@ -4,6 +4,7 @@ import { BrowserRouter } from 'react-router'
 import { App } from './app/App'
 import { SessionProvider } from './features/session/SessionContext'
 import './styles.css'
+import './features/labs/labs.css'
 
 const client = new QueryClient({
   defaultOptions: {

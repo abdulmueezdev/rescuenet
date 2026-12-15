@@ -4,7 +4,7 @@ export function browserConfig(database: boolean) {
   const baseURL = 'http://127.0.0.1:4173'
   return defineConfig({
     testDir: 'tests',
-    testMatch: database ? '**/database.spec.ts' : '**/foundation.spec.ts',
+    testMatch: database ? ['**/database.spec.ts', '**/labs.spec.ts'] : '**/foundation.spec.ts',
     workers: 1,
     timeout: database ? 90_000 : 30_000,
     use: { baseURL, reducedMotion: 'reduce' },
