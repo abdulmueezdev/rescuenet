@@ -79,10 +79,10 @@ Every status and severity indicator combines fill color, visible text, and a sma
 - **Don't** compute severity classification, Dijkstra paths, or resource availability in TypeScript, or fabricate deltas/metrics while loading.
 - **Don't** imply `/network` link toggles alter `cnproject.pkt` or represent live Cisco IOS telemetry.
 
-## Proposed M05 Animation Architecture
+## M05 explorer and playback
 
-M05 will reuse RescueNet's authoritative `POST /api/v1/network/trace` response (`logical_route`, `physical_nodes`, `physical_links`, `dijkstra_steps`, `steps`, `acl`, `outcome`) directly:
+Keep the existing outline, type and sticker palette. Original SVG faces distinguish devices. Group access networks by department, keep auxiliary power isolated and show logical routes in text, separately from physical cables. A dashed backup, failure cross, node label and ordered traversal list supplement colour. The device selector and pan buttons provide keyboard alternatives. Department filtering and fit reduce the need to pan on phones.
 
-1. **Single Authoritative State:** No client-side Dijkstra or mock telemetry; step cursor `0..steps.length - 1` indexes backend `TraceStep` and `DijkstraStep` records deterministically.
-2. **Playback & Keyboard Controls:** Well-Kept Secrets inspired stepper bar with `Back`, `Next`, `Play/Pause`, `Replay`, keyboard bindings (`ArrowLeft`, `ArrowRight`, `R`, `Space` guarded outside inputs), mobile fullscreen toggle, and a `What changed` + `Packet header / ACL` inspector panel.
-3. **Motion Performance (`fixing-motion-performance`):** Compositor-only `transform` and `opacity` packet marker transitions (`<= 200ms` CSS or Motion `useReducedMotion()`), `IntersectionObserver` pausing playback when off-screen, instant static hop-state jump under `prefers-reduced-motion: reduce`, and explicit refusal animation when `outcome` is `blocked_by_acl` or `unreachable`.
+The reference lesson informed the step count, replay and change explanation. Keep the active diagram, decision, packet fields, assumptions and change together. Focus view isolates the player and Escape exits. Left and right step, R replays and Space on the playback region toggles play. Standard controls keep native keyboard behavior. No automatic start.
+
+The browser runs a 1550 ms instructional transform over the current ordered path inside a 2400 ms teaching step. React advances once per step. Manual navigation shows a stable state. Reduced motion removes travel while retaining explicit timed stepping. Hiding the tab or scrolling the stage away pauses playback. Disabled and denied routes do not show a delivery. Visual review led to repositioning the ISP and separating the local router from the access cable. [Final renders](M05.md) include phone and tablet states.

@@ -40,3 +40,7 @@ Guide path for each is `<supplied root>/<name>/SKILL.md`; resolve actual path an
 
 ## Definition of done
 Requirement passes, code builds and tests, no new blockers, evidence reproducible, docs/contract/graph current, actual deployment state named accurately. Never claim a saved PT snapshot proves connectivity. If task blocked, deliver partial working result and report precise blocker. Never substitute mock data for integration without label. No simulated alerts outside app. CTO reviews exact PR SHA; user authorizes release.
+
+## M05 continuity
+
+Follow [the takeover record](docs/CODEX_TAKEOVER_AUDIT.md), [issue register](docs/CTO_ISSUES.md) and [M05 evidence](docs/M05.md). Record reproducible findings with impact, source, expected behavior, status, dependency and verified fix. Continue independent work while review is pending. M05 is authorized as a draft stacked on corrected PR 6. Reconcile with accepted main after review without rewriting shared history. Preserve revision-bound playback and historical dispatch evidence. M01 and M06 remain separate gates.
