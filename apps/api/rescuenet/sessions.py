@@ -24,6 +24,7 @@ RECOVERY_EVENT_LIMIT = 500
 RESET_LIMIT = 20
 RESET_WINDOW_LIMIT = 5
 RECOVERY_EVENTS = ("incident_resolved", "incident_cancelled", "allocation_released")
+ROUTE_PARAM_RE = re.compile(r"^[A-Za-z0-9._-]{1,64}$")
 
 
 class Problem(Exception):
@@ -170,10 +171,18 @@ def fingerprint(body):
 def route_identity():
     rule = request.url_rule.rule
     for name, value in (request.view_args or {}).items():
-        rule = re.sub(rf"<(?:[^:>]+:)?{re.escape(name)}>", str(value), rule)
-    if request.method != "POST":
-        return f"{request.method} {rule}"
-    return rule
+        text = str(value)
+        if not ROUTE_PARAM_RE.fullmatch(text):
+            raise Problem(404, "not_found", "Unknown route parameter.")
+        rule = re.sub(
+            rf"<(?:[^:>]+:)?{re.escape(name)}>",
+            lambda _, v=text: v,
+            rule,
+        )
+    identity = rule if request.method == "POST" else f"{request.method} {rule}"
+    if len(identity) > 256:
+        raise Problem(404, "not_found", "Route identity exceeds maximum length.")
+    return identity
 
 
 def event_usage(conn, sid):
