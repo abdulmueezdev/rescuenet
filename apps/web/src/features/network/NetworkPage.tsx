@@ -57,6 +57,7 @@ function OperationalNetworkSection() {
           snapshot={snapshotQuery.data}
           state={stateQuery.data}
           unavailable={stateQuery.isError}
+          linkControls={<LinkControls topologyState={stateQuery.data} />}
         />
       )}
       {stateQuery.isPending ? (
@@ -76,9 +77,7 @@ function OperationalNetworkSection() {
             </button>
           }
         />
-      ) : (
-        <LinkControls topologyState={stateQuery.data} />
-      )}
+      ) : null}
 
       {departmentsQuery.data && (
         <section className="panel stack-md" aria-labelledby="network-dept-reach-heading">

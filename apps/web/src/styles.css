@@ -1108,6 +1108,25 @@ h3 {
 }
 
 /* Network Controls & Route Trace */
+.network-workspace {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  min-width: 0;
+}
+
+.network-operation-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(420px, 1fr);
+  align-items: start;
+  gap: 20px;
+  min-width: 0;
+}
+
+.network-operation-grid > * {
+  min-width: 0;
+}
+
 .link-control-list {
   display: flex;
   flex-direction: column;
@@ -1143,6 +1162,36 @@ h3 {
   display: flex;
   flex-direction: column;
   gap: 6px;
+}
+
+@media (max-width: 1080px) {
+  .network-operation-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (min-width: 1081px) {
+  .network-operation-grid .trace-form .form-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .network-operation-grid .deck button {
+    min-width: 0;
+    padding-inline: 8px;
+    font-size: 0.9rem;
+    white-space: nowrap;
+  }
+
+  .network-operation-grid .link-control-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .network-operation-grid .link-control-row {
+    padding: 10px 12px;
+    gap: 8px;
+  }
 }
 
 /* Analytics & Accessible Charts */

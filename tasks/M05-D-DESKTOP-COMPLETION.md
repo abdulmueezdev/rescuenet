@@ -35,9 +35,10 @@ Complete each stage, verify the actual browser view, capture evidence and commit
    - [x] Verify return-path acknowledgments, allocation, transition/release outcomes, four historical delivery trace labels and chronological timeline placement. Playwright asserts all operator buttons remain within the laptop viewport; axe passes for each major incident state.
    - [x] Capture exact 1366×768 and full-page classified/dispatched/resolved evidence plus all intermediate state viewports in `docs/evidence/m05-desktop/`.
 5. **Network explorer** · topology workspace, inspector, controls and playback together.
-   - [ ] Inspect current/failed link and route states
-   - [ ] Keep failure controls beside OSPF walkthrough
-   - [ ] Verify primary, backup, unreachable and restoration
+   - [x] Keep the full topology canvas and device inspector together; verify department filtering, selected-device details, zoom, fit and reset.
+   - [x] Place the modeled trace/playback panel and session link failure controls side-by-side immediately after the topology. Show the authoritative route summary before the longer playback details and keep playback buttons on one line.
+   - [x] Verify live primary (cost 1), backup via link-33 (cost 101), unreachable, and restored primary routes against disposable PostgreSQL state. Confirm historical/current trace labels, link overlay revisions and route-highlighted playback.
+   - [x] Capture the 1366×768 overview, inspector, primary, active playback, backup, unreachable and restored views plus full-page evidence in `docs/evidence/m05-desktop/`. Playwright confirms trace/failure panel placement and axe passes on the network states.
 6. **Shared lab experience** · scenario, diagram, explanation, packet fields, changes, controls and progress.
    - [ ] Fit useful player controls on laptop height
    - [ ] Verify pause/resume, replay, focus, keyboard, reduced motion
