@@ -3,6 +3,8 @@ import ipaddress
 import re
 from dataclasses import dataclass
 
+from .topology import DIGEST
+
 POWER_TYPE = "Power Distribution Device"
 SUPPORTED_PROTOCOLS = ("dns", "http", "ftp", "smtp", "pop3", "icmp", "other_ip")
 PROTOCOL_MODES = {
@@ -783,22 +785,19 @@ def _packet_meta(
     }
 
 
-def _backbone_switch_attachment(
-    physical: PhysicalGraph,
-    other: EndpointAttachment,
-    disabled: frozenset[str],
-) -> tuple[str | None, str | None]:
-    # Attach CentralSwitch to the other endpoint's router if its uplink is active, else CentralRouter.
-    candidates = []
-    if other.router_id and other.router_id in physical.backbone_uplinks:
-        candidates.append((other.router_id, physical.backbone_uplinks[other.router_id]))
-    for rid, lid in sorted(physical.backbone_uplinks.items()):
-        if rid != other.router_id:
-            candidates.append((rid, lid))
-    for rid, lid in candidates:
-        if lid not in disabled:
-            return rid, lid
-    return None, None
+def model_provenance(physical: PhysicalGraph) -> dict:
+    return {
+        "source": "educational_simulation",
+        "snapshot_source": str(
+            physical.snapshot_source.get("filename", "cnproject.pkt")
+        ),
+        "snapshot_sha256": str(physical.snapshot_source.get("sha256", DIGEST)),
+        "runtime_verified": bool(
+            physical.snapshot_source.get("runtime_verified", False)
+        ),
+        "backbone_illustrative_cost": 1,
+        "backup_observed_cost": 100,
+    }
 
 
 def _base_trace(
@@ -820,6 +819,7 @@ def _base_trace(
         "port": port,
         "topology_revision": topology_revision,
         "snapshot_provenance": {**physical.snapshot_source},
+        "model_provenance": model_provenance(physical),
         "model_assumptions": assumptions,
         "routing_mechanism": "none",
         "path_class": "none",
@@ -864,6 +864,13 @@ def trace_packet(
         raise LookupError("Unknown topology device.")
     if source_id in physical.power_nodes or destination_id in physical.power_nodes:
         raise ValueError("Auxiliary power devices are excluded from packet routing.")
+    if (
+        physical.nodes[source_id]["type"] == "Switch"
+        or physical.nodes[destination_id]["type"] == "Switch"
+    ):
+        raise ValueError(
+            "Layer 2 switches have no verified management IP endpoint; inspect them in the physical topology or trace between routers, servers and workstations."
+        )
     if source_id == destination_id:
         raise ValueError("Choose two distinct packet-network devices.")
 
@@ -886,15 +893,10 @@ def trace_packet(
         assumptions,
     )
 
-    # Direct adjacent physical hop (skip for OSPF router pairs and CentralRouter -> SSwitch
-    # so OSPF peers route through Dijkstra and server egress enforces SERVER-ACCESS).
+    # Direct adjacent physical hop (skip OSPF router pairs so they route through Dijkstra).
     direct_link = None
     if not (
-        (source_id in physical.ospf_routers and destination_id in physical.ospf_routers)
-        or (
-            source_id == physical.central_router
-            and destination_id == physical.server_switch
-        )
+        source_id in physical.ospf_routers and destination_id in physical.ospf_routers
     ):
         direct_link = next(
             (
@@ -905,6 +907,10 @@ def trace_packet(
             None,
         )
     if direct_link is not None:
+        uses_static_isp = src.kind in ("isp_router", "internet_server") or dst.kind in (
+            "isp_router",
+            "internet_server",
+        )
         if direct_link in disabled_links:
             result["unreachable_reason"] = f"direct_link_disabled:{direct_link}"
             result["steps"] = [
@@ -920,7 +926,9 @@ def trace_packet(
                 }
             ]
             return result
-        result["routing_mechanism"] = "direct_link"
+        result["routing_mechanism"] = (
+            "static_default" if uses_static_isp else "direct_link"
+        )
         result["path_class"] = "local"
         result["uses_backup"] = False
         result["route_cost"] = 0
@@ -1042,29 +1050,10 @@ def trace_packet(
         return result
 
     # Resolve source and destination ingress/egress into OSPF domain.
-    if src.kind == "backbone_switch":
-        start_router, src_backbone_link = _backbone_switch_attachment(
-            physical, dst, disabled_links
-        )
-        if start_router is None:
-            result["unreachable_reason"] = "backbone_switch_isolated"
-            return result
-        in_nodes, in_links = [source_id, start_router], [src_backbone_link]
-    else:
-        in_nodes, in_links = _attach_links(src, "in")
-        start_router = src.router_id
-
-    if dst.kind == "backbone_switch":
-        end_router, dst_backbone_link = _backbone_switch_attachment(
-            physical, src, disabled_links
-        )
-        if end_router is None:
-            result["unreachable_reason"] = "backbone_switch_isolated"
-            return result
-        out_nodes, out_links = [end_router, destination_id], [dst_backbone_link]
-    else:
-        out_nodes, out_links = _attach_links(dst, "out")
-        end_router = dst.router_id
+    in_nodes, in_links = _attach_links(src, "in")
+    start_router = src.router_id
+    out_nodes, out_links = _attach_links(dst, "out")
+    end_router = dst.router_id
 
     for lid in in_links:
         if lid in disabled_links:

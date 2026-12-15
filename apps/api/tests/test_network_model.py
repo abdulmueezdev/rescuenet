@@ -411,11 +411,17 @@ def test_ospf_peer_dijkstra_and_server_switch_acl(physical):
     assert fr_failover["path_class"] == "backup"
     assert fr_failover["physical_links"] == ["link-34"]
 
-    # CentralRouter -> SSwitch enforces SERVER-ACCESS outbound ACL.
-    blocked = trace_packet(physical, "CentralRouter", "SSwitch", "other_ip")
+    # CentralRouter -> HTTP enforces SERVER-ACCESS outbound ACL; Layer 2 switches reject IP tracing (CTO-21).
+    blocked = trace_packet(physical, "CentralRouter", "HTTP", "other_ip")
     assert blocked["outcome"] == "blocked_by_acl"
     assert blocked["acl"]["decision"] == "deny"
 
-    permitted = trace_packet(physical, "CentralRouter", "SSwitch", "icmp")
+    permitted = trace_packet(physical, "CentralRouter", "HTTP", "http")
     assert permitted["outcome"] == "permitted"
     assert permitted["acl"]["decision"] == "permit"
+
+    for sw in ("CentralSwitch", "HSwitch", "PSwitch", "FSwitch", "RSwitch", "SSwitch"):
+        with pytest.raises(ValueError, match="Layer 2 switches"):
+            trace_packet(physical, sw, "HTTP", "icmp")
+        with pytest.raises(ValueError, match="Layer 2 switches"):
+            trace_packet(physical, "CentralRouter", sw, "icmp")

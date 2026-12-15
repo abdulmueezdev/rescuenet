@@ -1087,12 +1087,21 @@
       "ModelProvenance": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["source", "backbone_illustrative_cost", "backup_observed_cost", "runtime_verified"],
+        "required": [
+          "source",
+          "snapshot_source",
+          "snapshot_sha256",
+          "runtime_verified",
+          "backbone_illustrative_cost",
+          "backup_observed_cost"
+        ],
         "properties": {
           "source": {"const": "educational_simulation"},
+          "snapshot_source": {"const": "cnproject.pkt"},
+          "snapshot_sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+          "runtime_verified": {"const": false},
           "backbone_illustrative_cost": {"const": 1},
-          "backup_observed_cost": {"const": 100},
-          "runtime_verified": {"const": false}
+          "backup_observed_cost": {"const": 100}
         }
       },
       "TopologyState": {
@@ -1220,6 +1229,7 @@
           "port",
           "topology_revision",
           "snapshot_provenance",
+          "model_provenance",
           "model_assumptions",
           "routing_mechanism",
           "path_class",
@@ -1243,6 +1253,7 @@
           "port": {"anyOf": [{"type": "integer", "minimum": 1, "maximum": 65535}, {"type": "null"}]},
           "topology_revision": {"type": "integer", "minimum": 0},
           "snapshot_provenance": {"$ref": "#/components/schemas/SnapshotProvenance"},
+          "model_provenance": {"$ref": "#/components/schemas/ModelProvenance"},
           "model_assumptions": {"type": "array", "items": {"type": "string"}},
           "routing_mechanism": {"type": "string"},
           "path_class": {"enum": ["primary", "backup", "local", "none"]},

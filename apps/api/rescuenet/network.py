@@ -2,7 +2,7 @@ from flask import Blueprint, current_app
 
 from .db import run
 from .incidents import append_event
-from .network_model import trace_packet
+from .network_model import model_provenance, trace_packet
 from .sessions import Problem, ensure_event_capacity, invalid, scoped
 
 network = Blueprint("network", __name__, url_prefix="/api/v1")
@@ -34,12 +34,7 @@ def topology_state(conn, session):
         "topology_revision": session["topology_revision"],
         "disabled_links": _disabled_links(conn, session["id"]),
         "snapshot_provenance": {**net.snapshot_source},
-        "model_provenance": {
-            "source": "educational_simulation",
-            "backbone_illustrative_cost": 1,
-            "backup_observed_cost": 100,
-            "runtime_verified": False,
-        },
+        "model_provenance": model_provenance(net),
     }
 
 
