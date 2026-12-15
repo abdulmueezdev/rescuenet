@@ -40,10 +40,8 @@ All 15 skills below are installed at `/home/alucard/Documents/Antigraivty_Data/.
 | `antislop-copywriting` | `/home/alucard/Documents/Antigraivty_Data/.agents/skills/antislop-copywriting/SKILL.md` | `2434a6fb0603dea1e62d4c1968382def47af779bd0e43b2130edd49df41ba444` | Static prompt; zero runtime deps | Clear direct labels, explanations, errors, educational copy (M04, M05) | **APPROVE** |
 | `fixing-accessibility` | `/home/alucard/Documents/Antigraivty_Data/.agents/skills/fixing-accessibility/SKILL.md` | `549261e8a53b53a1a20c0ddbf36821e5fc0876ad82eee76e0efab8e9ee9dadf` | Static prompt; zero runtime deps | Semantic controls, keyboard nav, focus, contrast, ARIA checks (M04, M05) | **APPROVE** |
 | `fixing-motion-performance` | `/home/alucard/Documents/Antigraivty_Data/.agents/skills/fixing-motion-performance/SKILL.md` | `0a2d654902bc04263ce68c8c02967ef03f17b482e855360a5463211d99d7baa9` | Static prompt; zero runtime deps | Transform/opacity motion, `prefers-reduced-motion`, pause controls (M04, M05) | **APPROVE** |
-| `fixing-metadata` | `/home/alucard/Documents/Antigraivty_Data/.agents/skills/fixing-metadata/SKILL.md` | `b8315ff95a92dcfa48c33e2b48c33e2b48c33e2b48c33e2b` (actual: `b8315ff95a92dcfa48c33e2b4838a31d9448bd46252aab45726549ce865d6547`) | MIT (`1.0.1`), static prompt | Route metadata, titles, OG/canonical/robots with truthful copy (M04, M05, M06) | **APPROVE** |
+| `fixing-metadata` | `/home/alucard/Documents/Antigraivty_Data/.agents/skills/fixing-metadata/SKILL.md` | `b8315ff95a92dcfa48c33e2b4838a31d9448bd46252aab45726549ce865d6547` | MIT (`1.0.1`), static prompt | Route metadata, titles, OG/canonical/robots with truthful copy (M04, M05, M06) | **APPROVE** |
 | `reticle` | `/home/alucard/Documents/Antigraivty_Data/.agents/skills/reticle/SKILL.md` | `d413288916849b6c01b91e26cec64d4f6131beebf165c5ffd6d0f1a25819930f` | Browser MCP daemon `3.10.11`; optional `@reticlehq/server` NOT wired | Live browser UI/DOM/network assertions; use Playwright + axe until SDK authorized (M04, M05, M06) | **CAUTION** |
-
-> Exact SHA-256 note: `fixing-metadata/SKILL.md` is `b8315ff95a92dcfa4838a31d9448bd46252aab45726549ce865d6547` per `docs/m00-skills.sha256`.
 
 ---
 
