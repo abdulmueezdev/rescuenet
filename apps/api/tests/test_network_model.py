@@ -160,6 +160,7 @@ def test_normal_and_failover_scenarios_bidirectional(physical):
         )
         assert isolated["outcome"] == "unreachable"
         assert isolated["unreachable_reason"] == "no_ospf_route"
+        assert isolated["routing_mechanism"] == "ospf"
         assert isolated["route_cost"] is None
 
     # Fire primary failure (link-28 disabled) -> reroutes via RRouter + link-34 (cost 101)

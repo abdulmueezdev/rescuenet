@@ -685,8 +685,23 @@ h3 {
 .command-grid {
   display: grid;
   grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+  grid-template-areas:
+    "queue departments"
+    "activity departments";
   gap: 24px;
   align-items: start;
+}
+
+.command-queue {
+  grid-area: queue;
+}
+
+.command-departments {
+  grid-area: departments;
+}
+
+.command-activity {
+  grid-area: activity;
 }
 
 .filter-row {
@@ -1093,6 +1108,25 @@ h3 {
 }
 
 /* Network Controls & Route Trace */
+.network-workspace {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  min-width: 0;
+}
+
+.network-operation-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(420px, 1fr);
+  align-items: start;
+  gap: 20px;
+  min-width: 0;
+}
+
+.network-operation-grid > * {
+  min-width: 0;
+}
+
 .link-control-list {
   display: flex;
   flex-direction: column;
@@ -1130,11 +1164,49 @@ h3 {
   gap: 6px;
 }
 
+@media (max-width: 1080px) {
+  .network-operation-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (min-width: 1081px) {
+  .network-operation-grid .trace-form .form-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .network-operation-grid .deck button {
+    min-width: 0;
+    padding-inline: 8px;
+    font-size: 0.9rem;
+    white-space: nowrap;
+  }
+
+  .network-operation-grid .link-control-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .network-operation-grid .link-control-row {
+    padding: 10px 12px;
+    gap: 8px;
+  }
+}
+
 /* Analytics & Accessible Charts */
+.analytics-workspace {
+  padding-block: 24px;
+}
+
 .analytics-filter-form {
   display: flex;
   flex-direction: column;
   gap: 14px;
+}
+
+.analytics-filter-error {
+  grid-column: 1 / -1;
 }
 
 .summary-strip {
@@ -1191,7 +1263,7 @@ h3 {
 
 .chart-row {
   display: grid;
-  grid-template-columns: minmax(90px, 140px) minmax(0, 1fr) 44px;
+  grid-template-columns: minmax(90px, 170px) minmax(0, 1fr) 44px;
   align-items: center;
   gap: 10px;
   font-size: 0.84rem;
@@ -1245,6 +1317,10 @@ h3 {
   }
   .command-grid {
     grid-template-columns: 1fr;
+    grid-template-areas:
+      "queue"
+      "departments"
+      "activity";
   }
 }
 
@@ -1354,5 +1430,204 @@ h3 {
   .btn-link:active:not(:disabled),
   .btn-sm:active:not(:disabled) {
     transform: translateY(2px);
+  }
+}
+
+.paper .home-walkthroughs {
+  display: grid;
+  grid-template-columns: minmax(200px, 0.8fr) minmax(0, 2fr);
+  gap: 40px;
+  align-items: start;
+  padding-block: 32px 48px;
+  border-top: 1px solid black;
+}
+.paper .home-walkthroughs-intro h2 {
+  font-size: clamp(1.4rem, 2vw, 1.8rem);
+  font-weight: 850;
+  letter-spacing: -0.045em;
+  line-height: 1.1;
+}
+.paper .home-walkthroughs-intro p {
+  max-width: 30ch;
+  margin-top: 10px;
+  font-size: 0.92rem;
+  line-height: 1.45;
+}
+.paper .home-walkthrough-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 28px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.paper ul.home-walkthrough-list > li {
+  min-width: 0;
+  border-top: 1px solid black;
+}
+.paper ul.home-walkthrough-list > li > a {
+  position: relative;
+  display: grid;
+  min-height: 112px;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-content: start;
+  gap: 4px 12px;
+  padding: 12px 0 16px;
+  color: black;
+  text-decoration: none;
+}
+.paper .walkthrough-label {
+  grid-column: 1;
+  color: #474747;
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.045em;
+  text-transform: uppercase;
+}
+.paper .home-walkthrough-list strong {
+  grid-column: 1;
+  font-size: 1.02rem;
+  font-weight: 800;
+  line-height: 1.2;
+}
+.paper .home-walkthrough-list a > span:not(.walkthrough-label, .walkthrough-arrow) {
+  grid-column: 1;
+  max-width: 36ch;
+  font-size: 0.82rem;
+  line-height: 1.4;
+}
+.paper .walkthrough-arrow {
+  grid-column: 2;
+  grid-row: 2 / span 2;
+  align-self: center;
+  font-size: 1.35rem;
+  font-weight: 700;
+}
+.paper .home-walkthrough-list a:hover strong {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+}
+
+@media (max-width: 900px) {
+  .paper .home-walkthroughs {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+}
+
+@media (max-width: 700px) {
+  .paper .home-walkthroughs {
+    padding-block: 24px;
+  }
+  .paper .home-walkthrough-list {
+    grid-template-columns: 1fr;
+  }
+  .paper .home-walkthrough-list a {
+    min-height: 100px;
+  }
+}
+
+.command-departments .dept-status-list {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.command-departments .dept-status-card {
+  gap: 8px;
+  padding: 10px;
+}
+
+@media (max-width: 1080px) {
+  .command-departments .dept-status-list {
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  }
+}
+
+@media (max-width: 700px) {
+  .command-departments .dept-status-list {
+    grid-template-columns: 1fr;
+  }
+}
+
+.incident-workflow-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.7fr) minmax(320px, 1fr);
+  gap: 24px;
+  align-items: start;
+}
+
+.incident-workspace {
+  padding-block: 32px;
+}
+
+@media (max-width: 1080px) {
+  .incident-workflow-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (min-width: 1081px) {
+  .incident-intro {
+    padding-block: 12px;
+  }
+
+  .incident-intro > p {
+    max-width: none;
+    margin-top: 8px;
+  }
+
+  .incident-intro .session-bar {
+    margin-top: 12px;
+  }
+
+  .incident-workspace {
+    padding-block: 16px;
+    gap: 18px;
+  }
+
+  .what-changed ul {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 4px 24px;
+  }
+
+  .timeline {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: stretch;
+  }
+
+  .analytics-intro {
+    padding-block: 12px;
+  }
+
+  .analytics-intro > p {
+    max-width: none;
+    margin-top: 6px;
+  }
+
+  .analytics-intro .session-bar {
+    margin-top: 10px;
+  }
+
+  .analytics-workspace {
+    padding-block: 14px 28px;
+    gap: 14px;
+  }
+
+  .analytics-filter-panel {
+    padding: 14px 18px;
+  }
+
+  .analytics-filter-form {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end;
+    gap: 10px 14px;
+  }
+
+  .analytics-filter-form .form-grid {
+    grid-template-columns: repeat(4, minmax(140px, 1fr));
+    gap: 10px;
   }
 }

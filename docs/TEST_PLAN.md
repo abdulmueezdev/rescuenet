@@ -1,6 +1,6 @@
 # Verification and CTO acceptance matrix
 
-Baseline date 2026-12-15. All tests initially NOT RUN except static snapshot checks (36 unique IDs, 34 links, endpoints valid, authenticated offline decode). Run from clean checkout. Evidence is required per ID. Screenshots demonstrate appearance only, not correctness. Native PT results, API test logs and UI live proof are separate. No marking test passed from source inspection.
+Baseline date 2026-12-15. Native tests remain pending. See milestone records for automated results. Initial evidence consisted of static snapshot checks (36 unique IDs, 34 links, endpoints valid, authenticated offline decode). Run from clean checkout. Evidence is required per ID. Screenshots demonstrate appearance only, not correctness. Native PT results, API test logs and UI live proof are separate. No marking test passed from source inspection.
 
 | Test ID / requirement | Test action and expected result | Evidence |
 |---|---|---|
@@ -20,8 +20,8 @@ Baseline date 2026-12-15. All tests initially NOT RUN except static snapshot che
 | SEC-01 | session A cannot access/mutate B incident, notification retry/ack, topology overrides or analytics; invalid CSRF/origin on POST/PATCH/trace rejected; safe canonical route IDs; quota/attempt exhaustion recovery & rollover | integration + E2E (112 API tests + DB E2E) |
 | SEC-02 | invalid types, SQL injection text, XSS payload displayed as text, secret scan, no raw .pkt/XML exposed | automated scans and tests |
 | UI-U01 | real UI report/generate → classified details → dispatch → acknowledge → allocate → shortage & cancel recovery → step clock → respond → resolve → analytics + reset; stale-version, uncertain-key replay & 401 expiry (`Journeys A, E, F, G, H`) | **5 DB-backed Playwright tests** + **9 Vitest tests** passed on PostgreSQL 16.16 |
-| UI-U02 | `/network` operational link controls (`link-26`..`link-30`, `link-33`, `link-34`), cost `101` backup routing, return-path ack error recovery, `/network/trace` inspector & saved 36/34 snapshot (`Journeys B, C, D`); animated explorer remains M05 | DB Playwright (`Journeys B, C, D`) + foundation Playwright (`5 passed`) |
-| UI-U03 | each lab step previous/next, pause/replay, terminal result matches trace, reduced motion static | Deferred to M05 (placeholder active at `/labs`) |
+| UI-U02 | `/network` operational link controls (`link-26`..`link-30`, `link-33`, `link-34`), cost `101` backup routing, return-path ack error recovery, `/network/trace` inspector & saved 36/34 snapshot (`Journeys B, C, D`); M05 adds canonical device inspection and historical route invalidation | DB Playwright (`Journeys B, C, D`) + foundation Playwright (`5 passed`) |
+| UI-U03 | each lab step previous/next, pause/replay, terminal result matches trace, reduced motion static | [M05](M05.md) · labs.spec.ts, model.test.ts and test_labs.py |
 | UI-U04 | `/analytics` SQL-backed cohort UI (`BarChart` + tables), validated UTC date/type/status filters, explicit denominators & `"Unavailable"` handling (`Journey I`) + `CTO-23` RFC 3339 checks | Verified in DB Playwright `Journey I` + `112 API tests` |
 | UI-U05 | mobile `360px` / `768px` / `1440px`, 200-char wrapping, responsive tables, keyboard dialogs, focus restoration, reduced motion, zero horizontal overflow, axe WCAG 2.2 AA (`Journey J`) | Foundation Playwright (`5`) + DB Playwright (`5`) + **13 inspected screenshots** (`docs/evidence/m04/`) |
 | OPS-D01 | frontend preview → API readiness → new session → persist incident across reload/restart; exact origin/secret scope | preview URL + smoke output |
@@ -35,3 +35,9 @@ Use Reticle only if local installation audited and MCP available (guide targets 
 
 ## Review rubric
 P0 blockers: wrong topology, synthetic data labelled live, auth leak, data loss/negative resources, broken core journey, test gaps, inaccessible controls, exposed secrets, unreviewed dependency/license, false claims. P1: visual polish/performance gaps or optional features. A PR review is one of APPROVE, REQUEST_CHANGES, BLOCKED_BY_EVIDENCE with file/line, severity, reproducible action, expected outcome. CTO approval references exact SHA and checks; changed head requires re-review. Do not merge own PR without agreed review gate. No production release until all P0 pass or owner explicitly narrows scope with documented reason.
+
+## M05 regression
+
+Run [the complete commands and capture protocol](M05.md#reproduce). API-A07 checks 29 lesson/scenario pairs, bounded physical steps, direction and transport, deterministic output, denied and unsupported flows, disabled DHCP, one revision under concurrent writes and unchanged counters. Contract coverage now spans 22 operations. UI-U02/U03/U05 exercise 36 devices, 34 links, inspections, filters, pan, reset, cost 1 → 101 → unreachable, core and Fire cases, keyboard and focus view, link changes across tabs, stale and expired sessions, motion and cleanup. M04 loss-after-commit and failed-refresh cases remain mandatory. Use a disposable database and a real browser. Record sample intervals independently of capture overhead.
+
+For a complete run, scripts/test_postgres.py clones the newly migrated database before pytest creates any sessions. Browser tests connect to this fresh copy as the runtime role. Keep both suites independent of wall-clock speed and preserve the application issuance limit. The legacy upgrade fixture remains separate.

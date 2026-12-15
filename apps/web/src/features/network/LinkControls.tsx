@@ -10,13 +10,35 @@ import {
 } from '../../lib/api'
 import { useSession } from '../session/SessionContext'
 
-export function LinkControls({ topologyState }: { topologyState: TopologyState }) {
+export function LinkControls({
+  topologyState,
+  priorityLinkIds,
+  priorityLabel,
+}: {
+  topologyState: TopologyState
+  priorityLinkIds?: readonly string[]
+  priorityLabel?: string
+}) {
   const { session, command, handleAuthError, invalidateSessionData } = useSession()
   const [busyLinkId, setBusyLinkId] = useState<string | null>(null)
   const [patchError, setPatchError] = useState<string | null>(null)
   const [lastUpdate, setLastUpdate] = useState<string | null>(null)
 
   const disabledSet = new Set(topologyState.disabled_links)
+  const priorityOrder = new Map(priorityLinkIds?.map((id, index) => [id, index]))
+  const links = priorityLinkIds
+    ? [...OPERATIONAL_LINKS].sort(
+        (left, right) =>
+          (priorityOrder.get(left.id) ?? Number.MAX_SAFE_INTEGER) -
+          (priorityOrder.get(right.id) ?? Number.MAX_SAFE_INTEGER),
+      )
+    : OPERATIONAL_LINKS
+  const priorityLinks = priorityLinkIds
+    ? links.filter((link) => priorityOrder.has(link.id))
+    : []
+  const remainingLinks = priorityLinkIds
+    ? links.filter((link) => !priorityOrder.has(link.id))
+    : []
 
   async function toggleLink(linkId: string, nextDisabled: boolean) {
     if (!session || busyLinkId !== null) return
@@ -50,8 +72,53 @@ export function LinkControls({ topologyState }: { topologyState: TopologyState }
     }
   }
 
+  function renderLink(link: (typeof OPERATIONAL_LINKS)[number]) {
+    const isDisabled = disabledSet.has(link.id)
+    const busy = busyLinkId === link.id
+    const badge = toneForStatus(isDisabled ? 'disabled' : 'enabled')
+    return (
+      <li key={link.id} className="link-control-row">
+        <div className="stack-xs min-w-0">
+          <div className="flex flex-wrap items-center gap-2">
+            <strong>{link.id}</strong>
+            <span>{link.label}</span>
+            {link.backup && <StatusBadge label="Backup OSPF 100" tone="warn" glyph="route" />}
+          </div>
+          <p className="meta-line">
+            {link.endpoints} · {link.note}
+          </p>
+        </div>
+        <div className="flex flex-wrap items-center gap-3">
+          <StatusBadge
+            label={isDisabled ? 'Disabled' : 'Enabled'}
+            tone={badge.tone}
+            glyph={badge.glyph}
+          />
+          <button
+            type="button"
+            className={isDisabled ? 'btn-sm primary' : 'btn-sm'}
+            disabled={busyLinkId !== null}
+            aria-label={`${isDisabled ? 'Restore' : 'Disable'} ${link.id} ${link.label}`}
+            onClick={() => void toggleLink(link.id, !isDisabled)}
+          >
+            {busy
+              ? isDisabled
+                ? 'Restoring…'
+                : 'Disabling…'
+              : isDisabled
+                ? 'Restore link'
+                : 'Disable link'}
+          </button>
+        </div>
+      </li>
+    )
+  }
+
   return (
-    <section className="panel stack-md tabular-nums" aria-labelledby="link-controls-heading">
+    <section
+      className={`panel stack-md tabular-nums${priorityLinkIds ? ' lab-ospf-controls' : ''}`}
+      aria-labelledby="link-controls-heading"
+    >
       <div className="panel-head">
         <div>
           <h2 id="link-controls-heading">Session link failure controls</h2>
@@ -63,59 +130,34 @@ export function LinkControls({ topologyState }: { topologyState: TopologyState }
         </div>
       </div>
 
-      <StateNotice
-        kind="info"
-        title="Session overlay boundary"
-        message="Disabling or restoring links updates only your isolated PostgreSQL session overlay. It does not edit cnproject.pkt or verify live Cisco IOS connectivity."
-      />
+      {priorityLabel && <p className="meta-line">{priorityLabel} route · Primary, then backup</p>}
 
-      {patchError && <StateNotice kind="error" title="Link update" message={patchError} />}
-
-      {lastUpdate && <StateNotice kind="info" title="Overlay updated" message={lastUpdate} />}
-
-      <ul className="link-control-list">
-        {OPERATIONAL_LINKS.map((link) => {
-          const isDisabled = disabledSet.has(link.id)
-          const busy = busyLinkId === link.id
-          const badge = toneForStatus(isDisabled ? 'disabled' : 'enabled')
-          return (
-            <li key={link.id} className="link-control-row">
-              <div className="stack-xs min-w-0">
-                <div className="flex flex-wrap items-center gap-2">
-                  <strong>{link.id}</strong>
-                  <span>{link.label}</span>
-                  {link.backup && <StatusBadge label="Backup OSPF 100" tone="warn" glyph="route" />}
-                </div>
-                <p className="meta-line">
-                  {link.endpoints} · {link.note}
-                </p>
-              </div>
-              <div className="flex flex-wrap items-center gap-3">
-                <StatusBadge
-                  label={isDisabled ? 'Disabled' : 'Enabled'}
-                  tone={badge.tone}
-                  glyph={badge.glyph}
-                />
-                <button
-                  type="button"
-                  className={isDisabled ? 'btn-sm primary' : 'btn-sm'}
-                  disabled={busyLinkId !== null}
-                  aria-label={`${isDisabled ? 'Restore' : 'Disable'} ${link.id} ${link.label}`}
-                  onClick={() => void toggleLink(link.id, !isDisabled)}
-                >
-                  {busy
-                    ? isDisabled
-                      ? 'Restoring…'
-                      : 'Disabling…'
-                    : isDisabled
-                      ? 'Restore link'
-                      : 'Disable link'}
-                </button>
-              </div>
-            </li>
-          )
-        })}
-      </ul>
+      {priorityLinkIds ? (
+        <>
+          <ul className="link-control-list">{priorityLinks.map(renderLink)}</ul>
+          {patchError && <StateNotice kind="error" title="Link update" message={patchError} />}
+          {lastUpdate && <StateNotice kind="info" title="Overlay updated" message={lastUpdate} />}
+          <details className="lab-link-boundary">
+            <summary>Session overlay boundary</summary>
+            <p>
+              Disabling or restoring links updates only your isolated PostgreSQL session overlay.
+              It does not edit cnproject.pkt or verify live Cisco IOS connectivity.
+            </p>
+          </details>
+          <ul className="link-control-list">{remainingLinks.map(renderLink)}</ul>
+        </>
+      ) : (
+        <>
+          <StateNotice
+            kind="info"
+            title="Session overlay boundary"
+            message="Disabling or restoring links updates only your isolated PostgreSQL session overlay. It does not edit cnproject.pkt or verify live Cisco IOS connectivity."
+          />
+          {patchError && <StateNotice kind="error" title="Link update" message={patchError} />}
+          {lastUpdate && <StateNotice kind="info" title="Overlay updated" message={lastUpdate} />}
+          <ul className="link-control-list">{links.map(renderLink)}</ul>
+        </>
+      )}
     </section>
   )
 }

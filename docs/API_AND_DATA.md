@@ -1,4 +1,4 @@
-# API and persistence contract | v1.3
+# API and persistence contract | v1.4
 
 All paths under `/api/v1` except public static frontend. JSON UTF-8; UTC ISO 8601 timestamps; UUIDs as strings, snake_case, enums lower-case in JSON. OpenAPI 3.1 generated/maintained by Codex and checked against tests. No raw credentials/packet exports. Session cookie is opaque random high-entropy, store SHA-256 of token server-side; DB primary IDs do not grant access. All mutable queries scoped to authenticated demo session.
 
@@ -40,7 +40,7 @@ The API now defines 19 operations in [OpenAPI](../apps/api/openapi.json) (versio
 
 ## Implemented in M03-B
 
-The API defines all **21 operations** in [OpenAPI](../apps/api/openapi.json) (version `1.3.1`, adding notification retry, analytics, strict RFC 3339 UTC timestamp validation alignment, migration `0003_notification_delivery`, and extended `notifications` runtime column grants for `path_trace`, `attempt_count`, and `ack_trace`):
+M03-B brought the API to 21 operations. OpenAPI 1.3.1 also includes M04 strict UTC timestamp validation. Migration `0003_notification_delivery` extended notification runtime column grants for `path_trace`, `attempt_count` and `ack_trace`.
 
 - `POST /api/v1/incidents/:id/dispatch` locks the session and incident notifications, runs `trace_packet()` directly (`HTTP -> <DeptEndpoint>`, `icmp` diagnostic proxy) for every `pending` notification without allocating yet (`delivered`, `unreachable`, `blocked`, or `422 unsupported_delivery_model`), persists `path_trace` and `attempt_count`, appends `notification_delivery_attempted` events, and allocates only acknowledged notifications whose department endpoint is currently reachable (`current_network_unreachable` shortage otherwise). Pre-checks total ordinary event capacity before any mutation.
 - `POST /api/v1/incidents/:id/notifications/:nid/retry` retries `blocked` or `unreachable` notifications on nonterminal `dispatching` incidents up to **5 total attempts** (`409 attempt_limit_reached` when exhausted) using current session overrides and revision, under full origin/CSRF/idempotency/version/quota guards.
@@ -49,7 +49,7 @@ The API defines all **21 operations** in [OpenAPI](../apps/api/openapi.json) (ve
 
 ## Target endpoint contract
 
-The table includes the 21 implemented operations plus future interactive labs (`POST /labs/:lesson/trace` remains planned for M05).
+The table includes 22 operations under `/api/v1`. M05 adds one read-only POST. See [scenario values](SIMULATION_SPEC.md#protocol-lessons).
 Success envelope `{"data": ..., "meta":{"source":"educational_simulation","request_id":"..."}}`; errors `{"error":{"code":"...","message":"...","fields":{}},"request_id":"..."}`. Static snapshot uses `source:saved_packet_tracer_snapshot`, model output uses `source:educational_simulation`. Health has no secret details.
 
 | Method/path | Body/query | Result |
@@ -62,8 +62,8 @@ Success envelope `{"data": ..., "meta":{"source":"educational_simulation","reque
 | GET /topology | — | immutable nodes/links + provenance |
 | GET /topology/state | — | authenticated overlay, disabled links, revision, provenance |
 | PATCH /topology/links/:id | disabled, expected_revision | 200 updated revision/state (or no-op if unchanged) |
-| POST /network/trace | source_id,destination_id,protocol, optional mode/port | ordered steps, route/cost/outcome/revision, no mutations |
-| POST /labs/:lesson/trace | allowed lesson-specific parameters | deterministic ordered trace, explanatory fields |
+| POST /network/trace | source_id,destination_id,protocol, optional mode/port | ordered steps, route/cost/outcome/revision, disabled_links from that same read, no mutations |
+| POST /labs/:lesson/trace | exactly `{"scenario":"…"}` | revision, disabled links, provenance, assumptions, steps, decision, summary, route and mappings |
 | GET /departments | — | modeled reachable status and resource capacities/availability |
 | GET /incidents | status,type,severity,cursor,limit<=50 | scoped ordered paginated list |
 | POST /incidents | type,site,affected_count,immediate_danger,hazard_active,infrastructure_blocked,description? | 201 classified incident, reasons, notification list; idempotency key |
@@ -89,3 +89,7 @@ Score 2+2+3+2=9, critical. Required fire engines 2, rescue team 1, ambulance 1. 
 {"data":{"id":"<uuid>","status":"classified","severity":"critical","score":9,"score_breakdown":[{"reason":"fire","points":2},{"reason":"affected_5_19","points":2},{"reason":"immediate_danger","points":3},{"reason":"hazard_active","points":2}],"version":1,"notifications":[{"department_id":"fire","status":"pending"},{"department_id":"rescue","status":"pending"},{"department_id":"hospital","status":"pending"}]},"meta":{"source":"educational_simulation","request_id":"<uuid>"}}
 ```
 Return complete DTOs in actual implementation; example abbreviated. In M03-B, initial dispatch evaluates modeled reachability for pending notifications (`delivered`/`blocked`/`unreachable`); after return-path-verified acknowledgment, a subsequent dispatch allocates eligible demand unless current connectivity has failed (`current_network_unreachable`). Client must invalidate related queries, display errors and handle version conflicts by refreshing rather than overwriting. No frontend-local authoritative resources or fake success responses.
+
+## Lesson contract · OpenAPI 1.4.0
+
+`POST /api/v1/labs/{lesson}/trace` uses the scoped session cookie, trusted origin and CSRF checks. An unknown lesson returns 404. Missing, extra or mismatched scenario fields return 422. The handler checks the lesson/scenario pair against `SCENARIOS`. A successful response may describe a failed network decision. Steps have stable IDs, title, explanation, changed state, ordered node/link IDs, packet fields, decision and optional algorithm state. At most 32 steps and two PAT mappings. No idempotency receipt, mutation quota consumption, simulation tick, event, schema or privilege change. Repeated requests at the same topology return the same data with independent request IDs.

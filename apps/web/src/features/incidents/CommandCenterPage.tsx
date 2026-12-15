@@ -217,7 +217,7 @@ function CommandWorkspace() {
       </section>
 
       <div className="command-grid">
-        <section className="panel stack-md" aria-labelledby="queue-heading">
+        <section className="panel stack-md command-queue" aria-labelledby="queue-heading">
           <div className="panel-head">
             <div>
               <h2 id="queue-heading">Incident queue</h2>
@@ -358,86 +358,87 @@ function CommandWorkspace() {
           )}
         </section>
 
-        <div className="stack-lg min-w-0">
-          <section className="panel stack-md" aria-labelledby="dept-pools-heading">
-            <div>
-              <h2 id="dept-pools-heading">Departments and pools</h2>
-              <p className="meta-line">
-                Live session pool availability and modeled endpoint reachability from HTTP.
-              </p>
-            </div>
-            {departmentsQuery.isPending ? (
-              <StateNotice
-                kind="loading"
-                title="Loading department status"
-                message="Reading resource capacities and modeled reachability."
-              />
-            ) : departmentsQuery.isError ? (
-              <StateNotice
-                kind="error"
-                title="Could not load departments"
-                message={describeApiError(departmentsQuery.error)}
-                action={
-                  <button type="button" onClick={() => void departmentsQuery.refetch()}>
-                    Retry
-                  </button>
-                }
-              />
-            ) : (
-              <DepartmentStatusList departments={departmentsQuery.data} />
-            )}
-          </section>
+        <section
+          className="panel stack-md command-departments"
+          aria-labelledby="dept-pools-heading"
+        >
+          <div>
+            <h2 id="dept-pools-heading">Departments and pools</h2>
+            <p className="meta-line">
+              Live session pool availability and modeled endpoint reachability from HTTP.
+            </p>
+          </div>
+          {departmentsQuery.isPending ? (
+            <StateNotice
+              kind="loading"
+              title="Loading department status"
+              message="Reading resource capacities and modeled reachability."
+            />
+          ) : departmentsQuery.isError ? (
+            <StateNotice
+              kind="error"
+              title="Could not load departments"
+              message={describeApiError(departmentsQuery.error)}
+              action={
+                <button type="button" onClick={() => void departmentsQuery.refetch()}>
+                  Retry
+                </button>
+              }
+            />
+          ) : (
+            <DepartmentStatusList departments={departmentsQuery.data} />
+          )}
+        </section>
 
-          <section className="panel stack-md" aria-labelledby="events-heading">
-            <div>
-              <h2 id="events-heading">Recent session activity</h2>
-              <p className="meta-line">Ordered backend event log for this demo session.</p>
-            </div>
-            {eventsQuery.isPending ? (
-              <StateNotice
-                kind="loading"
-                title="Loading event log"
-                message="Fetching recorded simulation events."
-              />
-            ) : eventsQuery.isError ? (
-              <StateNotice
-                kind="error"
-                title="Could not load event log"
-                message={describeApiError(eventsQuery.error)}
-                action={
-                  <button type="button" onClick={() => void eventsQuery.refetch()}>
-                    Retry
-                  </button>
-                }
-              />
-            ) : recentEvents.length === 0 ? (
-              <StateNotice
-                kind="empty"
-                title="No activity recorded yet"
-                message="Incident actions, clock steps, and link changes appear here in sequence order."
-              />
-            ) : (
-              <ul className="event-feed tabular-nums">
-                {recentEvents.map((ev) => (
-                  <li key={ev.id} className="event-feed-item">
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <strong>
-                        #{ev.event_seq} {labelFor(EVENT_TYPE_LABELS, ev.event_type)}
-                      </strong>
-                      <span className="meta-line">Sim {formatSimTime(ev.simulated_s)}</span>
-                    </div>
-                    <p className="meta-line">{formatUtc(ev.created_at)}</p>
-                    {ev.incident_id && (
-                      <Link className="inline-link" to={`/incidents/${ev.incident_id}`}>
-                        Inspect incident {shortId(ev.incident_id)}
-                      </Link>
-                    )}
-                  </li>
-                ))}
-              </ul>
-            )}
-          </section>
-        </div>
+        <section className="panel stack-md command-activity" aria-labelledby="events-heading">
+          <div>
+            <h2 id="events-heading">Recent session activity</h2>
+            <p className="meta-line">Ordered backend event log for this demo session.</p>
+          </div>
+          {eventsQuery.isPending ? (
+            <StateNotice
+              kind="loading"
+              title="Loading event log"
+              message="Fetching recorded simulation events."
+            />
+          ) : eventsQuery.isError ? (
+            <StateNotice
+              kind="error"
+              title="Could not load event log"
+              message={describeApiError(eventsQuery.error)}
+              action={
+                <button type="button" onClick={() => void eventsQuery.refetch()}>
+                  Retry
+                </button>
+              }
+            />
+          ) : recentEvents.length === 0 ? (
+            <StateNotice
+              kind="empty"
+              title="No activity recorded yet"
+              message="Incident actions, clock steps, and link changes appear here in sequence order."
+            />
+          ) : (
+            <ul className="event-feed tabular-nums">
+              {recentEvents.map((ev) => (
+                <li key={ev.id} className="event-feed-item">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <strong>
+                      #{ev.event_seq} {labelFor(EVENT_TYPE_LABELS, ev.event_type)}
+                    </strong>
+                    <span className="meta-line">Sim {formatSimTime(ev.simulated_s)}</span>
+                  </div>
+                  <p className="meta-line">{formatUtc(ev.created_at)}</p>
+                  {ev.incident_id && (
+                    <Link className="inline-link" to={`/incidents/${ev.incident_id}`}>
+                      Inspect incident {shortId(ev.incident_id)}
+                    </Link>
+                  )}
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
       </div>
 
       <ReportIncidentDialog

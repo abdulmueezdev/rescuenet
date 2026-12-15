@@ -73,7 +73,7 @@ export const OPERATIONAL_LINKS: readonly OperationalLinkMeta[] = [
     label: 'Central backbone',
     endpoints: 'CentralSwitch to CentralRouter',
     backup: false,
-    note: 'Shared OSPF backbone trunk to the central server router.',
+    note: 'Shared VLAN 100 access link to the central server router.',
   },
   {
     id: 'link-33',

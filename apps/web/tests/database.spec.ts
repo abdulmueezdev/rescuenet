@@ -28,7 +28,7 @@ async function startUiSession(page: Page, seed?: string) {
     await page.getByLabel(/Optional scenario seed/).fill(seed)
   }
   await page.getByRole('button', { name: 'Start demo session' }).click()
-  await expect(page.getByRole('button', { name: 'Report emergency' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Report emergency' }).first()).toBeVisible()
 }
 
 test('Journeys A, F, G, I and reset: complete visible emergency lifecycle, isolation, analytics, and reset', async ({
@@ -45,7 +45,7 @@ test('Journeys A, F, G, I and reset: complete visible emergency lifecycle, isola
   await expect(page.getByRole('heading', { name: 'Command center' })).toBeVisible()
   await page.getByLabel(/Optional scenario seed/).fill('42')
   await page.getByRole('button', { name: 'Start demo session' }).click()
-  await expect(page.getByRole('button', { name: 'Report emergency' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Report emergency' }).first()).toBeVisible()
   await expect(page.getByText('No incidents in this session yet')).toBeVisible()
   await capture(page, '02-empty-command-center.png')
 

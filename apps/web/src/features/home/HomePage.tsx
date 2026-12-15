@@ -37,6 +37,66 @@ export function HomePage() {
       </section>
       <div className="paper">
         <DepartmentInventory showInventory={false} />
+        <section className="home-walkthroughs wrap" aria-labelledby="walkthroughs-heading">
+          <div className="home-walkthroughs-intro">
+            <h2 id="walkthroughs-heading">Choose a walkthrough</h2>
+            <p>
+              Follow the same saved department network through response, routing and protocol labs.
+            </p>
+          </div>
+          <ul className="home-walkthrough-list">
+            <li>
+              <Link to="/command">
+                <span className="walkthrough-label">Emergency management</span>
+                <strong>Coordinate response</strong>
+                <span>Report incidents, dispatch teams and allocate equipment.</span>
+                <span className="walkthrough-arrow" aria-hidden="true">
+                  ↗
+                </span>
+              </Link>
+            </li>
+            <li>
+              <Link to="/network">
+                <span className="walkthrough-label">Interactive topology</span>
+                <strong>Explore the network</strong>
+                <span>Inspect devices, departments and modeled routes.</span>
+                <span className="walkthrough-arrow" aria-hidden="true">
+                  ↗
+                </span>
+              </Link>
+            </li>
+            <li>
+              <Link to="/labs/ospf">
+                <span className="walkthrough-label">Network failover</span>
+                <strong>Practice a link failure</strong>
+                <span>Follow OSPF as it selects a backup route.</span>
+                <span className="walkthrough-arrow" aria-hidden="true">
+                  ↗
+                </span>
+              </Link>
+            </li>
+            <li>
+              <Link to="/labs">
+                <span className="walkthrough-label">Protocol laboratories</span>
+                <strong>Trace a packet</strong>
+                <span>Step through switching, addressing and access rules.</span>
+                <span className="walkthrough-arrow" aria-hidden="true">
+                  ↗
+                </span>
+              </Link>
+            </li>
+            <li>
+              <Link to="/analytics">
+                <span className="walkthrough-label">Session analytics</span>
+                <strong>Review the results</strong>
+                <span>Compare simulated response times and pool availability.</span>
+                <span className="walkthrough-arrow" aria-hidden="true">
+                  ↗
+                </span>
+              </Link>
+            </li>
+          </ul>
+        </section>
       </div>
     </>
   )

@@ -6,7 +6,7 @@ import { CommandCenterPage } from '../features/incidents/CommandCenterPage'
 import { IncidentDetailPage } from '../features/incidents/IncidentDetailPage'
 import { NetworkPage } from '../features/network/NetworkPage'
 import { Header } from './Header'
-import { LabsPlaceholderPage } from './LabsPlaceholderPage'
+import { Labs } from '../features/labs/Labs'
 import { NotFoundPage } from './NotFoundPage'
 
 export function App() {
@@ -34,7 +34,7 @@ export function App() {
           <Route path="/command" element={<CommandCenterPage />} />
           <Route path="/incidents/:id" element={<IncidentDetailPage />} />
           <Route path="/network" element={<NetworkPage />} />
-          <Route path="/labs" element={<LabsPlaceholderPage />} />
+          <Route path="/labs/:lesson?" element={<Labs />} />
           <Route path="/analytics" element={<AnalyticsPage />} />
           <Route path="*" element={<NotFoundPage />} />
         </Routes>

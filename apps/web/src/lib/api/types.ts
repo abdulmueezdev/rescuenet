@@ -35,7 +35,22 @@ export interface Device {
   model: string
   saved_power: boolean
   position: { x: number; y: number }
-  saved_interfaces?: { name?: string; dot1q?: string; address_mask?: string }[]
+  ipv4?: {
+    address: string | null
+    mask: string | null
+    gateway: string | null
+    dns: string | null
+    dhcp_enabled: boolean
+  }
+  saved_interfaces?: {
+    name?: string
+    dot1q?: string
+    address_mask?: string
+    nat?: string
+    acl?: string
+    ospf_cost?: string
+    shutdown?: boolean
+  }[]
 }
 
 export interface SnapshotLink {
@@ -358,6 +373,7 @@ export interface TraceStep {
 }
 
 export interface TraceResult {
+  disabled_links: string[]
   source_id: string
   destination_id: string
   protocol: TraceProtocol

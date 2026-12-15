@@ -225,6 +225,7 @@ def test_failover_departments_acl_and_readonly_trace(start, owner):
     assert tr.status_code == 200
     assert tr.json["data"]["outcome"] == "permitted"
     assert tr.json["data"]["uses_backup"] is True
+    assert tr.json["data"]["disabled_links"] == ["link-26"]
     assert tr.json["data"]["route_cost"] == 101
     assert tr.json["data"]["topology_revision"] == 1
     assert "PRouter" in tr.json["data"]["logical_route"]
@@ -317,6 +318,7 @@ def test_failover_departments_acl_and_readonly_trace(start, owner):
         {"source_id": "HTTP", "destination_id": "HOp1", "protocol": "icmp"},
     ).json["data"]
     assert restored["outcome"] == "permitted"
+    assert restored["disabled_links"] == []
     assert restored["route_cost"] == 1
     assert restored["uses_backup"] is False
 
