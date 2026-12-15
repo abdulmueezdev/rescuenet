@@ -40,7 +40,7 @@ async function readDownload(download: Download): Promise<string> {
 
 async function assertAccessibleAndFits(page: Page) {
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
-  await expect(page.getByText(/No real emergency dispatch/)).toBeVisible()
+  await expect(page.getByText(/no real messages or native Packet Tracer traffic/i)).toBeVisible()
   const result = await new AxeBuilder({ page })
     .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
     .analyze()
@@ -353,8 +353,8 @@ test('Journeys B, C, D: network failover cost 101 via link-33, return-path ack e
   await page.getByText('Delivery evidence').click()
   await expect(page.getByText('link-33', { exact: true }).first()).toBeVisible()
   await expect(page.getByText(/Route cost: 101/)).toBeVisible()
-  await expect(page.locator('.incident-communication-facts')).toContainText('Modeled routing cost · 101 · not elapsed time')
-  await expect(page.locator('.incident-communication-facts')).toContainText('Path · Backup')
+  await expect(page.locator('.incident-communication-summary')).toContainText('Modeled routing cost · 101 · not elapsed time')
+  await expect(page.locator('.incident-communication-summary')).toContainText('Path · Backup')
   await capture(page, '06-delivered-backup-path.png')
 
   // Journey D: break return path (disable link-33) -> ack fails clearly while preserving delivery -> restore -> ack succeeds
@@ -399,7 +399,7 @@ test('Journeys B, C, D: network failover cost 101 via link-33, return-path ack e
   await page.getByRole('button', { name: 'Send emergency notifications' }).click()
   await expect(page.getByText('Attempts: 1 / 5')).toBeVisible()
   await expect(page.getByRole('button', { name: 'Retry Hospital delivery' })).toBeEnabled()
-  await expect(page.locator('.incident-communication-facts')).toContainText('Outcome · Unreachable')
+  await expect(page.locator('.incident-communication-summary')).toContainText('Outcome · Unreachable')
   await capture(page, '07-unreachable-retry-controls.png')
 
   await page
