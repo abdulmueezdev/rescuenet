@@ -5,14 +5,14 @@ import { useSession } from '../session/SessionContext'
 const STEP_OPTIONS = [5, 15, 30, 60] as const
 
 export function ClockControls() {
-  const { session, command, handleAuthError, syncSession } = useSession()
+  const { session, command, commandBusy, handleAuthError, syncSession } = useSession()
   const [pendingSeconds, setPendingSeconds] = useState<number | null>(null)
   const [stepError, setStepError] = useState<string | null>(null)
 
   if (!session) return null
 
   async function handleStep(seconds: number) {
-    if (!session || pendingSeconds !== null) return
+    if (!session || pendingSeconds !== null || commandBusy) return
     setStepError(null)
     setPendingSeconds(seconds)
     const body = { expected_version: session.version, seconds }
@@ -43,7 +43,7 @@ export function ClockControls() {
             key={seconds}
             type="button"
             className="btn-sm"
-            disabled={pendingSeconds !== null}
+            disabled={pendingSeconds !== null || commandBusy}
             onClick={() => void handleStep(seconds)}
           >
             {pendingSeconds === seconds ? `+${seconds}s…` : `+${seconds}s`}

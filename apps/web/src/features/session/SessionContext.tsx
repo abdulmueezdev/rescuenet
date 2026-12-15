@@ -35,6 +35,7 @@ interface SessionContextValue {
   error: ApiError | null
   starting: boolean
   resetting: boolean
+  commandBusy: boolean
   resetEpoch: number
   stale: string | null
   command: Command
@@ -55,6 +56,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   const [error, setError] = useState<ApiError | null>(null)
   const [starting, setStarting] = useState(false)
   const [resetting, setResetting] = useState(false)
+  const [commandBusy, setCommandBusy] = useState(false)
 
   const [resetEpoch, setResetEpoch] = useState(0)
   const [stale, setStale] = useState<string | null>(null)
@@ -257,6 +259,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       const active = sessionRef.current
       if (!active || busy.current) throw new Error('Wait for the current command to finish.')
       busy.current = true
+      setCommandBusy(true)
       const ledger = ledgerRef.current
       try {
         const { key } = ledger.acquire(slot, body)
@@ -303,6 +306,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
         return result
       } finally {
         busy.current = false
+        setCommandBusy(false)
       }
     },
     [invalidateSessionData, queryClient],
@@ -333,6 +337,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       error,
       starting,
       resetting,
+      commandBusy,
       ensureChecked,
       startSession,
       syncSession,
@@ -349,6 +354,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       error,
       starting,
       resetting,
+      commandBusy,
       ensureChecked,
       startSession,
       syncSession,

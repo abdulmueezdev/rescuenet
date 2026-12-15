@@ -46,7 +46,7 @@ const LIFECYCLE_STAGES = [
 ] as const
 
 function IncidentDetailWorkspace({ incidentId }: { incidentId: string }) {
-  const { session, command, handleAuthError, invalidateSessionData } = useSession()
+  const { session, command, commandBusy, handleAuthError, invalidateSessionData } = useSession()
 
   const busyRef = useRef(false)
   const [busyLabel, setBusyLabel] = useState<string | null>(null)
@@ -190,7 +190,7 @@ function IncidentDetailWorkspace({ incidentId }: { incidentId: string }) {
   const canRespond = incident.status === 'dispatching' && allAcknowledged && totalOutstanding === 0
   const canResolve = incident.status === 'responding'
   const canCancel = !terminal
-  const busy = busyLabel !== null
+  const busy = busyLabel !== null || commandBusy
 
   const dispatchButtonText =
     busyLabel === 'Dispatch'

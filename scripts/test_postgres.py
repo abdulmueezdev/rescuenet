@@ -62,6 +62,16 @@ def provision(container, password, *, browser=False):
             roles[role] = make_conninfo(admin, user=role, password=secret)
         db.execute("REVOKE ALL ON SCHEMA public FROM PUBLIC")
         db.execute("GRANT CREATE, USAGE ON SCHEMA public TO rescuenet_migrate")
+        db.execute("CREATE DATABASE rescuenet_empty_test OWNER rescuenet_migrate")
+        empty_owner = make_conninfo(
+            roles["rescuenet_migrate"], dbname="rescuenet_empty_test"
+        )
+        with psycopg.connect(empty_owner, autocommit=True) as empty_db:
+            empty_db.execute("REVOKE ALL ON SCHEMA public FROM PUBLIC")
+            empty_db.execute("GRANT USAGE ON SCHEMA public TO rescuenet_runtime")
+        db.execute(
+            "GRANT CONNECT ON DATABASE rescuenet_empty_test TO rescuenet_runtime"
+        )
         db.execute("CREATE DATABASE rescuenet_upgrade_test OWNER rescuenet_migrate")
         upgrade_owner = make_conninfo(
             roles["rescuenet_migrate"], dbname="rescuenet_upgrade_test"
@@ -126,6 +136,12 @@ def provision(container, password, *, browser=False):
             roles["rescuenet_runtime"], dbname="rescuenet_browser_test"
         )
     roles["upgrade_owner"] = upgrade_owner
+    roles["upgrade_runtime"] = make_conninfo(
+        roles["rescuenet_runtime"], dbname="rescuenet_upgrade_test"
+    )
+    roles["empty_runtime"] = make_conninfo(
+        roles["rescuenet_runtime"], dbname="rescuenet_empty_test"
+    )
     return roles
 
 
@@ -174,6 +190,8 @@ def main():
                 **env,
                 "RESCUENET_TEST_OWNER": roles["rescuenet_migrate"],
                 "RESCUENET_UPGRADE_OWNER": roles["upgrade_owner"],
+                "RESCUENET_UPGRADE_URL": roles["upgrade_runtime"],
+                "RESCUENET_EMPTY_URL": roles["empty_runtime"],
             },
             check=True,
         )

@@ -553,3 +553,32 @@ test('confirmed commands survive failed refreshes, recovery issues reads only', 
   await confirm('Confirm reset')
   expect((await totals(page)).incidents).toHaveLength(0)
 })
+
+test('header clock and reset stay disabled while post-write session refresh settles', async ({
+  page,
+}) => {
+  await startUiSession(page, '74')
+  let releaseRefresh!: () => void
+  const refreshHeld = new Promise<void>((resolve) => {
+    releaseRefresh = resolve
+  })
+  let armed = false
+  await page.route('**/api/v1/departments', async (route) => {
+    if (armed) {
+      armed = false
+      await refreshHeld
+    }
+    await route.continue()
+  })
+
+  armed = true
+  await page.getByRole('button', { name: '+5s' }).click()
+  await expect(page.getByText('Simulated time: 5s')).toBeVisible()
+  await expect(page.getByRole('button', { name: '+30s' })).toBeDisabled()
+  await expect(page.getByRole('button', { name: 'Reset session' })).toBeDisabled()
+  releaseRefresh()
+  await expect(page.getByRole('button', { name: '+30s' })).toBeEnabled()
+  await page.getByRole('button', { name: '+30s' }).click()
+  await expect(page.getByText('Simulated time: 35s')).toBeVisible()
+  await expect(page.getByText('Wait for the current command to finish.')).toHaveCount(0)
+})

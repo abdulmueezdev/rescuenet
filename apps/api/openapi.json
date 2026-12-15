@@ -1,6 +1,6 @@
 {
   "openapi": "3.1.0",
-  "info": {"title": "RescueNet educational simulator", "version": "1.4.0"},
+  "info": {"title": "RescueNet educational simulator", "version": "1.5.0"},
   "servers": [{"url": "/api/v1"}],
   "paths": {
     "/health": {
@@ -71,6 +71,20 @@
                 }
               }
             }
+          },
+          "429": {
+            "description": "Per-instance readiness rate limit exceeded",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying.",
+                "schema": {"type": "integer", "const": 60}
+              }
+            },
+            "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+          },
+          "503": {
+            "description": "Snapshot unavailable, database unavailable or incompatible schema revision",
+            "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
           },
           "default": {
             "description": "Request failed",
@@ -303,6 +317,22 @@
               }
             }
           },
+          "429": {
+            "description": "Per-session or per-instance trace rate limit exceeded",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying.",
+                "schema": {"type": "integer", "const": 60}
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
           "default": {
             "description": "Request failed",
             "content": {
@@ -358,6 +388,16 @@
               }
             }
           },
+          "429": {
+            "description": "Per-session or per-instance trace rate limit exceeded",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying.",
+                "schema": {"type": "integer", "const": 60}
+              }
+            },
+            "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+          },
           "default": {
             "description": "Request failed",
             "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
@@ -399,6 +439,16 @@
                 "schema": {"type": "string"}
               }
             }
+          },
+          "429": {
+            "description": "Global anonymous issuance rate limit (60/min) or active session cap (1000) reached",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying.",
+                "schema": {"type": "integer", "const": 60}
+              }
+            },
+            "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
           },
           "default": {
             "description": "Request failed",

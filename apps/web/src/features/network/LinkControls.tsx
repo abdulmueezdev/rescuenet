@@ -19,7 +19,7 @@ export function LinkControls({
   priorityLinkIds?: readonly string[]
   priorityLabel?: string
 }) {
-  const { session, command, handleAuthError, invalidateSessionData } = useSession()
+  const { session, command, commandBusy, handleAuthError, invalidateSessionData } = useSession()
   const [busyLinkId, setBusyLinkId] = useState<string | null>(null)
   const [patchError, setPatchError] = useState<string | null>(null)
   const [lastUpdate, setLastUpdate] = useState<string | null>(null)
@@ -41,7 +41,7 @@ export function LinkControls({
     : []
 
   async function toggleLink(linkId: string, nextDisabled: boolean) {
-    if (!session || busyLinkId !== null) return
+    if (!session || busyLinkId !== null || commandBusy) return
     setPatchError(null)
     setBusyLinkId(linkId)
     const body = { disabled: nextDisabled, expected_revision: topologyState.topology_revision }
@@ -97,7 +97,7 @@ export function LinkControls({
           <button
             type="button"
             className={isDisabled ? 'btn-sm primary' : 'btn-sm'}
-            disabled={busyLinkId !== null}
+            disabled={busyLinkId !== null || commandBusy}
             aria-label={`${isDisabled ? 'Restore' : 'Disable'} ${link.id} ${link.label}`}
             onClick={() => void toggleLink(link.id, !isDisabled)}
           >
