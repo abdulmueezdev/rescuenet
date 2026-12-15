@@ -13,16 +13,16 @@ Baseline date 2026-12-15. All tests initially NOT RUN except static snapshot che
 | PT-N05c | allow DNS/HTTP/email/ops FTP; deny staff FTP/other server access, expected ACL hits | positive + negative ACL outputs |
 | PT-N06 | disable H uplink and F uplink separately, observe backup then restore; core failure not recoverable | traceroute, route, timing, before/after |
 | API-A01/A02 | valid incident, invalid inputs, scoring boundaries, reasons, deterministic seed | pytest unit + integration (verified M02-A/M02-B) |
-| API-A03 | M03-A + M03-A-R1 pure routing/failover/ACL-tuple/switch-rejection/exhaustive `27x26` invariants (`test_network_model.py`) + session overlay/trace/provenance API (`test_network_api.py`); delivery/retry/ACK integration remains M03-B | 105 API tests passed on PostgreSQL 16.16; delivery pending M03-B |
-| API-A04 | shortage partial response; simultaneous requests cannot exceed capacity, duplicate idempotency key one allocation | PostgreSQL transaction tests (verified M02-B) |
-| API-A05 | invalid transitions 409, resolve/cancel release once, terminal repeat no extra capacity, history persisted | integration test (verified M02-B) |
-| API-A06 | reproducible seed and steps, reset affects own session only (including topology overrides and revision), replay/trace `REPEATABLE READ, READ ONLY` snapshot consistency & zero writes | unit + PostgreSQL `threading.Event` concurrency + DB E2E |
-| SEC-01 | session A cannot access/mutate B incident, topology overrides or analytics; invalid CSRF/origin on POST/PATCH/trace rejected; safe canonical route IDs (`404` on escaped/oversized params); quota 429 & rollover | integration + E2E (105 API tests + DB E2E) |
+| API-A03 | M03-A/R1 pure routing/failover/ACL-tuple/switch-rejection/exhaustive `27x26` invariants + M03-B modeled ICMP delivery (`delivered`/`unreachable`/controlled `blocked`), max 5 retries, return-path ack & persisted traces (`test_dispatch_m03b.py`, `test_contract.py`) | **111 API tests** passed on PostgreSQL 16.16 (zero-SQL public dispatch journey + DB Playwright) |
+| API-A04 | shortage partial response; current-network-unreachable allocation gating; simultaneous `Barrier(2)` requests cannot exceed capacity, duplicate idempotency key one allocation | PostgreSQL transaction tests (`test_lifecycle.py` + `test_dispatch_m03b.py` Scenarios F/G) |
+| API-A05 | invalid transitions 409, resolve/cancel release once, terminal repeat no extra capacity, active unit preservation across network failure, history persisted | integration test (`test_lifecycle.py` + `test_dispatch_m03b.py`) |
+| API-A06 | reproducible seed and steps, reset affects own session only (including topology overrides and revision), replay/trace/analytics `REPEATABLE READ, READ ONLY` snapshot consistency & zero writes | unit + PostgreSQL `threading.Event` / `Barrier` concurrency + DB E2E |
+| SEC-01 | session A cannot access/mutate B incident, notification retry/ack, topology overrides or analytics; invalid CSRF/origin on POST/PATCH/trace rejected; safe canonical route IDs; quota/attempt exhaustion recovery & rollover | integration + E2E (111 API tests + DB E2E) |
 | SEC-02 | invalid types, SQL injection text, XSS payload displayed as text, secret scan, no raw .pkt/XML exposed | automated scans and tests |
 | UI-U01 | report form → classified details → dispatch → acknowledge → allocate → respond → resolve; metrics update | Playwright browser assertions/network |
 | UI-U02 | graph matches data, select device/link, fail/restore, unreachable/core case | unit + Playwright |
 | UI-U03 | each lab step previous/next, pause/replay, terminal result matches trace, reduced motion static | Vitest and Playwright |
-| UI-U04 | analytics filters, denominator/units, no-data state, compare DB fixtures | integration + browser |
+| UI-U04 | analytics API contract (`GET /api/v1/analytics` filters, denominators/units, `null` empty-cohort averages, DB SQL aggregation parity); M04 frontend charts/tables pending | Backend + DB Playwright verified (`111 API + DB E2E`); frontend UI pending M04 |
 | UI-U05 | mobile 360/768 desktop 1440, keyboard-only, focus, labels, reduced motion, no console errors | screenshots + axe + manual checks |
 | OPS-D01 | frontend preview → API readiness → new session → persist incident across reload/restart; exact origin/secret scope | preview URL + smoke output |
 | OPS-D02 | all P0 passed, docs and PR SHA match, fresh setup, viva scenario complete | PR/CI evidence and release checklist |

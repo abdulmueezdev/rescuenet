@@ -1,6 +1,6 @@
 {
   "openapi": "3.1.0",
-  "info": {"title": "RescueNet educational simulator", "version": "1.2.0"},
+  "info": {"title": "RescueNet educational simulator", "version": "1.3.0"},
   "servers": [{"url": "/api/v1"}],
   "paths": {
     "/health": {
@@ -648,6 +648,49 @@
     },
     "/incidents/{id}/dispatch": {"post": {"operationId": "dispatchIncident","security": [{"DemoCookie": []}],"responses": {"200": {"description": "dispatchIncident","content": {"application/json": {"schema": {"type": "object","additionalProperties": false,"required": ["data","meta"],"properties": {"data": {"$ref": "#/components/schemas/DispatchResult"},"meta": {"type": "object","additionalProperties": false,"required": ["request_id","source"],"properties": {"request_id": {"type": "string","format": "uuid"},"source": {"const": "educational_simulation"}}}}}}}},"default": {"description": "Request failed","content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}}},"requestBody": {"required": true,"content": {"application/json": {"schema": {"$ref": "#/components/schemas/VersionedCommand"}}}},"parameters": [{"name": "Origin","in": "header","required": true,"schema": {"type": "string","format": "uri"}},{"name": "Idempotency-Key","in": "header","required": true,"schema": {"type": "string","pattern": "^[A-Za-z0-9._:-]{1,128}$"}},{"name": "X-CSRF-Token","in": "header","required": true,"schema": {"type": "string","pattern": "^[a-f0-9]{64}$"}},{"name": "id","in": "path","required": true,"schema": {"type": "string","format": "uuid"}}]}},
     "/incidents/{id}/notifications/{nid}/ack": {"post": {"operationId": "acknowledgeNotification","security": [{"DemoCookie": []}],"responses": {"200": {"description": "acknowledgeNotification","content": {"application/json": {"schema": {"type": "object","additionalProperties": false,"required": ["data","meta"],"properties": {"data": {"$ref": "#/components/schemas/AckResult"},"meta": {"type": "object","additionalProperties": false,"required": ["request_id","source"],"properties": {"request_id": {"type": "string","format": "uuid"},"source": {"const": "educational_simulation"}}}}}}}},"default": {"description": "Request failed","content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}}},"requestBody": {"required": true,"content": {"application/json": {"schema": {"$ref": "#/components/schemas/VersionedCommand"}}}},"parameters": [{"name": "Origin","in": "header","required": true,"schema": {"type": "string","format": "uri"}},{"name": "Idempotency-Key","in": "header","required": true,"schema": {"type": "string","pattern": "^[A-Za-z0-9._:-]{1,128}$"}},{"name": "X-CSRF-Token","in": "header","required": true,"schema": {"type": "string","pattern": "^[a-f0-9]{64}$"}},{"name": "id","in": "path","required": true,"schema": {"type": "string","format": "uuid"}},{"name": "nid","in": "path","required": true,"schema": {"type": "string","format": "uuid"}}]}},
+    "/incidents/{id}/notifications/{nid}/retry": {"post": {"operationId": "retryNotification","security": [{"DemoCookie": []}],"responses": {"200": {"description": "retryNotification","content": {"application/json": {"schema": {"type": "object","additionalProperties": false,"required": ["data","meta"],"properties": {"data": {"$ref": "#/components/schemas/RetryResult"},"meta": {"type": "object","additionalProperties": false,"required": ["request_id","source"],"properties": {"request_id": {"type": "string","format": "uuid"},"source": {"const": "educational_simulation"}}}}}}}},"default": {"description": "Request failed","content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}}},"requestBody": {"required": true,"content": {"application/json": {"schema": {"$ref": "#/components/schemas/VersionedCommand"}}}},"parameters": [{"name": "Origin","in": "header","required": true,"schema": {"type": "string","format": "uri"}},{"name": "Idempotency-Key","in": "header","required": true,"schema": {"type": "string","pattern": "^[A-Za-z0-9._:-]{1,128}$"}},{"name": "X-CSRF-Token","in": "header","required": true,"schema": {"type": "string","pattern": "^[a-f0-9]{64}$"}},{"name": "id","in": "path","required": true,"schema": {"type": "string","format": "uuid"}},{"name": "nid","in": "path","required": true,"schema": {"type": "string","format": "uuid"}}]}},
+    "/analytics": {
+      "get": {
+        "operationId": "analytics",
+        "security": [{"DemoCookie": []}],
+        "responses": {
+          "200": {
+            "description": "analytics",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["data", "meta"],
+                  "properties": {
+                    "data": {"$ref": "#/components/schemas/Analytics"},
+                    "meta": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": ["request_id", "source"],
+                      "properties": {
+                        "request_id": {"type": "string", "format": "uuid"},
+                        "source": {"const": "educational_simulation"}
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Request failed",
+            "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+          }
+        },
+        "parameters": [
+          {"name": "from", "in": "query", "required": false, "schema": {"type": "string", "format": "date-time"}},
+          {"name": "to", "in": "query", "required": false, "schema": {"type": "string", "format": "date-time"}},
+          {"name": "type", "in": "query", "required": false, "schema": {"enum": ["medical", "fire", "security", "disaster"]}},
+          {"name": "status", "in": "query", "required": false, "schema": {"enum": ["reported", "classified", "dispatching", "responding", "resolved", "cancelled"]}}
+        ]
+      }
+    },
     "/incidents/{id}/transition": {"post": {"operationId": "transitionIncident","security": [{"DemoCookie": []}],"responses": {"200": {"description": "transitionIncident","content": {"application/json": {"schema": {"type": "object","additionalProperties": false,"required": ["data","meta"],"properties": {"data": {"$ref": "#/components/schemas/Detail"},"meta": {"type": "object","additionalProperties": false,"required": ["request_id","source"],"properties": {"request_id": {"type": "string","format": "uuid"},"source": {"const": "educational_simulation"}}}}}}}},"default": {"description": "Request failed","content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}}},"requestBody": {"required": true,"content": {"application/json": {"schema": {"$ref": "#/components/schemas/TransitionCommand"}}}},"parameters": [{"name": "Origin","in": "header","required": true,"schema": {"type": "string","format": "uri"}},{"name": "Idempotency-Key","in": "header","required": true,"schema": {"type": "string","pattern": "^[A-Za-z0-9._:-]{1,128}$"}},{"name": "X-CSRF-Token","in": "header","required": true,"schema": {"type": "string","pattern": "^[a-f0-9]{64}$"}},{"name": "id","in": "path","required": true,"schema": {"type": "string","format": "uuid"}}]}},
     "/simulation/step": {"post": {"operationId": "advanceSimulation","security": [{"DemoCookie": []}],"responses": {"200": {"description": "advanceSimulation","content": {"application/json": {"schema": {"type": "object","additionalProperties": false,"required": ["data","meta"],"properties": {"data": {"$ref": "#/components/schemas/StepResult"},"meta": {"type": "object","additionalProperties": false,"required": ["request_id","source"],"properties": {"request_id": {"type": "string","format": "uuid"},"source": {"const": "educational_simulation"}}}}}}}},"default": {"description": "Request failed","content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}}},"requestBody": {"required": true,"content": {"application/json": {"schema": {"$ref": "#/components/schemas/StepCommand"}}}},"parameters": [{"name": "Origin","in": "header","required": true,"schema": {"type": "string","format": "uri"}},{"name": "Idempotency-Key","in": "header","required": true,"schema": {"type": "string","pattern": "^[A-Za-z0-9._:-]{1,128}$"}},{"name": "X-CSRF-Token","in": "header","required": true,"schema": {"type": "string","pattern": "^[a-f0-9]{64}$"}}]}},
     "/events": {
@@ -854,6 +897,130 @@
         "propertyNames": {"enum": ["ambulance", "fire_engine", "patrol", "rescue_team"]},
         "additionalProperties": {"type": "integer", "minimum": 1, "maximum": 2}
       },
+      "NotificationTrace": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "notification_id",
+          "incident_id",
+          "department_id",
+          "attempt_number",
+          "origin",
+          "destination",
+          "proxy_protocol",
+          "proxy_note",
+          "topology_revision",
+          "outcome",
+          "model_outcome",
+          "reason",
+          "logical_path",
+          "physical_nodes",
+          "physical_links",
+          "route_cost",
+          "cost_breakdown",
+          "path_class",
+          "uses_backup",
+          "snapshot_provenance",
+          "model_provenance",
+          "simulated_s",
+          "recorded_at"
+        ],
+        "properties": {
+          "notification_id": {"type": "string", "format": "uuid"},
+          "incident_id": {"type": "string", "format": "uuid"},
+          "department_id": {"enum": ["hospital", "police", "fire", "rescue"]},
+          "attempt_number": {"type": "integer", "minimum": 1, "maximum": 5},
+          "origin": {"type": "string"},
+          "destination": {"type": "string"},
+          "proxy_protocol": {"const": "icmp"},
+          "proxy_note": {"type": "string"},
+          "topology_revision": {"type": "integer", "minimum": 0},
+          "outcome": {"enum": ["delivered", "unreachable", "blocked"]},
+          "model_outcome": {"enum": ["permitted", "unreachable", "blocked_by_acl", "unsupported"]},
+          "reason": {"type": "string"},
+          "logical_path": {"type": "array", "items": {"type": "string"}},
+          "physical_nodes": {"type": "array", "items": {"type": "string"}},
+          "physical_links": {"type": "array", "items": {"type": "string"}},
+          "route_cost": {"anyOf": [{"type": "integer", "minimum": 0}, {"type": "null"}]},
+          "cost_breakdown": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["observed_config_cost", "illustrative_model_cost"],
+            "properties": {
+              "observed_config_cost": {"type": "integer", "minimum": 0},
+              "illustrative_model_cost": {"type": "integer", "minimum": 0}
+            }
+          },
+          "path_class": {"enum": ["primary", "backup", "local", "none"]},
+          "uses_backup": {"type": "boolean"},
+          "snapshot_provenance": {"$ref": "#/components/schemas/SnapshotProvenance"},
+          "model_provenance": {"$ref": "#/components/schemas/ModelProvenance"},
+          "simulated_s": {"type": "integer", "minimum": 0},
+          "recorded_at": {"type": "string", "format": "date-time"}
+        }
+      },
+      "AckTrace": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "origin",
+          "destination",
+          "proxy_protocol",
+          "proxy_note",
+          "topology_revision",
+          "outcome",
+          "logical_path",
+          "physical_nodes",
+          "physical_links",
+          "route_cost",
+          "path_class",
+          "uses_backup",
+          "simulated_s",
+          "recorded_at"
+        ],
+        "properties": {
+          "origin": {"type": "string"},
+          "destination": {"type": "string"},
+          "proxy_protocol": {"const": "icmp"},
+          "proxy_note": {"type": "string"},
+          "topology_revision": {"type": "integer", "minimum": 0},
+          "outcome": {"const": "permitted"},
+          "logical_path": {"type": "array", "items": {"type": "string"}},
+          "physical_nodes": {"type": "array", "items": {"type": "string"}},
+          "physical_links": {"type": "array", "items": {"type": "string"}},
+          "route_cost": {"type": "integer", "minimum": 0},
+          "path_class": {"enum": ["primary", "backup", "local"]},
+          "uses_backup": {"type": "boolean"},
+          "simulated_s": {"type": "integer", "minimum": 0},
+          "recorded_at": {"type": "string", "format": "date-time"}
+        }
+      },
+      "DeliveryAttemptSummary": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "notification_id",
+          "department_id",
+          "attempt_number",
+          "status",
+          "reason",
+          "topology_revision",
+          "route_cost",
+          "uses_backup",
+          "path_trace"
+        ],
+        "properties": {
+          "notification_id": {"type": "string", "format": "uuid"},
+          "department_id": {"enum": ["hospital", "police", "fire", "rescue"]},
+          "attempt_number": {"type": "integer", "minimum": 1, "maximum": 5},
+          "status": {"enum": ["delivered", "unreachable", "blocked"]},
+          "reason": {"type": "string"},
+          "topology_revision": {"type": "integer", "minimum": 0},
+          "route_cost": {"anyOf": [{"type": "integer", "minimum": 0}, {"type": "null"}]},
+          "uses_backup": {"type": "boolean"},
+          "path_trace": {"$ref": "#/components/schemas/NotificationTrace"}
+        }
+      },
       "Notification": {
         "type": "object",
         "additionalProperties": false,
@@ -865,6 +1032,7 @@
           "attempt_count",
           "required_resources",
           "path_trace",
+          "ack_trace",
           "created_at",
           "updated_at"
         ],
@@ -873,9 +1041,10 @@
           "incident_id": {"type": "string", "format": "uuid"},
           "department_id": {"enum": ["hospital", "police", "fire", "rescue"]},
           "status": {"enum": ["pending", "delivered", "acknowledged", "blocked", "unreachable"]},
-          "attempt_count": {"type": "integer", "minimum": 0},
+          "attempt_count": {"type": "integer", "minimum": 0, "maximum": 5},
           "required_resources": {"$ref": "#/components/schemas/Resources"},
-          "path_trace": {"anyOf": [{"type": "object"}, {"type": "null"}]},
+          "path_trace": {"anyOf": [{"$ref": "#/components/schemas/NotificationTrace"}, {"type": "null"}]},
+          "ack_trace": {"anyOf": [{"$ref": "#/components/schemas/AckTrace"}, {"type": "null"}]},
           "created_at": {"type": "string", "format": "date-time"},
           "updated_at": {"type": "string", "format": "date-time"}
         }
@@ -940,6 +1109,8 @@
               }
             }
           },
+          {"$ref": "#/components/schemas/NotificationAttemptEvent"},
+          {"$ref": "#/components/schemas/NotificationAcknowledgedEvent"},
           {"$ref": "#/components/schemas/ActivityEvent"}
         ]
       },
@@ -1041,7 +1212,7 @@
           "created_at": {"type": "string", "format": "date-time"},
           "updated_at": {"type": "string", "format": "date-time"},
           "notifications": {"type": "array", "items": {"$ref": "#/components/schemas/Notification"}, "minItems": 1, "maxItems": 4},
-          "timeline": {"type": "array", "items": {"$ref": "#/components/schemas/Event"}, "minItems": 2, "maxItems": 1000},
+          "timeline": {"type": "array", "items": {"$ref": "#/components/schemas/Event"}, "minItems": 2, "maxItems": 1500},
           "allocations": {"type": "array", "items": {"$ref": "#/components/schemas/Allocation"}, "maxItems": 4}
         }
       },
@@ -1067,11 +1238,241 @@
       "TransitionCommand": {"type": "object","additionalProperties": false,"required": ["expected_version","target"],"properties": {"expected_version": {"type": "integer","minimum": 0},"target": {"enum": ["responding","resolved","cancelled"]}}},
       "StepCommand": {"type": "object","additionalProperties": false,"required": ["expected_version","seconds"],"properties": {"expected_version": {"type": "integer","minimum": 0},"seconds": {"type": "integer","minimum": 1,"maximum": 60}}},
       "Allocation": {"type": "object","additionalProperties": false,"required": ["id","incident_id","department_id","resource_kind","units","status","created_at","released_at"],"properties": {"id": {"type": "string","format": "uuid"},"incident_id": {"type": "string","format": "uuid"},"department_id": {"enum": ["hospital","police","fire","rescue"]},"resource_kind": {"enum": ["ambulance","patrol","fire_engine","rescue_team"]},"units": {"type": "integer","minimum": 1,"maximum": 2},"status": {"enum": ["active","released"]},"created_at": {"type": "string","format": "date-time"},"released_at": {"anyOf": [{"type": "string","format": "date-time"},{"type": "null"}]}}},
-      "ResourceOutcome": {"type": "object","additionalProperties": false,"required": ["department_id","resource_kind","required_units","previously_allocated_units","newly_allocated_units","outstanding_units","shortage_reason"],"properties": {"department_id": {"enum": ["hospital","police","fire","rescue"]},"resource_kind": {"enum": ["ambulance","patrol","fire_engine","rescue_team"]},"required_units": {"type": "integer","minimum": 1,"maximum": 2},"previously_allocated_units": {"type": "integer","minimum": 0,"maximum": 2},"newly_allocated_units": {"type": "integer","minimum": 0,"maximum": 2},"outstanding_units": {"type": "integer","minimum": 0,"maximum": 2},"shortage_reason": {"anyOf": [{"enum": ["insufficient_capacity","notification_pending","notification_not_acknowledged","notification_blocked","notification_unreachable","notification_not_eligible"]},{"type": "null"}]}}},
-      "DispatchResult": {"type": "object","additionalProperties": false,"required": ["id","status","version","resources"],"properties": {"id": {"type": "string","format": "uuid"},"status": {"const": "dispatching"},"version": {"type": "integer","minimum": 2},"resources": {"type": "array","items": {"$ref": "#/components/schemas/ResourceOutcome"},"minItems": 1,"maxItems": 4}}},
-      "AckResult": {"type": "object","additionalProperties": false,"required": ["id","incident_id","status","incident_version"],"properties": {"id": {"type": "string","format": "uuid"},"incident_id": {"type": "string","format": "uuid"},"status": {"const": "acknowledged"},"incident_version": {"type": "integer","minimum": 2}}},
+      "ResourceOutcome": {"type": "object","additionalProperties": false,"required": ["department_id","resource_kind","required_units","previously_allocated_units","newly_allocated_units","outstanding_units","shortage_reason"],"properties": {"department_id": {"enum": ["hospital","police","fire","rescue"]},"resource_kind": {"enum": ["ambulance","patrol","fire_engine","rescue_team"]},"required_units": {"type": "integer","minimum": 1,"maximum": 2},"previously_allocated_units": {"type": "integer","minimum": 0,"maximum": 2},"newly_allocated_units": {"type": "integer","minimum": 0,"maximum": 2},"outstanding_units": {"type": "integer","minimum": 0,"maximum": 2},"shortage_reason": {"anyOf": [{"enum": ["insufficient_capacity","notification_pending","notification_not_acknowledged","notification_blocked","notification_unreachable","current_network_unreachable","notification_not_eligible"]},{"type": "null"}]}}},
+      "DispatchResult": {"type": "object","additionalProperties": false,"required": ["id","status","version","topology_revision","delivery_attempts","resources"],"properties": {"id": {"type": "string","format": "uuid"},"status": {"const": "dispatching"},"version": {"type": "integer","minimum": 2},"topology_revision": {"type": "integer","minimum": 0},"delivery_attempts": {"type": "array","items": {"$ref": "#/components/schemas/DeliveryAttemptSummary"},"maxItems": 4},"resources": {"type": "array","items": {"$ref": "#/components/schemas/ResourceOutcome"},"minItems": 1,"maxItems": 4}}},
+      "RetryResult": {"type": "object","additionalProperties": false,"required": ["id","incident_id","department_id","status","attempt_count","max_attempts","incident_version","topology_revision","reason","path_trace","event_seq"],"properties": {"id": {"type": "string","format": "uuid"},"incident_id": {"type": "string","format": "uuid"},"department_id": {"enum": ["hospital","police","fire","rescue"]},"status": {"enum": ["delivered","unreachable","blocked"]},"attempt_count": {"type": "integer","minimum": 1,"maximum": 5},"max_attempts": {"const": 5},"incident_version": {"type": "integer","minimum": 2},"topology_revision": {"type": "integer","minimum": 0},"reason": {"type": "string"},"path_trace": {"$ref": "#/components/schemas/NotificationTrace"},"event_seq": {"type": "integer","minimum": 1}}},
+      "AckResult": {"type": "object","additionalProperties": false,"required": ["id","incident_id","status","incident_version","topology_revision","ack_trace"],"properties": {"id": {"type": "string","format": "uuid"},"incident_id": {"type": "string","format": "uuid"},"status": {"const": "acknowledged"},"incident_version": {"type": "integer","minimum": 2},"topology_revision": {"type": "integer","minimum": 0},"ack_trace": {"$ref": "#/components/schemas/AckTrace"}}},
       "StepResult": {"type": "object","additionalProperties": false,"required": ["version","sim_time_s","event_seq"],"properties": {"version": {"type": "integer","minimum": 0},"sim_time_s": {"type": "integer","minimum": 1},"event_seq": {"type": "integer","minimum": 1}}},
-      "ActivityEvent": {"type": "object","additionalProperties": false,"required": ["id","incident_id","event_seq","simulated_s","created_at","event_type","payload"],"properties": {"id": {"type": "string","format": "uuid"},"incident_id": {"anyOf": [{"type": "string","format": "uuid"},{"type": "null"}]},"event_seq": {"type": "integer","minimum": 1},"simulated_s": {"type": "integer","minimum": 0},"created_at": {"type": "string","format": "date-time"},"event_type": {"enum": ["incident_dispatching","dispatch_evaluated","notification_acknowledged","allocation_created","incident_responding","allocation_released","incident_resolved","incident_cancelled","simulation_advanced","topology_link_disabled","topology_link_restored"]},"payload": {"type": "object","maxProperties": 4,"propertyNames": {"enum": ["status","version","notification_id","allocation_id","department_id","resource_kind","units","released_allocations","seconds","sim_time_s","link_id","disabled","topology_revision"]},"additionalProperties": {"oneOf": [{"type": "string","maxLength": 36},{"type": "integer","minimum": 0},{"type": "boolean"}]}}}},
+      "NotificationAttemptEvent": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "incident_id", "event_seq", "simulated_s", "created_at", "event_type", "payload"],
+        "properties": {
+          "id": {"type": "string", "format": "uuid"},
+          "incident_id": {"type": "string", "format": "uuid"},
+          "event_seq": {"type": "integer", "minimum": 1},
+          "simulated_s": {"type": "integer", "minimum": 0},
+          "created_at": {"type": "string", "format": "date-time"},
+          "event_type": {"const": "notification_delivery_attempted"},
+          "payload": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "notification_id",
+              "department_id",
+              "attempt_number",
+              "origin",
+              "destination",
+              "topology_revision",
+              "outcome",
+              "reason",
+              "logical_path",
+              "physical_links",
+              "route_cost",
+              "path_class",
+              "uses_backup"
+            ],
+            "properties": {
+              "notification_id": {"type": "string", "format": "uuid"},
+              "department_id": {"enum": ["hospital", "police", "fire", "rescue"]},
+              "attempt_number": {"type": "integer", "minimum": 1, "maximum": 5},
+              "origin": {"type": "string"},
+              "destination": {"type": "string"},
+              "topology_revision": {"type": "integer", "minimum": 0},
+              "outcome": {"enum": ["delivered", "unreachable", "blocked"]},
+              "reason": {"type": "string", "maxLength": 160},
+              "logical_path": {"type": "array", "items": {"type": "string"}},
+              "physical_links": {"type": "array", "items": {"type": "string"}},
+              "route_cost": {"anyOf": [{"type": "integer", "minimum": 0}, {"type": "null"}]},
+              "path_class": {"enum": ["primary", "backup", "local", "none"]},
+              "uses_backup": {"type": "boolean"}
+            }
+          }
+        }
+      },
+      "NotificationAcknowledgedEvent": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "incident_id", "event_seq", "simulated_s", "created_at", "event_type", "payload"],
+        "properties": {
+          "id": {"type": "string", "format": "uuid"},
+          "incident_id": {"type": "string", "format": "uuid"},
+          "event_seq": {"type": "integer", "minimum": 1},
+          "simulated_s": {"type": "integer", "minimum": 0},
+          "created_at": {"type": "string", "format": "date-time"},
+          "event_type": {"const": "notification_acknowledged"},
+          "payload": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "notification_id",
+              "department_id",
+              "version",
+              "topology_revision",
+              "physical_links",
+              "route_cost",
+              "uses_backup"
+            ],
+            "properties": {
+              "notification_id": {"type": "string", "format": "uuid"},
+              "department_id": {"enum": ["hospital", "police", "fire", "rescue"]},
+              "version": {"type": "integer", "minimum": 2},
+              "topology_revision": {"type": "integer", "minimum": 0},
+              "physical_links": {"type": "array", "items": {"type": "string"}},
+              "route_cost": {"type": "integer", "minimum": 0},
+              "uses_backup": {"type": "boolean"}
+            }
+          }
+        }
+      },
+      "ActivityEvent": {"type": "object","additionalProperties": false,"required": ["id","incident_id","event_seq","simulated_s","created_at","event_type","payload"],"properties": {"id": {"type": "string","format": "uuid"},"incident_id": {"anyOf": [{"type": "string","format": "uuid"},{"type": "null"}]},"event_seq": {"type": "integer","minimum": 1},"simulated_s": {"type": "integer","minimum": 0},"created_at": {"type": "string","format": "date-time"},"event_type": {"enum": ["incident_dispatching","dispatch_evaluated","allocation_created","incident_responding","allocation_released","incident_resolved","incident_cancelled","simulation_advanced","topology_link_disabled","topology_link_restored"]},"payload": {"type": "object","maxProperties": 4,"propertyNames": {"enum": ["status","version","notification_id","allocation_id","department_id","resource_kind","units","released_allocations","seconds","sim_time_s","link_id","disabled","topology_revision"]},"additionalProperties": {"oneOf": [{"type": "string","maxLength": 36},{"type": "integer","minimum": 0},{"type": "boolean"}]}}}},
+      "Analytics": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "filters",
+          "metric_scopes",
+          "incidents",
+          "notifications",
+          "delivery_attempts",
+          "response_time",
+          "departments",
+          "topology_revision",
+          "sim_time_s",
+          "as_of",
+          "source",
+          "runtime_verified"
+        ],
+        "properties": {
+          "filters": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["from", "to", "type", "status"],
+            "properties": {
+              "from": {"anyOf": [{"type": "string", "format": "date-time"}, {"type": "null"}]},
+              "to": {"anyOf": [{"type": "string", "format": "date-time"}, {"type": "null"}]},
+              "type": {"anyOf": [{"enum": ["medical", "fire", "security", "disaster"]}, {"type": "null"}]},
+              "status": {"anyOf": [{"enum": ["reported", "classified", "dispatching", "responding", "resolved", "cancelled"]}, {"type": "null"}]}
+            }
+          },
+          "metric_scopes": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["incidents", "notifications", "delivery_attempts", "response_time", "departments"],
+            "properties": {
+              "incidents": {"const": "filtered_incident_cohort"},
+              "notifications": {"const": "filtered_incident_cohort"},
+              "delivery_attempts": {"const": "filtered_incident_cohort"},
+              "response_time": {"const": "filtered_incident_cohort"},
+              "departments": {"const": "current_session_state"}
+            }
+          },
+          "incidents": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["total", "resolved_count", "cancelled_count", "by_status", "by_severity", "by_type"],
+            "properties": {
+              "total": {"type": "integer", "minimum": 0},
+              "resolved_count": {"type": "integer", "minimum": 0},
+              "cancelled_count": {"type": "integer", "minimum": 0},
+              "by_status": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["reported", "classified", "dispatching", "responding", "resolved", "cancelled"],
+                "properties": {
+                  "reported": {"type": "integer", "minimum": 0},
+                  "classified": {"type": "integer", "minimum": 0},
+                  "dispatching": {"type": "integer", "minimum": 0},
+                  "responding": {"type": "integer", "minimum": 0},
+                  "resolved": {"type": "integer", "minimum": 0},
+                  "cancelled": {"type": "integer", "minimum": 0}
+                }
+              },
+              "by_severity": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["low", "medium", "high", "critical"],
+                "properties": {
+                  "low": {"type": "integer", "minimum": 0},
+                  "medium": {"type": "integer", "minimum": 0},
+                  "high": {"type": "integer", "minimum": 0},
+                  "critical": {"type": "integer", "minimum": 0}
+                }
+              },
+              "by_type": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["medical", "fire", "security", "disaster"],
+                "properties": {
+                  "medical": {"type": "integer", "minimum": 0},
+                  "fire": {"type": "integer", "minimum": 0},
+                  "security": {"type": "integer", "minimum": 0},
+                  "disaster": {"type": "integer", "minimum": 0}
+                }
+              }
+            }
+          },
+          "notifications": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["total", "by_status"],
+            "properties": {
+              "total": {"type": "integer", "minimum": 0},
+              "by_status": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["pending", "delivered", "blocked", "unreachable", "acknowledged"],
+                "properties": {
+                  "pending": {"type": "integer", "minimum": 0},
+                  "delivered": {"type": "integer", "minimum": 0},
+                  "blocked": {"type": "integer", "minimum": 0},
+                  "unreachable": {"type": "integer", "minimum": 0},
+                  "acknowledged": {"type": "integer", "minimum": 0}
+                }
+              }
+            }
+          },
+          "delivery_attempts": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["total", "succeeded", "failed", "unreachable", "blocked", "denominator", "success_rate", "failure_rate", "unit"],
+            "properties": {
+              "total": {"type": "integer", "minimum": 0},
+              "succeeded": {"type": "integer", "minimum": 0},
+              "failed": {"type": "integer", "minimum": 0},
+              "unreachable": {"type": "integer", "minimum": 0},
+              "blocked": {"type": "integer", "minimum": 0},
+              "denominator": {"type": "integer", "minimum": 0},
+              "success_rate": {"anyOf": [{"type": "number", "minimum": 0, "maximum": 1}, {"type": "null"}]},
+              "failure_rate": {"anyOf": [{"type": "number", "minimum": 0, "maximum": 1}, {"type": "null"}]},
+              "unit": {"const": "attempts"}
+            }
+          },
+          "response_time": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["average_sim_s", "included_count", "excluded_unresponded_count", "denominator", "unit"],
+            "properties": {
+              "average_sim_s": {"anyOf": [{"type": "number", "minimum": 0}, {"type": "null"}]},
+              "included_count": {"type": "integer", "minimum": 0},
+              "excluded_unresponded_count": {"type": "integer", "minimum": 0},
+              "denominator": {"type": "integer", "minimum": 0},
+              "unit": {"const": "simulated_seconds"}
+            }
+          },
+          "departments": {
+            "type": "array",
+            "items": {"$ref": "#/components/schemas/Department"},
+            "minItems": 4,
+            "maxItems": 4
+          },
+          "topology_revision": {"type": "integer", "minimum": 0},
+          "sim_time_s": {"type": "integer", "minimum": 0},
+          "as_of": {"type": "string", "format": "date-time"},
+          "source": {"const": "educational_simulation"},
+          "runtime_verified": {"const": false}
+        }
+      },
       "SnapshotProvenance": {
         "type": "object",
         "additionalProperties": false,

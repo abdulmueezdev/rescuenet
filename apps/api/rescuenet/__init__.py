@@ -6,6 +6,7 @@ from flask import Flask, jsonify, request
 from sqlalchemy.exc import SQLAlchemyError
 from werkzeug.exceptions import HTTPException
 
+from .analytics import analytics as analytics_api
 from .db import engine, transaction
 from .incidents import incidents as incident_api
 from .network import network as network_api
@@ -33,6 +34,7 @@ def create_app(snapshot_path=SNAPSHOT):
     app.register_blueprint(api)
     app.register_blueprint(incident_api)
     app.register_blueprint(network_api)
+    app.register_blueprint(analytics_api)
     try:
         snapshot = load_snapshot(snapshot_path)
     except OSError, ValueError, KeyError, TypeError:
@@ -47,7 +49,12 @@ def create_app(snapshot_path=SNAPSHOT):
     def query_params():
         if request.args and (
             request.method in ("POST", "PATCH")
-            or request.path not in ("/api/v1/events", "/api/v1/incidents")
+            or request.path
+            not in (
+                "/api/v1/events",
+                "/api/v1/incidents",
+                "/api/v1/analytics",
+            )
         ):
             raise Problem(400, "invalid_query", "Unexpected query parameters.")
 

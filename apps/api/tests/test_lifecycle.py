@@ -67,11 +67,19 @@ def test_pending_dispatch_and_full_lifecycle(start, owner):
     )
     assert pending_ack.status_code == 409
 
-    for row in notifications:
-        owner.execute(
-            "UPDATE notifications SET status='delivered' WHERE id=%s", (row["id"],)
-        )
-    version = 1
+    first_dispatch = post(
+        client,
+        session,
+        f"/incidents/{incident['id']}/dispatch",
+        {"expected_version": 1},
+        "dispatch-notify",
+    )
+    assert first_dispatch.status_code == 200
+    assert all(
+        item["newly_allocated_units"] == 0
+        for item in first_dispatch.json["data"]["resources"]
+    )
+    version = first_dispatch.json["data"]["version"]
     for row in notifications:
         response = acknowledge(client, session, incident["id"], row["id"], version)
         assert response.status_code == 200, response.json
@@ -695,6 +703,14 @@ def test_transaction_rolls_back_allocation_release_and_step(start, owner, monkey
     detail = client.get(BASE + f"/incidents/{incident['id']}").json["data"]
     assert detail["status"] == "classified" and detail["version"] == 2
     assert detail["allocations"] == []
+    assert {
+        n["department_id"]: (n["status"], n["attempt_count"])
+        for n in detail["notifications"]
+    } == {
+        "fire": ("acknowledged", 0),
+        "hospital": ("pending", 0),
+        "rescue": ("pending", 0),
+    }
     dispatched = post(
         client,
         session,

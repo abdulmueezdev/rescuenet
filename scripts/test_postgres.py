@@ -97,6 +97,11 @@ def provision(container, password):
                 (incident, session, Jsonb([{"reason": "fire", "points": 2}])),
             )
             upgrade.execute(
+                """INSERT INTO notifications(session_id,incident_id,department_id,required_resources)
+                   VALUES(%s,%s,'fire',%s)""",
+                (session, incident, Jsonb({"fire_engine": 2})),
+            )
+            upgrade.execute(
                 """INSERT INTO idempotency_keys(session_id,route,key,request_hash,status_code,response_json,expires_at)
                    VALUES(%s,'/api/v1/incidents','legacy',%s,201,%s,now()+interval '1 day')""",
                 (session, secrets.token_bytes(32), Jsonb({"data": {"legacy": True}})),

@@ -1,4 +1,4 @@
-# API and persistence contract | v1.1
+# API and persistence contract | v1.3
 
 All paths under `/api/v1` except public static frontend. JSON UTF-8; UTC ISO 8601 timestamps; UUIDs as strings, snake_case, enums lower-case in JSON. OpenAPI 3.1 generated/maintained by Codex and checked against tests. No raw credentials/packet exports. Session cookie is opaque random high-entropy, store SHA-256 of token server-side; DB primary IDs do not grant access. All mutable queries scoped to authenticated demo session.
 
@@ -9,7 +9,7 @@ All paths under `/api/v1` except public static frontend. JSON UTF-8; UTC ISO 860
 | departments | id PK stable `hospital/police/fire/rescue`, display_name, snapshot_router_id, operations_vlan; immutable seed reference |
 | resource_pools | session_id FK + department_id FK + resource_kind PK, capacity >=0; availability computed from active allocations; allocation transactions take sorted PostgreSQL advisory locks while pool definitions remain read-only to the runtime role |
 | incidents | id UUID PK, session_id FK, type/site enum, affected_count 0..100, booleans, description <=200, severity, score, score_breakdown JSONB, status, version, reported_sim_s, responded_sim_s nullable, resolved_sim_s nullable, created_at, updated_at; unique(session_id,id) |
-| notifications | id UUID PK, session_id, incident_id, department_id, status, required_resources JSONB, path_trace JSONB, attempt_count, timestamps; unique(session_id,incident_id,department_id) |
+| notifications | id UUID PK, session_id, incident_id, department_id, status, required_resources JSONB, path_trace JSONB (<=8192 bytes), attempt_count (0..5), ack_trace JSONB (<=4096 bytes), created_at, updated_at; unique(session_id,incident_id,department_id) |
 | allocations | id UUID PK, session_id, incident_id, department_id, resource_kind, units >0, status, released_at nullable; FKs to scoped incident and pool; partial unique active per incident/pool or single row increment under lock; no release twice |
 | events | id UUID PK, session_id, incident_id nullable, event_seq, event_type, payload JSONB (bounded schema), simulated_s, created_at; unique(session_id,event_seq); append-only except session cleanup/reset |
 | topology_overrides | session_id, link_id, disabled bool; PK(session_id,link_id), ID validated against snapshot |
@@ -38,9 +38,18 @@ The API now defines 19 operations in [OpenAPI](../apps/api/openapi.json) (versio
 - `GET /api/v1/departments` derives `reachability` (`modeled_reachable` / `modeled_unreachable`), `router_reachable`, `endpoint_reachable`, `representative_origin`, `representative_endpoint`, `route_cost`, `uses_backup`, and `reachability_source` from the active session overlay.
 - `POST /api/v1/session/reset` also deletes the caller's `topology_overrides` rows, increments `topology_revision` monotonically, and tombstones prior mutation receipts (`CTO-17`).
 
+## Implemented in M03-B
+
+The API now defines all **21 operations** in [OpenAPI](../apps/api/openapi.json) (version `1.3.0`, adding notification retry and analytics, migration `0003_notification_delivery`, and extended `notifications` runtime column grants for `path_trace`, `attempt_count`, and `ack_trace`):
+
+- `POST /api/v1/incidents/:id/dispatch` locks the session and incident notifications, runs `trace_packet()` directly (`HTTP -> <DeptEndpoint>`, `icmp` diagnostic proxy) for every `pending` notification without allocating yet (`delivered`, `unreachable`, `blocked`, or `422 unsupported_delivery_model`), persists `path_trace` and `attempt_count`, appends `notification_delivery_attempted` events, and allocates only acknowledged notifications whose department endpoint is currently reachable (`current_network_unreachable` shortage otherwise). Pre-checks total ordinary event capacity before any mutation.
+- `POST /api/v1/incidents/:id/notifications/:nid/retry` retries `blocked` or `unreachable` notifications on nonterminal `dispatching` incidents up to **5 total attempts** (`409 attempt_limit_reached` when exhausted) using current session overrides and revision, under full origin/CSRF/idempotency/version/quota guards.
+- `POST /api/v1/incidents/:id/notifications/:nid/ack` verifies reverse modeled return reachability (`<DeptEndpoint> -> HTTP`) before marking `acknowledged`, returning `409 ack_return_path_unavailable` on failure while preserving historical `delivered` status and `path_trace`, and saving bounded `ack_trace` separately on success.
+- `GET /api/v1/analytics` runs under `REPEATABLE READ, READ ONLY` with validated `from`/`to` (strict UTC ISO-8601), `type`, and `status` filters (`400 invalid_query` on malformed/duplicate params), returning SQL-aggregated `filtered_incident_cohort` counts, `delivery_attempts` (`denominator`, `null` rates at 0), `response_time` (`responded_sim_s - reported_sim_s`, `null` when empty, explicit included/excluded counts), and `current_session_state` (`departments`, `topology_revision`, `sim_time_s`, `as_of`).
+
 ## Target endpoint contract
 
-The table includes implemented operations and later milestones (`POST /labs/:lesson/trace` and `GET /analytics` remain planned, and M03-B will add notification delivery/retry integration).
+The table includes the 21 implemented operations plus future interactive labs (`POST /labs/:lesson/trace` remains planned for M05).
 Success envelope `{"data": ..., "meta":{"source":"educational_simulation","request_id":"..."}}`; errors `{"error":{"code":"...","message":"...","fields":{}},"request_id":"..."}`. Static snapshot uses `source:saved_packet_tracer_snapshot`, model output uses `source:educational_simulation`. Health has no secret details.
 
 | Method/path | Body/query | Result |
@@ -61,7 +70,8 @@ Success envelope `{"data": ..., "meta":{"source":"educational_simulation","reque
 | POST /incidents/generate | optional scenario or seed | 201 same contract; idempotency key |
 | GET /incidents/:id | — | full detail, timeline, notifications, allocations |
 | POST /incidents/:id/dispatch | expected_version | 200 dispatching state, eligible allocations and explicit shortages; repeat with fresh incident version |
-| POST /incidents/:id/notifications/:nid/ack | expected_version | 200 acknowledged notification |
+| POST /incidents/:id/notifications/:nid/ack | expected_version | 200 acknowledged notification + return `ack_trace` (or `409 ack_return_path_unavailable`) |
+| POST /incidents/:id/notifications/:nid/retry | expected_version | 200 retried delivery attempt (max 5 total attempts; `409 attempt_limit_reached`) |
 | POST /incidents/:id/transition | target (`responding`,`resolved`,`cancelled`),expected_version | 200 updated incident and resources |
 | POST /simulation/step | expected_version, integer seconds 1..60 | 200 bounded clock advancement and one newly recorded event |
 | GET /analytics | optional from/to UTC, type,status | aggregates, denominator, unit, as_of; empty data safe |
@@ -78,4 +88,4 @@ Score 2+2+3+2=9, critical. Required fire engines 2, rescue team 1, ambulance 1. 
 ```json
 {"data":{"id":"<uuid>","status":"classified","severity":"critical","score":9,"score_breakdown":[{"reason":"fire","points":2},{"reason":"affected_5_19","points":2},{"reason":"immediate_danger","points":3},{"reason":"hazard_active","points":2}],"version":1,"notifications":[{"department_id":"fire","status":"pending"},{"department_id":"rescue","status":"pending"},{"department_id":"hospital","status":"pending"}]},"meta":{"source":"educational_simulation","request_id":"<uuid>"}}
 ```
-Return complete DTOs in actual implementation; example abbreviated. Notifications remain pending until a modeled M03 delivery mechanism changes them. After acknowledgment, dispatch retry allocates outstanding demand. Client must invalidate related queries, display errors and handle version conflicts by refreshing rather than overwriting. No frontend-local authoritative resources or fake success responses.
+Return complete DTOs in actual implementation; example abbreviated. In M03-B, initial dispatch evaluates modeled reachability for pending notifications (`delivered`/`blocked`/`unreachable`); after return-path-verified acknowledgment, a subsequent dispatch allocates eligible demand unless current connectivity has failed (`current_network_unreachable`). Client must invalidate related queries, display errors and handle version conflicts by refreshing rather than overwriting. No frontend-local authoritative resources or fake success responses.

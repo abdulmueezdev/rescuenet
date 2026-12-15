@@ -410,20 +410,27 @@ def reset(conn, session, body):
     return session_data(row), 200
 
 
-@api.get("/departments")
-@scoped
-def departments(conn, session):
+def network_graph():
     net = current_app.extensions.get("network")
     if net is None:
         raise Problem(503, "snapshot_unavailable", "Saved topology unavailable.")
-    disabled = frozenset(
+    return net
+
+
+def disabled_links(conn, sid):
+    return [
         row["link_id"]
         for row in run(
             conn,
-            "SELECT link_id FROM topology_overrides WHERE session_id=:sid AND disabled",
-            sid=session["id"],
+            "SELECT link_id FROM topology_overrides WHERE session_id=:sid AND disabled ORDER BY link_id",
+            sid=sid,
         )
-    )
+    ]
+
+
+def department_states(conn, session):
+    net = network_graph()
+    disabled = frozenset(disabled_links(conn, session["id"]))
     reach = evaluate_departments(net, disabled, session["topology_revision"])
     rows = run(
         conn,
@@ -435,3 +442,9 @@ def departments(conn, session):
         sid=session["id"],
     )
     return [{**row, **reach[row["id"]]} for row in rows]
+
+
+@api.get("/departments")
+@scoped
+def departments(conn, session):
+    return department_states(conn, session)
