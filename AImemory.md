@@ -142,3 +142,10 @@ feat/m05-interactive-network-labs. Added task, read-only scoped network lesson h
 ### M05 · stacked [PR 7](https://github.com/abdulmueezdev/rescuenet/pull/7)
 
 Opened on feat/m05-interactive-network-labs at `4d851e9fc2876cadb4c8267f6971b1e79ee4a1b7`. Full local regression passed 146 API, 12 Vitest, 5 foundation and 13 database browser tests. Faster [initial CI](https://github.com/abdulmueezdev/rescuenet/actions/runs/49509709767) exposed CTO-34. Test harness fix `353923eec7f38a51be9cbe78c5c793df6ba4113e` isolates issuance without changing the limiter. Verified 60 creations and a 429 in the API database with independent 201 in the fresh browser copy. Ruff passed. Graphify refreshed to 865 nodes and 2425 edges. See M05, test plan and issue register. Verify final checks on the draft, then CTO review of both heads. No deployment.
+
+### M05-D Stage 6 · shared lab player · based on `2aeaf80`
+
+- Moved lesson step selection, progress, transport and keyboard guidance into a responsive toolbar above the shared diagram. Kept the existing lesson data, focus behavior, reduced-motion handling, mobile stacking and backend traces.
+- `desktop-review.spec.ts` passed across all six lessons and main routes at laptop size; `labs.spec.ts` focused keyboard/replay/reduced-motion and animation tests passed. The animation run measured p95 16.8 ms, and pause/resume/replay left simulation time unchanged. `npm run lint`, typecheck and production build passed.
+- Saved reviewed VLAN and OSPF 1366×768 and full-page images under `docs/evidence/m05-desktop/`. Removed a timing-sensitive second Pause click from the desktop screenshot sequence; the dedicated playback test verifies pause while the screenshot itself may outlast a short trace.
+- Graphify refreshed on the safe source allowlist (878 nodes, 2,441 edges); `Player()` and its `Diagram()` call path verified. No dependency, schema or topology changes. Continue with M05-D Stage 7 on the open draft [PR 7](https://github.com/abdulmueezdev/rescuenet/pull/7); no merge or deployment.

@@ -164,6 +164,50 @@ export function Player({
           </button>
         </div>
       )}
+      <div className="player-controls">
+        {steps.length > 1 && (
+          <fieldset className="step-strip" aria-label="Jump to a step">
+            {steps.map((item, i) => (
+              <button
+                key={item.id}
+                type="button"
+                aria-label={`Step ${i + 1}: ${item.title}`}
+                disabled={historical}
+                aria-current={i === cursor ? 'step' : undefined}
+                onClick={() => jump(i - cursor)}
+              >
+                {i + 1}
+              </button>
+            ))}
+          </fieldset>
+        )}
+        <div className="player-controls-main">
+          <div className="flex items-center gap-3">
+            <strong>
+              Step {cursor + 1} of {steps.length}
+            </strong>
+            <progress aria-label="Lesson progress" max={steps.length} value={cursor + 1} />
+          </div>
+          <div className="deck">
+            <button type="button" disabled={!cursor || historical} onClick={() => jump(-1)}>
+              Previous
+            </button>
+            <button type="button" className="primary" disabled={historical} onClick={toggle}>
+              {running ? 'Pause' : 'Play'}
+            </button>
+            <button type="button" disabled={last || historical} onClick={() => jump(1)}>
+              Next
+            </button>
+            <button type="button" disabled={historical} onClick={replay}>
+              Replay
+            </button>
+          </div>
+        </div>
+        <p className="meta-line player-controls-help">
+          {motion ? '' : 'Reduced motion · '}Focus playback for ← / → steps, Space to play or pause,
+          R to replay.
+        </p>
+      </div>
       <div className="studio">
         <div className="projection">
           <div ref={stage}>
@@ -185,48 +229,6 @@ export function Player({
               ))}
             </div>
           )}
-          <div className="transport">
-            {steps.length > 1 && (
-              <fieldset className="step-strip" aria-label="Jump to a step">
-                {steps.map((item, i) => (
-                  <button
-                    key={item.id}
-                    type="button"
-                    aria-label={`Step ${i + 1}: ${item.title}`}
-                    disabled={historical}
-                    aria-current={i === cursor ? 'step' : undefined}
-                    onClick={() => jump(i - cursor)}
-                  >
-                    {i + 1}
-                  </button>
-                ))}
-              </fieldset>
-            )}
-            <div className="flex items-center gap-3">
-              <strong>
-                Step {cursor + 1} of {steps.length}
-              </strong>
-              <progress aria-label="Lesson progress" max={steps.length} value={cursor + 1} />
-            </div>
-            <div className="deck">
-              <button type="button" disabled={!cursor || historical} onClick={() => jump(-1)}>
-                Previous
-              </button>
-              <button type="button" className="primary" disabled={historical} onClick={toggle}>
-                {running ? 'Pause' : 'Play'}
-              </button>
-              <button type="button" disabled={last || historical} onClick={() => jump(1)}>
-                Next
-              </button>
-              <button type="button" disabled={historical} onClick={replay}>
-                Replay
-              </button>
-            </div>
-            <p className="meta-line">
-              {motion ? '' : 'Reduced motion · '}Focus playback for ← / → steps, Space to play or
-              pause, R to replay.
-            </p>
-          </div>
           {algorithm && (
             <div className="distances">
               <h3>Tentative distances</h3>

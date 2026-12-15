@@ -40,9 +40,9 @@ Complete each stage, verify the actual browser view, capture evidence and commit
    - [x] Verify live primary (cost 1), backup via link-33 (cost 101), unreachable, and restored primary routes against disposable PostgreSQL state. Confirm historical/current trace labels, link overlay revisions and route-highlighted playback.
    - [x] Capture the 1366×768 overview, inspector, primary, active playback, backup, unreachable and restored views plus full-page evidence in `docs/evidence/m05-desktop/`. Playwright confirms trace/failure panel placement and axe passes on the network states.
 6. **Shared lab experience** · scenario, diagram, explanation, packet fields, changes, controls and progress.
-   - [ ] Fit useful player controls on laptop height
-   - [ ] Verify pause/resume, replay, focus, keyboard, reduced motion
-   - [ ] Capture rendered playback
+   - [x] Fit useful player controls on laptop height; keep step selection, progress and transport above the diagram, with responsive stacking.
+   - [x] Verify pause/resume, replay, focus, keyboard and reduced motion across all six lessons; focused playback tests pass.
+   - [x] Capture VLAN and OSPF playback at 1366×768 and full page in `docs/evidence/m05-desktop/`; desktop review and axe pass.
 7. **Individual labs** · complete and capture every lesson in sequence.
    - [ ] VLAN switching
    - [ ] DHCP DORA

@@ -202,7 +202,6 @@ test('desktop review captures every main page at laptop scale', async ({ page },
   await page.getByRole('button', { name: 'Play', exact: true }).click()
   await expect(page.getByRole('button', { name: 'Pause' })).toBeVisible()
   await capture(page, info, '08-network-playback')
-  await page.getByRole('button', { name: 'Pause' }).click()
   await assertAxe(page)
 
   await page.getByRole('button', { name: 'Disable link-26 Hospital uplink' }).click()
@@ -238,8 +237,20 @@ test('desktop review captures every main page at laptop scale', async ({ page },
   await assertAxe(page)
   for (const slug of ['vlan', 'dhcp', 'dns-http', 'ftp-email', 'ospf', 'nat-acl']) {
     await page.goto(`/labs/${slug}`)
-    await expect(page.getByRole('region', { name: 'Trace playback' })).toContainText('Step 1 of')
-    await page.getByRole('region', { name: 'Trace playback' }).focus()
+    const player = page.getByRole('region', { name: 'Trace playback' })
+    await expect(player).toContainText('Step 1 of')
+    await expect(player.locator('.player-controls')).toBeVisible()
+    for (const label of ['Previous', 'Play', 'Next', 'Replay']) {
+      await expect(player.getByRole('button', { name: label, exact: true })).toBeVisible()
+    }
+    const controlsAndStage = await Promise.all([
+      player
+        .locator('.player-controls')
+        .evaluate((element) => element.getBoundingClientRect().bottom),
+      player.locator('.studio').evaluate((element) => element.getBoundingClientRect().top),
+    ])
+    expect(controlsAndStage[0]).toBeLessThanOrEqual(controlsAndStage[1])
+    await player.focus()
     await page.keyboard.press('ArrowRight')
     await capture(page, info, `lab-${slug}`)
     await assertAxe(page)
