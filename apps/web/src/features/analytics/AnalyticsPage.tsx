@@ -10,6 +10,7 @@ import {
   getAnalytics,
 } from '../../lib/api'
 import { formatRate, formatSimTime, formatUtc, utcDateRange } from '../../lib/format'
+import { buildAnalyticsCsv } from './csv'
 import { DepartmentStatusList } from '../departments/DepartmentStatusList'
 import { SessionBar } from '../session/SessionBar'
 import { sKey, useSession } from '../session/SessionContext'
@@ -68,6 +69,17 @@ function AnalyticsWorkspace() {
   }
 
   const data = analyticsQuery.data
+
+  function downloadCsv() {
+    if (!data) return
+    const blob = new Blob([buildAnalyticsCsv(data)], { type: 'text/csv;charset=utf-8' })
+    const url = URL.createObjectURL(blob)
+    const link = document.createElement('a')
+    link.href = url
+    link.download = 'rescuenet-analytics.csv'
+    link.click()
+    URL.revokeObjectURL(url)
+  }
 
   return (
     <div className="wrap analytics-workspace stack-lg tabular-nums">
@@ -142,6 +154,9 @@ function AnalyticsWorkspace() {
             </button>
             <button type="button" className="btn-sm" onClick={clearFilters}>
               Clear filters
+            </button>
+            <button type="button" className="btn-sm" disabled={!data} onClick={downloadCsv}>
+              Download analytics CSV
             </button>
           </div>
 

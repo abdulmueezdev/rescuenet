@@ -202,6 +202,14 @@ test('Journeys A, F, G, I and reset: complete visible emergency lifecycle, isola
   await page.getByRole('button', { name: 'Apply filters' }).click()
   await expect(page.getByText('Resolved: 1 · Cancelled: 0')).toBeVisible()
 
+  const csvDownloadPromise = page.waitForEvent('download')
+  await page.getByRole('button', { name: 'Download analytics CSV' }).click()
+  const csvDownload = await csvDownloadPromise
+  expect(csvDownload.suggestedFilename()).toBe('rescuenet-analytics.csv')
+  const analyticsCsv = await readDownload(csvDownload)
+  expect(analyticsCsv).toContain('provenance,runtime_verified,false')
+  expect(analyticsCsv).toContain('cohort,incidents_resolved,1')
+
   // Confirmed session reset via alertdialog
   await page.getByRole('button', { name: 'Reset session' }).click()
   const resetDialog = page.getByRole('alertdialog', { name: 'Reset demo session' })

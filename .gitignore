@@ -22,4 +22,5 @@ playwright-report/
 test-results/
 .vercel/
 .reticle/
+.rescuenet-local/
 graphify-out/
