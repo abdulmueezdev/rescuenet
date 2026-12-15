@@ -46,6 +46,13 @@ export const SEVERITY_LABELS: Record<string, string> = {
   critical: 'Critical',
 }
 
+export const INCIDENT_TYPE_LABELS: Record<string, string> = {
+  medical: 'Medical',
+  fire: 'Fire',
+  security: 'Security',
+  disaster: 'Disaster',
+}
+
 export const SCORE_REASON_LABELS: Record<string, string> = {
   medical: 'Medical emergency (+1)',
   security: 'Security incident (+1)',

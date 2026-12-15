@@ -20,6 +20,7 @@ import {
 } from '../../lib/api'
 import {
   DEPARTMENT_NAMES,
+  INCIDENT_TYPE_LABELS,
   SCENARIO_LABELS,
   SCORE_REASON_LABELS,
   SEVERITY_LABELS,
@@ -269,7 +270,8 @@ function IncidentDetailWorkspace({ incidentId }: { incidentId: string }) {
             changes.push(
               `Allocated ${r.newly_allocated_units} ${r.resource_kind.replaceAll('_', ' ')} to ${labelFor(DEPARTMENT_NAMES, r.department_id)}.`,
             )
-          } else if (r.shortage_reason) {
+          }
+          if (r.shortage_reason) {
             changes.push(
               `${labelFor(DEPARTMENT_NAMES, r.department_id)} shortage: ${r.shortage_reason.replaceAll('_', ' ')}.`,
             )
@@ -397,7 +399,7 @@ function IncidentDetailWorkspace({ incidentId }: { incidentId: string }) {
               )}
             </div>
             <h2 id="incident-summary-heading">
-              {labelFor(STATUS_LABELS, incident.type)} emergency at{' '}
+              {labelFor(INCIDENT_TYPE_LABELS, incident.type)} emergency at{' '}
               {labelFor(DEPARTMENT_NAMES, incident.site)}
             </h2>
             <p className="meta-line">

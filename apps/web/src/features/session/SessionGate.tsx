@@ -74,9 +74,11 @@ export function SessionGate({
           }
           requestId={error?.requestId}
           action={
-            <button type="button" className="primary" onClick={() => void ensureChecked()}>
-              Retry connection
-            </button>
+            <div className="flex flex-wrap gap-2">
+              <button type="button" className="primary" onClick={() => void ensureChecked()}>
+                Retry connection
+              </button>
+            </div>
           }
         />
       </section>

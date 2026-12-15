@@ -46,13 +46,21 @@ body {
   top: 4px;
   left: 4px;
   z-index: 30;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.skip:focus {
+  width: auto;
+  height: auto;
+  overflow: visible;
+  clip-path: none;
+  white-space: normal;
   padding: 12px;
   background: white;
   border: 1px solid black;
-  transform: translateY(-150%);
-}
-.skip:focus {
-  transform: none;
 }
 
 :focus-visible {
@@ -346,6 +354,7 @@ h3 {
 .stack-xs {
   display: flex;
   flex-direction: column;
+  align-items: flex-start;
   gap: 4px;
 }
 
@@ -732,7 +741,7 @@ h3 {
 /* Departments & Pools */
 .dept-status-list {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
   gap: 12px;
 }
 
@@ -748,6 +757,7 @@ h3 {
 
 .dept-status-head {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
   align-items: flex-start;
   gap: 8px;
@@ -755,6 +765,7 @@ h3 {
 
 .dept-status-title {
   display: flex;
+  flex: 1 1 170px;
   align-items: center;
   gap: 10px;
   min-width: 0;
@@ -818,8 +829,6 @@ h3 {
   display: flex;
   flex-direction: column;
   gap: 8px;
-  max-height: 420px;
-  overflow-y: auto;
 }
 
 .event-feed-item {
@@ -948,7 +957,7 @@ h3 {
 
 .notif-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 14px;
 }
 
@@ -1012,9 +1021,9 @@ h3 {
 .table-scroll {
   width: 100%;
   max-width: 100%;
-  overflow-x: auto;
   border: 1px solid black;
   border-radius: var(--radius-control);
+  overflow: hidden;
 }
 
 .data-table {
@@ -1036,11 +1045,51 @@ h3 {
   background: var(--color-sky-wash);
   border-bottom: 1px solid black;
   font-weight: 800;
-  white-space: nowrap;
 }
 
 .data-table tbody tr:last-child td {
   border-bottom: none;
+}
+
+@media (max-width: 960px) {
+  .data-table-responsive thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .data-table-responsive tbody {
+    display: flex;
+    flex-direction: column;
+  }
+  .data-table-responsive tr {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px 12px;
+    padding: 12px;
+    border-bottom: 1px solid black;
+  }
+  .data-table-responsive tr:last-child {
+    border-bottom: none;
+  }
+  .data-table-responsive td {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 0;
+    border-bottom: none;
+    min-width: 0;
+  }
+  .data-table-responsive td[data-label]::before {
+    content: attr(data-label);
+    font-size: 0.74rem;
+    font-weight: 800;
+    color: #474747;
+  }
+  .data-table-responsive td.cell-wide {
+    grid-column: 1 / -1;
+  }
 }
 
 /* Network Controls & Route Trace */
@@ -1066,6 +1115,11 @@ h3 {
   flex-direction: column;
   align-items: flex-start;
   gap: 14px;
+  width: 100%;
+}
+
+.trace-form .form-grid {
+  width: 100%;
 }
 
 .trace-steps {

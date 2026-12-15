@@ -56,16 +56,16 @@ export function ResourceAllocationTable({
 
   return (
     <div className="table-scroll">
-      <table className="data-table tabular-nums">
+      <table className="data-table data-table-responsive tabular-nums">
         <thead>
           <tr>
             <th scope="col">Department</th>
             <th scope="col">Resource</th>
             <th scope="col">Required</th>
-            <th scope="col">Active allocated</th>
+            <th scope="col">Active</th>
             <th scope="col">Released</th>
             <th scope="col">Outstanding</th>
-            <th scope="col">Pool available</th>
+            <th scope="col">Pool</th>
             <th scope="col">Allocation status / shortage reason</th>
           </tr>
         </thead>
@@ -114,14 +114,16 @@ export function ResourceAllocationTable({
 
             return (
               <tr key={notif.id}>
-                <td>{labelFor(DEPARTMENT_NAMES, notif.department_id)}</td>
-                <td>{labelFor(RESOURCE_LABELS, resourceKind)}</td>
-                <td>{required}</td>
-                <td>{activeUnits}</td>
-                <td>{releasedUnits}</td>
-                <td>{outstanding}</td>
-                <td>{dept ? `${dept.available} / ${dept.capacity}` : 'Unavailable'}</td>
-                <td>
+                <td data-label="Department">{labelFor(DEPARTMENT_NAMES, notif.department_id)}</td>
+                <td data-label="Resource">{labelFor(RESOURCE_LABELS, resourceKind)}</td>
+                <td data-label="Required">{required}</td>
+                <td data-label="Active allocated">{activeUnits}</td>
+                <td data-label="Released">{releasedUnits}</td>
+                <td data-label="Outstanding">{outstanding}</td>
+                <td data-label="Pool available">
+                  {dept ? `${dept.available} / ${dept.capacity}` : 'Unavailable'}
+                </td>
+                <td data-label="Status / shortage" className="cell-wide">
                   <div className="stack-xs">
                     {shortage ? (
                       <StatusBadge

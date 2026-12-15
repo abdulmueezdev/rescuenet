@@ -20,6 +20,7 @@ import {
 import {
   DEPARTMENT_NAMES,
   EVENT_TYPE_LABELS,
+  INCIDENT_TYPE_LABELS,
   SCENARIO_LABELS,
   SEVERITY_LABELS,
   STATUS_LABELS,
@@ -113,8 +114,8 @@ function CommandWorkspace() {
     try {
       const created = await generateIncident(body, session.csrf_token, key)
       settleKey(slot)
-      setLastGenerated(created)
       await invalidateSessionData(true)
+      setLastGenerated(created)
     } catch (err) {
       if (handleAuthError(err)) return
       settleKey(slot)
@@ -129,7 +130,7 @@ function CommandWorkspace() {
   const activeCount = incidentCounts
     ? incidentCounts.total - incidentCounts.resolved_count - incidentCounts.cancelled_count
     : null
-  const recentEvents = eventsQuery.data ? [...eventsQuery.data.items].reverse() : []
+  const recentEvents = eventsQuery.data ? [...eventsQuery.data.items].reverse().slice(0, 12) : []
 
   return (
     <div className="wrap py-8 stack-lg">
@@ -179,7 +180,7 @@ function CommandWorkspace() {
           message={`Classified as ${labelFor(SEVERITY_LABELS, lastGenerated.severity)} (score ${lastGenerated.score} / 11) with ${lastGenerated.notifications.length} pending department notifications.`}
           action={
             <Link className="btn-link primary" to={`/incidents/${lastGenerated.id}`}>
-              Open incident
+              Open generated incident
             </Link>
           }
         />
@@ -336,7 +337,7 @@ function CommandWorkspace() {
                         )}
                       </div>
                       <h3>
-                        {labelFor(STATUS_LABELS, item.type)} at{' '}
+                        {labelFor(INCIDENT_TYPE_LABELS, item.type)} at{' '}
                         {labelFor(DEPARTMENT_NAMES, item.site)}
                       </h3>
                       <p className="meta-line">
