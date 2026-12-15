@@ -27,9 +27,20 @@ The API now defines 16 operations. Incident report creates a classified incident
 
 Lifecycle writes use an expected incident version and commit with their event. Resolution requires `responding`; cancellation is available in any nonterminal state. Invalid state or stale incident/session version returns 409. The manual clock accepts an expected session version and integer seconds from 1 to 60, then persists one simulation event. It does not trigger a timer, delivery or dispatch. These endpoints remain session-owned, origin/CSRF protected and idempotent.
 
+## Implemented in M03-A
+
+The API now defines 19 operations in [OpenAPI](../apps/api/openapi.json) (version `1.2.0`).
+
+- `GET /api/v1/topology` retains the immutable `saved_packet_tracer_snapshot` contract (`runtime_verified: false`).
+- `GET /api/v1/topology/state` returns the authenticated session's `topology_revision`, sorted `disabled_links` from `topology_overrides`, `snapshot_provenance`, and unified `model_provenance` (`source`, `snapshot_source`, `snapshot_sha256`, `runtime_verified`, `backbone_illustrative_cost`, `backup_observed_cost` — `CTO-06` & `CTO-22`).
+- `PATCH /api/v1/topology/links/:id` enables or disables a validated snapshot link (`link-01`..`link-34`) under full mutation protection (`CTO-14`: origin, CSRF, cookie, `Idempotency-Key`, `expected_revision`, ordinary quota, rollback, query-parameter rejection) and validated canonical method/link receipt identity (`CTO-16` & `CTO-19`: parameters checked against `^[A-Za-z0-9._-]{1,64}$`, `404` on invalid tokens). Setting a link to its current state is a no-op (`changed: false`) that leaves `topology_revision` unchanged and appends no misleading event.
+- `POST /api/v1/network/trace` executes inside an authenticated, origin/CSRF-checked PostgreSQL `REPEATABLE READ, READ ONLY` transaction (`CTO-18`: single consistent snapshot across session revision and overrides; bounded 4 KiB JSON body, no `Idempotency-Key`, zero persistent mutations or quota usage) across the 27 valid IP endpoints (`422` for Layer 2 switches and power devices — `CTO-21`), returning deterministic OSPF/static routes, physical hops, tuple-matched `SERVER-ACCESS` ACL decisions (`transport_protocol`, `destination_port` — `CTO-20`), unified `model_provenance` (`CTO-22`), assumptions, and visualization steps. All authenticated read-only `GET` endpoints also use `REPEATABLE READ, READ ONLY`.
+- `GET /api/v1/departments` derives `reachability` (`modeled_reachable` / `modeled_unreachable`), `router_reachable`, `endpoint_reachable`, `representative_origin`, `representative_endpoint`, `route_cost`, `uses_backup`, and `reachability_source` from the active session overlay.
+- `POST /api/v1/session/reset` also deletes the caller's `topology_overrides` rows, increments `topology_revision` monotonically, and tombstones prior mutation receipts (`CTO-17`).
+
 ## Target endpoint contract
 
-The table includes implemented operations and later milestones. Topology overlays, traces, labs, notification delivery/retry, network reachability and analytics remain planned.
+The table includes implemented operations and later milestones (`POST /labs/:lesson/trace` and `GET /analytics` remain planned, and M03-B will add notification delivery/retry integration).
 Success envelope `{"data": ..., "meta":{"source":"educational_simulation","request_id":"..."}}`; errors `{"error":{"code":"...","message":"...","fields":{}},"request_id":"..."}`. Static snapshot uses `source:saved_packet_tracer_snapshot`, model output uses `source:educational_simulation`. Health has no secret details.
 
 | Method/path | Body/query | Result |
@@ -39,8 +50,9 @@ Success envelope `{"data": ..., "meta":{"source":"educational_simulation","reque
 | POST /sessions | optional seed integer | 201 isolated session, cookie, CSRF nonce, expiry; rate limited |
 | GET /session | — | session version/time/revision and limits |
 | POST /session/reset | expected_version | 200 own session reset and refreshed seed state |
-| GET /topology | — | immutable nodes/links + overlay/revision/provenance |
-| PATCH /topology/links/:id | disabled, expected_revision | 200 updated revision/state |
+| GET /topology | — | immutable nodes/links + provenance |
+| GET /topology/state | — | authenticated overlay, disabled links, revision, provenance |
+| PATCH /topology/links/:id | disabled, expected_revision | 200 updated revision/state (or no-op if unchanged) |
 | POST /network/trace | source_id,destination_id,protocol, optional mode/port | ordered steps, route/cost/outcome/revision, no mutations |
 | POST /labs/:lesson/trace | allowed lesson-specific parameters | deterministic ordered trace, explanatory fields |
 | GET /departments | — | modeled reachable status and resource capacities/availability |

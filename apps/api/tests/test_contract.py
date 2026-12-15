@@ -34,14 +34,14 @@ def test_openapi_routes_and_status_codes(app):
         (BASE + path, method) for path, methods in paths.items() for method in methods
     } == {
         (
-            rule.rule.replace("<uuid:incident_id>", "{id}").replace(
-                "<uuid:notification_id>", "{nid}"
-            ),
+            rule.rule.replace("<uuid:incident_id>", "{id}")
+            .replace("<uuid:notification_id>", "{nid}")
+            .replace("<link_id>", "{id}"),
             method.lower(),
         )
         for rule in app.url_map.iter_rules()
         for method in rule.methods
-        if method in ("GET", "POST")
+        if method in ("GET", "POST", "PATCH")
     }
     for schema in CONTRACT["components"]["schemas"].values():
         Draft202012Validator.check_schema(schema)
@@ -58,8 +58,10 @@ def test_every_response(app, owner):
     covered = set()
     token = "create"
 
-    def check(path, body=None, status=200, incident=None, notification=None):
-        method = "post" if body is not None else "get"
+    def check(
+        path, body=None, status=200, incident=None, notification=None, method=None
+    ):
+        method = method or ("post" if body is not None else "get")
         spec = CONTRACT["paths"][path][method]
         kwargs = {}
         if body is not None:
@@ -90,6 +92,17 @@ def test_every_response(app, owner):
     check("/session", status=401)
     token = check("/sessions", {"seed": 42}, 201)["csrf_token"]
     check("/session")
+    topo_state = check("/topology/state")
+    check(
+        "/topology/links/{id}",
+        {"disabled": True, "expected_revision": topo_state["topology_revision"]},
+        incident="link-26",
+        method="patch",
+    )
+    check(
+        "/network/trace",
+        {"source_id": "HTTP", "destination_id": "HOp1", "protocol": "icmp"},
+    )
     check("/departments")
     check("/incidents", {}, 422)
     row = check("/incidents", generate(0, 0, "fire_multi")[1], 201)

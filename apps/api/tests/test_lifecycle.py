@@ -445,7 +445,7 @@ def test_reset_tombstones_receipts_keeps_counters_and_clears_allocations(start, 
     assert reset.status_code == 200, reset.json
     after = reset.json["data"]
     assert after["version"] == before["version"] + 1
-    assert after["topology_revision"] == 17
+    assert after["topology_revision"] == 18
     assert after["limits"]["recovery_events"] == 500
     assert client.get(BASE + "/events").json["data"]["items"] == []
     assert (

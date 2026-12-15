@@ -34,6 +34,18 @@ def test_migration_and_roles(owner, db_urls):
             ).fetchone()[0]
         assert db.execute("SELECT has_table_privilege('events','DELETE')").fetchone()[0]
         assert db.execute(
+            "SELECT has_table_privilege('topology_overrides','INSERT')"
+        ).fetchone()[0]
+        assert db.execute(
+            "SELECT has_table_privilege('topology_overrides','DELETE')"
+        ).fetchone()[0]
+        assert db.execute(
+            "SELECT has_column_privilege(current_user,'topology_overrides','disabled','UPDATE')"
+        ).fetchone()[0]
+        assert not db.execute(
+            "SELECT has_column_privilege(current_user,'topology_overrides','link_id','UPDATE')"
+        ).fetchone()[0]
+        assert db.execute(
             "SELECT has_column_privilege(current_user,'allocations','units','UPDATE')"
         ).fetchone()[0]
         for table, column in (
@@ -163,7 +175,12 @@ def test_pools_and_reset(start, owner):
         "rescue_team": 3,
     }
     assert all(
-        r["reachability"] == "unknown" and r["available"] == r["capacity"] for r in rows
+        r["reachability"] == "modeled_reachable"
+        and r["router_reachable"]
+        and r["endpoint_reachable"]
+        and r["reachability_source"] == "educational_simulation"
+        and r["available"] == r["capacity"]
+        for r in rows
     )
     with pytest.raises(psycopg.errors.CheckViolation):
         owner.execute(

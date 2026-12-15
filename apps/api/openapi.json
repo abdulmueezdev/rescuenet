@@ -1,6 +1,6 @@
 {
   "openapi": "3.1.0",
-  "info": {"title": "RescueNet educational simulator", "version": "1.1.0"},
+  "info": {"title": "RescueNet educational simulator", "version": "1.2.0"},
   "servers": [{"url": "/api/v1"}],
   "paths": {
     "/health": {
@@ -101,6 +101,152 @@
                       "properties": {
                         "request_id": {"type": "string", "format": "uuid"},
                         "source": {"const": "saved_packet_tracer_snapshot"}
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Request failed",
+            "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+          }
+        }
+      }
+    },
+    "/topology/state": {
+      "get": {
+        "operationId": "topologyState",
+        "security": [{"DemoCookie": []}],
+        "responses": {
+          "200": {
+            "description": "topologyState",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["data", "meta"],
+                  "properties": {
+                    "data": {"$ref": "#/components/schemas/TopologyState"},
+                    "meta": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": ["request_id", "source"],
+                      "properties": {
+                        "request_id": {"type": "string", "format": "uuid"},
+                        "source": {"const": "educational_simulation"}
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Request failed",
+            "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+          }
+        }
+      }
+    },
+    "/topology/links/{id}": {
+      "patch": {
+        "operationId": "patchTopologyLink",
+        "security": [{"DemoCookie": []}],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {"type": "string", "pattern": "^link-(0[1-9]|[12][0-9]|3[0-4])$"}
+          },
+          {"name": "Origin", "in": "header", "required": true, "schema": {"type": "string", "format": "uri"}},
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {"type": "string", "pattern": "^[A-Za-z0-9._:-]{1,128}$"}
+          },
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": true,
+            "schema": {"type": "string", "pattern": "^[a-f0-9]{64}$"}
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {"application/json": {"schema": {"$ref": "#/components/schemas/LinkPatch"}}}
+        },
+        "responses": {
+          "200": {
+            "description": "patchTopologyLink",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["data", "meta"],
+                  "properties": {
+                    "data": {"$ref": "#/components/schemas/LinkPatchResult"},
+                    "meta": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": ["request_id", "source"],
+                      "properties": {
+                        "request_id": {"type": "string", "format": "uuid"},
+                        "source": {"const": "educational_simulation"}
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Request failed",
+            "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+          }
+        }
+      }
+    },
+    "/network/trace": {
+      "post": {
+        "operationId": "traceNetwork",
+        "security": [{"DemoCookie": []}],
+        "parameters": [
+          {"name": "Origin", "in": "header", "required": true, "schema": {"type": "string", "format": "uri"}},
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": true,
+            "schema": {"type": "string", "pattern": "^[a-f0-9]{64}$"}
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {"application/json": {"schema": {"$ref": "#/components/schemas/TraceRequest"}}}
+        },
+        "responses": {
+          "200": {
+            "description": "traceNetwork",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["data", "meta"],
+                  "properties": {
+                    "data": {"$ref": "#/components/schemas/TraceResult"},
+                    "meta": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": ["request_id", "source"],
+                      "properties": {
+                        "request_id": {"type": "string", "format": "uuid"},
+                        "source": {"const": "educational_simulation"}
                       }
                     }
                   }
@@ -634,6 +780,13 @@
           "capacity",
           "available",
           "reachability",
+          "router_reachable",
+          "endpoint_reachable",
+          "representative_origin",
+          "representative_endpoint",
+          "route_cost",
+          "uses_backup",
+          "reachability_source",
           "resource_kind"
         ],
         "properties": {
@@ -643,7 +796,14 @@
           "operations_vlan": {"type": "integer", "minimum": 1, "maximum": 4094},
           "capacity": {"type": "integer", "minimum": 0},
           "available": {"type": "integer", "minimum": 0},
-          "reachability": {"const": "unknown"},
+          "reachability": {"enum": ["modeled_reachable", "modeled_unreachable", "unknown"]},
+          "router_reachable": {"type": "boolean"},
+          "endpoint_reachable": {"type": "boolean"},
+          "representative_origin": {"type": "string"},
+          "representative_endpoint": {"type": "string"},
+          "route_cost": {"anyOf": [{"type": "integer", "minimum": 0}, {"type": "null"}]},
+          "uses_backup": {"type": "boolean"},
+          "reachability_source": {"const": "educational_simulation"},
           "resource_kind": {"enum": ["ambulance", "fire_engine", "patrol", "rescue_team"]}
         }
       },
@@ -911,7 +1071,213 @@
       "DispatchResult": {"type": "object","additionalProperties": false,"required": ["id","status","version","resources"],"properties": {"id": {"type": "string","format": "uuid"},"status": {"const": "dispatching"},"version": {"type": "integer","minimum": 2},"resources": {"type": "array","items": {"$ref": "#/components/schemas/ResourceOutcome"},"minItems": 1,"maxItems": 4}}},
       "AckResult": {"type": "object","additionalProperties": false,"required": ["id","incident_id","status","incident_version"],"properties": {"id": {"type": "string","format": "uuid"},"incident_id": {"type": "string","format": "uuid"},"status": {"const": "acknowledged"},"incident_version": {"type": "integer","minimum": 2}}},
       "StepResult": {"type": "object","additionalProperties": false,"required": ["version","sim_time_s","event_seq"],"properties": {"version": {"type": "integer","minimum": 0},"sim_time_s": {"type": "integer","minimum": 1},"event_seq": {"type": "integer","minimum": 1}}},
-      "ActivityEvent": {"type": "object","additionalProperties": false,"required": ["id","incident_id","event_seq","simulated_s","created_at","event_type","payload"],"properties": {"id": {"type": "string","format": "uuid"},"incident_id": {"anyOf": [{"type": "string","format": "uuid"},{"type": "null"}]},"event_seq": {"type": "integer","minimum": 1},"simulated_s": {"type": "integer","minimum": 0},"created_at": {"type": "string","format": "date-time"},"event_type": {"enum": ["incident_dispatching","dispatch_evaluated","notification_acknowledged","allocation_created","incident_responding","allocation_released","incident_resolved","incident_cancelled","simulation_advanced"]},"payload": {"type": "object","maxProperties": 4,"propertyNames": {"enum": ["status","version","notification_id","allocation_id","department_id","resource_kind","units","released_allocations","seconds","sim_time_s"]},"additionalProperties": {"oneOf": [{"type": "string","maxLength": 36},{"type": "integer","minimum": 0}]}}}},
+      "ActivityEvent": {"type": "object","additionalProperties": false,"required": ["id","incident_id","event_seq","simulated_s","created_at","event_type","payload"],"properties": {"id": {"type": "string","format": "uuid"},"incident_id": {"anyOf": [{"type": "string","format": "uuid"},{"type": "null"}]},"event_seq": {"type": "integer","minimum": 1},"simulated_s": {"type": "integer","minimum": 0},"created_at": {"type": "string","format": "date-time"},"event_type": {"enum": ["incident_dispatching","dispatch_evaluated","notification_acknowledged","allocation_created","incident_responding","allocation_released","incident_resolved","incident_cancelled","simulation_advanced","topology_link_disabled","topology_link_restored"]},"payload": {"type": "object","maxProperties": 4,"propertyNames": {"enum": ["status","version","notification_id","allocation_id","department_id","resource_kind","units","released_allocations","seconds","sim_time_s","link_id","disabled","topology_revision"]},"additionalProperties": {"oneOf": [{"type": "string","maxLength": 36},{"type": "integer","minimum": 0},{"type": "boolean"}]}}}},
+      "SnapshotProvenance": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["kind", "filename", "sha256", "packet_tracer_version", "runtime_verified"],
+        "properties": {
+          "kind": {"const": "saved_snapshot"},
+          "filename": {"const": "cnproject.pkt"},
+          "sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+          "packet_tracer_version": {"type": "string"},
+          "runtime_verified": {"const": false}
+        }
+      },
+      "ModelProvenance": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "source",
+          "snapshot_source",
+          "snapshot_sha256",
+          "runtime_verified",
+          "backbone_illustrative_cost",
+          "backup_observed_cost"
+        ],
+        "properties": {
+          "source": {"const": "educational_simulation"},
+          "snapshot_source": {"const": "cnproject.pkt"},
+          "snapshot_sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+          "runtime_verified": {"const": false},
+          "backbone_illustrative_cost": {"const": 1},
+          "backup_observed_cost": {"const": 100}
+        }
+      },
+      "TopologyState": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["topology_revision", "disabled_links", "snapshot_provenance", "model_provenance"],
+        "properties": {
+          "topology_revision": {"type": "integer", "minimum": 0},
+          "disabled_links": {"type": "array", "items": {"type": "string"}, "maxItems": 34},
+          "snapshot_provenance": {"$ref": "#/components/schemas/SnapshotProvenance"},
+          "model_provenance": {"$ref": "#/components/schemas/ModelProvenance"}
+        }
+      },
+      "LinkPatch": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["disabled", "expected_revision"],
+        "properties": {
+          "disabled": {"type": "boolean"},
+          "expected_revision": {"type": "integer", "minimum": 0}
+        }
+      },
+      "LinkPatchResult": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["link_id", "disabled", "changed", "topology_revision", "disabled_links", "event_seq"],
+        "properties": {
+          "link_id": {"type": "string", "pattern": "^link-(0[1-9]|[12][0-9]|3[0-4])$"},
+          "disabled": {"type": "boolean"},
+          "changed": {"type": "boolean"},
+          "topology_revision": {"type": "integer", "minimum": 0},
+          "disabled_links": {"type": "array", "items": {"type": "string"}, "maxItems": 34},
+          "event_seq": {"anyOf": [{"type": "integer", "minimum": 1}, {"type": "null"}]}
+        }
+      },
+      "TraceRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["source_id", "destination_id", "protocol"],
+        "properties": {
+          "source_id": {"type": "string", "minLength": 1},
+          "destination_id": {"type": "string", "minLength": 1},
+          "protocol": {"enum": ["dns", "http", "ftp", "smtp", "pop3", "icmp", "other_ip"]},
+          "mode": {"enum": ["udp", "tcp", "control", "active_data", "passive_data", "echo"]},
+          "port": {"type": "integer", "minimum": 1, "maximum": 65535}
+        }
+      },
+      "AclDecision": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "evaluated",
+          "acl_name",
+          "interface",
+          "direction",
+          "transport_protocol",
+          "destination_port",
+          "decision",
+          "matched_rule",
+          "reason"
+        ],
+        "properties": {
+          "evaluated": {"type": "boolean"},
+          "acl_name": {"const": "SERVER-ACCESS"},
+          "interface": {"type": "string"},
+          "direction": {"const": "out"},
+          "transport_protocol": {"enum": ["tcp", "udp", "icmp"]},
+          "destination_port": {"anyOf": [{"type": "integer", "minimum": 1, "maximum": 65535}, {"type": "null"}]},
+          "decision": {"enum": ["permit", "deny", "not_applicable", "unsupported"]},
+          "matched_rule": {"anyOf": [{"type": "string"}, {"type": "null"}]},
+          "reason": {"type": "string"}
+        }
+      },
+      "DijkstraStep": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["step_id", "current_node", "tentative_distances", "examined_neighbor", "edge_id", "previous_cost", "proposed_cost", "relaxed", "predecessor", "settled_nodes"],
+        "properties": {
+          "step_id": {"type": "string"},
+          "current_node": {"type": "string"},
+          "tentative_distances": {"type": "object", "additionalProperties": {"anyOf": [{"type": "integer", "minimum": 0}, {"type": "null"}]}},
+          "examined_neighbor": {"anyOf": [{"type": "string"}, {"type": "null"}]},
+          "edge_id": {"anyOf": [{"type": "string"}, {"type": "null"}]},
+          "previous_cost": {"anyOf": [{"type": "integer", "minimum": 0}, {"type": "null"}]},
+          "proposed_cost": {"anyOf": [{"type": "integer", "minimum": 0}, {"type": "null"}]},
+          "relaxed": {"type": "boolean"},
+          "predecessor": {"anyOf": [{"type": "string"}, {"type": "null"}]},
+          "settled_nodes": {"type": "array", "items": {"type": "string"}}
+        }
+      },
+      "TraceStep": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "kind", "title", "explanation", "nodes", "links", "packet", "decision"],
+        "properties": {
+          "id": {"type": "string"},
+          "kind": {"type": "string"},
+          "title": {"type": "string"},
+          "explanation": {"type": "string"},
+          "nodes": {"type": "array", "items": {"type": "string"}},
+          "links": {"type": "array", "items": {"type": "string"}},
+          "packet": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["protocol", "mode", "port", "source_label", "destination_label"],
+            "properties": {
+              "protocol": {"type": "string"},
+              "mode": {"type": "string"},
+              "port": {"anyOf": [{"type": "integer", "minimum": 1, "maximum": 65535}, {"type": "null"}]},
+              "source_label": {"type": "string"},
+              "destination_label": {"type": "string"}
+            }
+          },
+          "decision": {"type": "string"}
+        }
+      },
+      "TraceResult": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "source_id",
+          "destination_id",
+          "protocol",
+          "mode",
+          "port",
+          "topology_revision",
+          "snapshot_provenance",
+          "model_provenance",
+          "model_assumptions",
+          "routing_mechanism",
+          "path_class",
+          "uses_backup",
+          "route_cost",
+          "cost_breakdown",
+          "logical_route",
+          "physical_nodes",
+          "physical_links",
+          "outcome",
+          "unreachable_reason",
+          "acl",
+          "dijkstra_steps",
+          "steps"
+        ],
+        "properties": {
+          "source_id": {"type": "string"},
+          "destination_id": {"type": "string"},
+          "protocol": {"enum": ["dns", "http", "ftp", "smtp", "pop3", "icmp", "other_ip"]},
+          "mode": {"type": "string"},
+          "port": {"anyOf": [{"type": "integer", "minimum": 1, "maximum": 65535}, {"type": "null"}]},
+          "topology_revision": {"type": "integer", "minimum": 0},
+          "snapshot_provenance": {"$ref": "#/components/schemas/SnapshotProvenance"},
+          "model_provenance": {"$ref": "#/components/schemas/ModelProvenance"},
+          "model_assumptions": {"type": "array", "items": {"type": "string"}},
+          "routing_mechanism": {"type": "string"},
+          "path_class": {"enum": ["primary", "backup", "local", "none"]},
+          "uses_backup": {"type": "boolean"},
+          "route_cost": {"anyOf": [{"type": "integer", "minimum": 0}, {"type": "null"}]},
+          "cost_breakdown": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["observed_config_cost", "illustrative_model_cost"],
+            "properties": {
+              "observed_config_cost": {"type": "integer", "minimum": 0},
+              "illustrative_model_cost": {"type": "integer", "minimum": 0}
+            }
+          },
+          "logical_route": {"type": "array", "items": {"type": "string"}},
+          "physical_nodes": {"type": "array", "items": {"type": "string"}},
+          "physical_links": {"type": "array", "items": {"type": "string"}},
+          "outcome": {"enum": ["permitted", "blocked_by_acl", "unreachable", "unsupported"]},
+          "unreachable_reason": {"anyOf": [{"type": "string"}, {"type": "null"}]},
+          "acl": {"$ref": "#/components/schemas/AclDecision"},
+          "dijkstra_steps": {"type": "array", "items": {"$ref": "#/components/schemas/DijkstraStep"}},
+          "steps": {"type": "array", "items": {"$ref": "#/components/schemas/TraceStep"}}
+        }
+      },
       "Device": {
         "type": "object",
         "required": ["id", "name", "type", "model", "saved_power", "position"],

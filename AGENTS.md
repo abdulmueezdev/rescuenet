@@ -29,7 +29,7 @@ Guide path for each is `<supplied root>/<name>/SKILL.md`; resolve actual path an
 | antislop-ui | restrained visual craft and hierarchy; root DESIGN wins intentional black outlines/sticker palette |
 | reticle | live interaction verification; inspect tool availability, intent, actual DOM/net/console evidence; fallback Playwright if absent |
 
-External visual skills are optional candidates in research register, not automatic dependencies. Tinycharts local skill (verify license), SeeCode diagrams, Anatomy/Teardown single cutaway after core; do not import Factory/Anima/REA as runtime stack. Only original, authorized visual work. Prefer accessible SVG. `create-design-md` never overwrites source design reference.
+**Mandatory Creative Registry Rule (M04/M05+):** Consult [docs/CREATIVE_SKILL_REGISTRY.md](docs/CREATIVE_SKILL_REGISTRY.md) before any creative UI, animation, or visualization work. Check installed `SKILL.md` paths, license limits (including Tinycharts personal-use bounds), `NOT INSTALLED` statuses, and MCP data-privacy boundaries before proposing or activating external visual repositories. External visual skills are optional candidates in research register, not automatic dependencies. Prefer original, authorized, accessible SVG driven strictly by RescueNet's backend simulation; do not import Factory/Anima/REA as runtime stacks. `create-design-md` never overwrites source design reference.
 
 ## Git/PR workflow
 1. Read relevant requirements and task; capture current SHA and `git status`, plan narrow files and acceptance tests. Use branch `feat/mXX-short-name` or `fix/...` off approved base. Never reset/clean/rebase away user changes or force-push without explicit permission.

@@ -8,6 +8,8 @@ from werkzeug.exceptions import HTTPException
 
 from .db import engine, transaction
 from .incidents import incidents as incident_api
+from .network import network as network_api
+from .network_model import build_physical_graph
 from .sessions import Problem, api, require_database, success
 from .topology import SNAPSHOT, load_snapshot
 
@@ -30,16 +32,21 @@ def create_app(snapshot_path=SNAPSHOT):
     app.extensions["database"] = engine()
     app.register_blueprint(api)
     app.register_blueprint(incident_api)
+    app.register_blueprint(network_api)
     try:
         snapshot = load_snapshot(snapshot_path)
     except OSError, ValueError, KeyError, TypeError:
         app.logger.error("Saved topology unavailable or invalid")
         snapshot = None
+    app.extensions["snapshot"] = snapshot
+    app.extensions["network"] = (
+        build_physical_graph(snapshot) if snapshot is not None else None
+    )
 
     @app.before_request
     def query_params():
         if request.args and (
-            request.method == "POST"
+            request.method in ("POST", "PATCH")
             or request.path not in ("/api/v1/events", "/api/v1/incidents")
         ):
             raise Problem(400, "invalid_query", "Unexpected query parameters.")

@@ -13,6 +13,7 @@ from psycopg.types.json import Jsonb
 
 from .db import run, transaction
 from .domain import MAX_SEED, POOLS
+from .network_model import evaluate_departments
 
 api = Blueprint("api", __name__, url_prefix="/api/v1")
 COOKIE = "rescuenet"
@@ -23,6 +24,7 @@ RECOVERY_EVENT_LIMIT = 500
 RESET_LIMIT = 20
 RESET_WINDOW_LIMIT = 5
 RECOVERY_EVENTS = ("incident_resolved", "incident_cancelled", "allocation_released")
+ROUTE_PARAM_RE = re.compile(r"^[A-Za-z0-9._-]{1,64}$")
 
 
 class Problem(Exception):
@@ -107,15 +109,15 @@ def seed_value(value):
     return value
 
 
-def authenticated(conn, write=False, optional=False):
+def authenticated(conn, write=False, optional=False, require_csrf=False, lock_row=True):
     token = request.cookies.get(COOKIE, "")
     row = None
     if re.fullmatch(r"[A-Za-z0-9_-]{43}", token):
         # Serialize commands per caller, including the receipt lookup and reset.
-        lock = "FOR UPDATE" if write else "FOR SHARE"
+        lock = (" FOR UPDATE" if write else " FOR SHARE") if lock_row else ""
         row = run(
             conn,
-            "SELECT * FROM demo_sessions WHERE token_hash=:digest " + lock,
+            "SELECT * FROM demo_sessions WHERE token_hash=:digest" + lock,
             digest=hashlib.sha256(token.encode()).digest(),
         ).one_or_none()
     if row is None or row["expires_at"] <= datetime.now(UTC):
@@ -123,7 +125,7 @@ def authenticated(conn, write=False, optional=False):
             return None
         raise Problem(401, "unauthorized", "Start a new demo session.")
     if (
-        write
+        (write or require_csrf)
         and not optional
         and not hmac.compare_digest(
             request.headers.get("X-CSRF-Token", "").encode(), csrf(token).encode()
@@ -169,8 +171,18 @@ def fingerprint(body):
 def route_identity():
     rule = request.url_rule.rule
     for name, value in (request.view_args or {}).items():
-        rule = rule.replace(f"<uuid:{name}>", str(value))
-    return rule
+        text = str(value)
+        if not ROUTE_PARAM_RE.fullmatch(text):
+            raise Problem(404, "not_found", "Unknown route parameter.")
+        rule = re.sub(
+            rf"<(?:[^:>]+:)?{re.escape(name)}>",
+            lambda _, v=text: v,
+            rule,
+        )
+    identity = rule if request.method == "POST" else f"{request.method} {rule}"
+    if len(identity) > 256:
+        raise Problem(404, "not_found", "Route identity exceeds maximum length.")
+    return identity
 
 
 def event_usage(conn, sid):
@@ -286,18 +298,27 @@ def start():
     return response, 201
 
 
-def scoped(fn=None, *, emergency=None):
+def scoped(fn=None, *, emergency=None, read_only=False):
     def decorate(fn):
         @wraps(fn)
         def handle(**kwargs):
-            write = request.method == "POST"
-            if write:
+            mutating = request.method in ("POST", "PATCH") and not read_only
+            if mutating or read_only:
                 check_origin()
             require_database()
             with transaction() as conn:
-                session = authenticated(conn, write)
-                if not write:
+                if not mutating:
+                    conn.exec_driver_sql(
+                        "SET TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ ONLY"
+                    )
+                    session = authenticated(
+                        conn, False, require_csrf=read_only, lock_row=False
+                    )
+                    if read_only:
+                        body = read_body()
+                        return success(fn(conn, session, body=body, **kwargs))
                     return success(fn(conn, session, **kwargs))
+                session = authenticated(conn, True)
                 body = read_body()
                 key = request_key()
                 digest = fingerprint(body)
@@ -372,6 +393,7 @@ def reset(conn, session, body):
     run(conn, "DELETE FROM incidents WHERE session_id=:sid", sid=sid)
     run(conn, "DELETE FROM events WHERE session_id=:sid", sid=sid)
     run(conn, "DELETE FROM resource_pools WHERE session_id=:sid", sid=sid)
+    run(conn, "DELETE FROM topology_overrides WHERE session_id=:sid", sid=sid)
     seed_pools(conn, sid)
     run(
         conn,
@@ -380,7 +402,8 @@ def reset(conn, session, body):
     )
     row = run(
         conn,
-        """UPDATE demo_sessions SET sim_time_s=0,generated=0
+        """UPDATE demo_sessions SET sim_time_s=0,generated=0,
+                    topology_revision=topology_revision+1
                     WHERE id=:sid RETURNING *""",
         sid=sid,
     ).one()
@@ -390,6 +413,18 @@ def reset(conn, session, body):
 @api.get("/departments")
 @scoped
 def departments(conn, session):
+    net = current_app.extensions.get("network")
+    if net is None:
+        raise Problem(503, "snapshot_unavailable", "Saved topology unavailable.")
+    disabled = frozenset(
+        row["link_id"]
+        for row in run(
+            conn,
+            "SELECT link_id FROM topology_overrides WHERE session_id=:sid AND disabled",
+            sid=session["id"],
+        )
+    )
+    reach = evaluate_departments(net, disabled, session["topology_revision"])
     rows = run(
         conn,
         """SELECT d.*,p.resource_kind,p.capacity,
@@ -399,4 +434,4 @@ def departments(conn, session):
          WHERE p.session_id=:sid GROUP BY d.id,p.resource_kind,p.capacity ORDER BY d.id""",
         sid=session["id"],
     )
-    return [dict(row, reachability="unknown") for row in rows]
+    return [{**row, **reach[row["id"]]} for row in rows]
