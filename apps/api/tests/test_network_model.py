@@ -10,8 +10,10 @@ from rescuenet.network_model import (
     build_physical_graph,
     dijkstra,
     evaluate_departments,
+    model_provenance,
     trace_packet,
 )
+from rescuenet.topology import DIGEST
 
 SNAPSHOT_PATH = Path(__file__).resolve().parents[3] / "network/topology.snapshot.json"
 
@@ -425,3 +427,117 @@ def test_ospf_peer_dijkstra_and_server_switch_acl(physical):
             trace_packet(physical, sw, "HTTP", "icmp")
         with pytest.raises(ValueError, match="Layer 2 switches"):
             trace_packet(physical, "CentralRouter", sw, "icmp")
+
+
+def test_acl_transport_tuple_equivalence_and_bounds(physical):
+    # CTO-20: equivalent IP/transport tuples yield identical SERVER-ACCESS decisions.
+    http_named = trace_packet(physical, "HOp1", "HTTP", "http", "tcp", 80)
+    http_other = trace_packet(physical, "HOp1", "HTTP", "other_ip", "tcp", 80)
+    assert http_named["outcome"] == http_other["outcome"] == "permitted"
+    assert http_named["acl"] == http_other["acl"]
+    assert http_named["acl"]["transport_protocol"] == "tcp"
+    assert http_named["acl"]["destination_port"] == 80
+
+    dns_named = trace_packet(physical, "HStaff1", "DNS", "dns", "udp", 53)
+    dns_other = trace_packet(physical, "HStaff1", "DNS", "other_ip", "udp", 53)
+    assert dns_named["outcome"] == dns_other["outcome"] == "permitted"
+    assert dns_named["acl"] == dns_other["acl"]
+
+    for proto, port in (("smtp", 25), ("pop3", 110)):
+        named = trace_packet(physical, "HStaff1", "EMAIL", proto, "tcp", port)
+        other = trace_packet(physical, "HStaff1", "EMAIL", "other_ip", "tcp", port)
+        assert named["outcome"] == other["outcome"] == "permitted"
+        assert named["acl"] == other["acl"]
+
+    for mode, port in (("control", 21), ("active_data", 20)):
+        op_named = trace_packet(physical, "HOp1", "FTP", "ftp", mode, port)
+        op_other = trace_packet(physical, "HOp1", "FTP", "other_ip", "tcp", port)
+        assert op_named["outcome"] == op_other["outcome"] == "permitted"
+        assert op_named["acl"] == op_other["acl"]
+
+        staff_named = trace_packet(physical, "HStaff1", "FTP", "ftp", mode, port)
+        staff_other = trace_packet(physical, "HStaff1", "FTP", "other_ip", "tcp", port)
+        assert staff_named["outcome"] == staff_other["outcome"] == "blocked_by_acl"
+        assert staff_named["acl"] == staff_other["acl"]
+
+    # Contradictory port or wrong transport protocol is denied by tuple rules.
+    assert (
+        trace_packet(physical, "HOp1", "HTTP", "http", "tcp", 443)["acl"]
+        == (trace_packet(physical, "HOp1", "HTTP", "other_ip", "tcp", 443)["acl"])
+    )
+    assert (
+        trace_packet(physical, "HOp1", "HTTP", "dns", "udp", 80)["outcome"]
+        == "blocked_by_acl"
+    )
+    assert (
+        trace_packet(physical, "HOp1", "DNS", "http", "tcp", 53)["outcome"]
+        == "blocked_by_acl"
+    )
+
+    # Reverse flow does not exit CentralRouter G0/1 outbound -> ACL not_applicable.
+    assert (
+        trace_packet(physical, "HTTP", "HOp1", "other_ip", "tcp", 80)["acl"]["decision"]
+        == "not_applicable"
+    )
+    # Unsupported PT-07 protocol modes stay explicitly labeled.
+    assert (
+        trace_packet(physical, "HOp1", "DNS", "dns", "tcp", 53)["acl"]["decision"]
+        == "unsupported"
+    )
+    assert (
+        trace_packet(physical, "HOp1", "FTP", "ftp", "passive_data")["acl"]["decision"]
+        == "unsupported"
+    )
+
+
+def test_all_valid_endpoint_pairs_and_provenance(physical):
+    expected_prov = model_provenance(physical)
+    assert expected_prov == {
+        "source": "educational_simulation",
+        "snapshot_source": "cnproject.pkt",
+        "snapshot_sha256": DIGEST,
+        "runtime_verified": False,
+        "backbone_illustrative_cost": 1,
+        "backup_observed_cost": 100,
+    }
+
+    # Static ISP edge behaves cleanly without CentralRouter hairpinning.
+    isp_internet = trace_packet(physical, "ISP", "Internet", "http")
+    assert isp_internet["outcome"] == "permitted"
+    assert isp_internet["routing_mechanism"] == "static_default"
+    assert isp_internet["physical_nodes"] == ["ISP", "Internet"]
+    assert isp_internet["physical_links"] == ["link-32"]
+
+    endpoints = sorted(
+        nid
+        for nid, node in physical.nodes.items()
+        if node["type"] not in ("Switch", "Power Distribution Device")
+    )
+    assert len(endpoints) == 27
+
+    for disabled in (
+        frozenset(),
+        frozenset({"link-26"}),
+        frozenset({"link-28"}),
+        frozenset({"link-30"}),
+        frozenset({"link-14"}),
+    ):
+        for src in endpoints:
+            for dst in endpoints:
+                if src == dst:
+                    continue
+                tr = trace_packet(physical, src, dst, "icmp", disabled_links=disabled)
+                assert tr["model_provenance"] == expected_prov
+                nodes = tr["physical_nodes"]
+                links = tr["physical_links"]
+                if not nodes:
+                    assert links == []
+                    continue
+                assert len(nodes) == len(links) + 1
+                for idx, lid in enumerate(links):
+                    assert lid in physical.links
+                    assert lid not in disabled
+                    edge = physical.links[lid]
+                    assert {nodes[idx], nodes[idx + 1]} == {edge.source, edge.target}
+                if tr["routing_mechanism"] != "local_router_on_a_stick":
+                    assert len(nodes) == len(set(nodes))

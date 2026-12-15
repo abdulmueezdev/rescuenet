@@ -1,5 +1,5 @@
 from concurrent.futures import ThreadPoolExecutor
-from threading import Barrier
+from threading import Barrier, Event
 
 import psycopg
 from conftest import BASE, headers
@@ -464,3 +464,184 @@ def test_topology_reset_rollback_quota_and_concurrency(app, start, owner, monkey
         ).status_code
         == 429
     )
+
+
+def test_cto19_cto21_cto22_validation_and_provenance(start):
+    client, session = start()
+
+    # CTO-19: malformed/escaped/oversized link identifiers return controlled 404, never 500.
+    for bad_link in (
+        "%5C1",
+        "%5Cg%3C1%3E",
+        "link%2026",
+        "link-" + "a" * 80,
+        "link$26",
+        "link-99",
+    ):
+        resp = _patch(
+            client, session, bad_link, {"disabled": True, "expected_revision": 0}
+        )
+        assert resp.status_code == 404
+        assert resp.json["error"]["code"] == "not_found"
+
+    assert client.get(f"{BASE}/incidents/not-a-uuid").status_code == 404
+
+    # CTO-21: Layer 2 switches rejected for IP trace endpoints with 422.
+    for sw in ("CentralSwitch", "HSwitch", "SSwitch"):
+        bad = _trace(
+            client,
+            session,
+            {"source_id": sw, "destination_id": "HTTP", "protocol": "icmp"},
+        )
+        assert bad.status_code == 422
+
+    # CTO-20 & CTO-22: normalized tuple ACL and consistent model_provenance across endpoints.
+    state = client.get(f"{BASE}/topology/state").json["data"]
+    tr_named = _trace(
+        client,
+        session,
+        {"source_id": "HOp1", "destination_id": "HTTP", "protocol": "http", "port": 80},
+    )
+    tr_other = _trace(
+        client,
+        session,
+        {
+            "source_id": "HOp1",
+            "destination_id": "HTTP",
+            "protocol": "other_ip",
+            "mode": "tcp",
+            "port": 80,
+        },
+    )
+    assert tr_named.status_code == 200
+    assert tr_other.status_code == 200
+    assert tr_named.json["data"]["outcome"] == "permitted"
+    assert tr_named.json["data"]["acl"] == tr_other.json["data"]["acl"]
+    assert tr_named.json["data"]["model_provenance"] == state["model_provenance"]
+    assert (
+        tr_named.json["data"]["model_provenance"]["snapshot_source"] == "cnproject.pkt"
+    )
+
+
+def test_concurrent_trace_repeatable_read_snapshot_consistency(
+    app, start, owner, monkeypatch
+):
+    from rescuenet import network as net_api
+
+    client, session = start()
+    real_disabled_links = net_api._disabled_links
+    entered_patch = Event()
+    patch_done = Event()
+    trace_results = {}
+
+    def paused_trace_patch_race():
+        c = app.test_client()
+        cookie = client.get_cookie("rescuenet", path=BASE)
+        c.set_cookie("rescuenet", cookie.value, path=BASE)
+        trace_results["patch_race"] = _trace(
+            c,
+            session,
+            {"source_id": "HTTP", "destination_id": "HOp1", "protocol": "icmp"},
+        )
+
+    def hook_patch_race(conn, sid):
+        entered_patch.set()
+        assert patch_done.wait(timeout=10)
+        return real_disabled_links(conn, sid)
+
+    with monkeypatch.context() as mp:
+        mp.setattr(net_api, "_disabled_links", hook_patch_race)
+        with ThreadPoolExecutor(max_workers=1) as pool:
+            fut = pool.submit(paused_trace_patch_race)
+            assert entered_patch.wait(timeout=10)
+            # Commit concurrent PATCH via unpatched helper using real function
+            mp.setattr(net_api, "_disabled_links", real_disabled_links)
+            p_res = _patch(
+                client, session, "link-26", {"disabled": True, "expected_revision": 0}
+            )
+            assert p_res.status_code == 200
+            patch_done.set()
+            fut.result(timeout=10)
+
+    r1 = trace_results["patch_race"]
+    assert r1.status_code == 200
+    d1 = r1.json["data"]
+    assert d1["topology_revision"] == 0
+    assert d1["route_cost"] == 1
+    assert d1["uses_backup"] is False
+    assert "link-26" in d1["physical_links"]
+
+    # After trace commits/finishes, fresh trace observes revision 1 failover route.
+    after_patch = _trace(
+        client,
+        session,
+        {"source_id": "HTTP", "destination_id": "HOp1", "protocol": "icmp"},
+    ).json["data"]
+    assert after_patch["topology_revision"] == 1
+    assert after_patch["route_cost"] == 101
+    assert after_patch["uses_backup"] is True
+
+    # Repeat deterministic pause during concurrent /session/reset (revision 1 -> 2).
+    entered_reset = Event()
+    reset_done = Event()
+    cur = client.get(BASE + "/session").json["data"]
+    before_counters = owner.execute(
+        "SELECT version,ordinary_commands,writes,event_seq,sim_time_s FROM demo_sessions WHERE id=%s",
+        (session["id"],),
+    ).fetchone()
+
+    def paused_trace_reset_race():
+        c = app.test_client()
+        cookie = client.get_cookie("rescuenet", path=BASE)
+        c.set_cookie("rescuenet", cookie.value, path=BASE)
+        trace_results["reset_race"] = _trace(
+            c,
+            session,
+            {"source_id": "HTTP", "destination_id": "HOp1", "protocol": "icmp"},
+        )
+
+    def hook_reset_race(conn, sid):
+        entered_reset.set()
+        assert reset_done.wait(timeout=10)
+        return real_disabled_links(conn, sid)
+
+    with monkeypatch.context() as mp:
+        mp.setattr(net_api, "_disabled_links", hook_reset_race)
+        with ThreadPoolExecutor(max_workers=1) as pool:
+            fut = pool.submit(paused_trace_reset_race)
+            assert entered_reset.wait(timeout=10)
+            mp.setattr(net_api, "_disabled_links", real_disabled_links)
+            r_res = client.post(
+                BASE + "/session/reset",
+                json={"expected_version": cur["version"]},
+                headers=headers(session["csrf_token"]),
+            )
+            assert r_res.status_code == 200
+            reset_done.set()
+            fut.result(timeout=10)
+
+    r2 = trace_results["reset_race"]
+    assert r2.status_code == 200
+    d2 = r2.json["data"]
+    assert d2["topology_revision"] == 1
+    assert d2["route_cost"] == 101
+    assert d2["uses_backup"] is True
+    assert "link-33" in d2["physical_links"]
+
+    # Confirm post-reset trace sees clean revision 2 and reset itself only advanced once.
+    after_reset = _trace(
+        client,
+        session,
+        {"source_id": "HTTP", "destination_id": "HOp1", "protocol": "icmp"},
+    ).json["data"]
+    assert after_reset["topology_revision"] == 2
+    assert after_reset["route_cost"] == 1
+    assert after_reset["uses_backup"] is False
+    # Verify trace alone emits no extra events (only the reset incremented event_seq by 0 since reset deletes events)
+    after_counters = owner.execute(
+        "SELECT version,ordinary_commands,writes,event_seq,sim_time_s FROM demo_sessions WHERE id=%s",
+        (session["id"],),
+    ).fetchone()
+    # Reset bumped version by 1, cleared sim_time_s/event_seq; ordinary_commands & writes unchanged.
+    assert after_counters[1] == before_counters[1]
+    assert after_counters[2] == before_counters[2]
