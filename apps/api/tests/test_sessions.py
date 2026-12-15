@@ -15,7 +15,7 @@ from rescuenet.db import transaction
 
 def test_migration_and_roles(owner, db_urls):
     assert owner.execute("SELECT version_num FROM alembic_version").fetchone() == (
-        "0002",
+        "0003",
     )
     with psycopg.connect(db_urls[0]) as db:
         assert db.execute(
@@ -51,6 +51,9 @@ def test_migration_and_roles(owner, db_urls):
         for table, column in (
             ("notifications", "status"),
             ("notifications", "updated_at"),
+            ("notifications", "path_trace"),
+            ("notifications", "attempt_count"),
+            ("notifications", "ack_trace"),
             ("allocations", "status"),
             ("allocations", "released_at"),
             ("incidents", "status"),
@@ -58,6 +61,17 @@ def test_migration_and_roles(owner, db_urls):
             assert db.execute(
                 "SELECT has_column_privilege(current_user,%s,%s,'UPDATE')",
                 (table, column),
+            ).fetchone()[0]
+        for col in (
+            "department_id",
+            "required_resources",
+            "incident_id",
+            "session_id",
+            "created_at",
+        ):
+            assert not db.execute(
+                "SELECT has_column_privilege(current_user,'notifications',%s,'UPDATE')",
+                (col,),
             ).fetchone()[0]
 
 
@@ -75,13 +89,15 @@ def test_upgrade_from_0001_preserves_data(upgrade_url):
     with psycopg.connect(upgrade_url) as db:
         db.execute((root / "migrations/grants.sql").read_text())
         assert db.execute("SELECT version_num FROM alembic_version").fetchone() == (
-            "0002",
+            "0003",
         )
         row = db.execute(
             """SELECT k.route,k.key,k.response_json,s.ordinary_commands,
                s.version,
-               i.status FROM idempotency_keys k JOIN demo_sessions s ON s.id=k.session_id
-               JOIN incidents i ON i.session_id=s.id"""
+               i.status,n.attempt_count,n.path_trace,n.ack_trace
+               FROM idempotency_keys k JOIN demo_sessions s ON s.id=k.session_id
+               JOIN incidents i ON i.session_id=s.id
+               JOIN notifications n ON n.incident_id=i.id"""
         ).fetchone()
         assert row == (
             "/api/v1/incidents",
@@ -90,7 +106,23 @@ def test_upgrade_from_0001_preserves_data(upgrade_url):
             500,
             750,
             "classified",
+            0,
+            None,
+            None,
         )
+        with psycopg.connect(upgrade_url, autocommit=True) as check_db:
+            with pytest.raises(psycopg.errors.CheckViolation):
+                check_db.execute("UPDATE notifications SET attempt_count=6")
+            with pytest.raises(psycopg.errors.CheckViolation):
+                check_db.execute(
+                    "UPDATE notifications SET path_trace=%s::jsonb",
+                    (f'{{"pad":"{"x" * 8200}"}}',),
+                )
+            with pytest.raises(psycopg.errors.CheckViolation):
+                check_db.execute(
+                    "UPDATE notifications SET ack_trace=%s::jsonb",
+                    (f'{{"pad":"{"x" * 4100}"}}',),
+                )
         assert db.execute(
             """SELECT character_maximum_length FROM information_schema.columns
                WHERE table_name='idempotency_keys' AND column_name='route'"""

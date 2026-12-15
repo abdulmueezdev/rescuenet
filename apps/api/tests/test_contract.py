@@ -109,25 +109,49 @@ def test_every_response(app, owner):
     check("/incidents/generate", {}, 201)
     check("/incidents")
     check("/incidents/{id}", incident=row["id"])
+    check(
+        "/incidents/{id}/notifications/{nid}/ack",
+        {"expected_version": 1},
+        409,
+        incident=row["id"],
+        notification=row["notifications"][0]["id"],
+    )
+    check(
+        "/topology/links/{id}",
+        {"disabled": True, "expected_revision": 1},
+        incident="link-33",
+        method="patch",
+    )
     dispatched = check(
         "/incidents/{id}/dispatch",
         {"expected_version": 1},
         incident=row["id"],
     )
     assert dispatched["status"] == "dispatching"
+    hospital_nid = next(
+        n["id"] for n in row["notifications"] if n["department_id"] == "hospital"
+    )
     check(
         "/incidents/{id}/notifications/{nid}/ack",
         {"expected_version": dispatched["version"]},
         409,
         incident=row["id"],
-        notification=row["notifications"][0]["id"],
+        notification=hospital_nid,
     )
-    for notification in row["notifications"]:
-        owner.execute(
-            "UPDATE notifications SET status='delivered' WHERE id=%s",
-            (notification["id"],),
-        )
-    incident_version = dispatched["version"]
+    check(
+        "/topology/links/{id}",
+        {"disabled": False, "expected_revision": 2},
+        incident="link-33",
+        method="patch",
+    )
+    retried = check(
+        "/incidents/{id}/notifications/{nid}/retry",
+        {"expected_version": dispatched["version"]},
+        incident=row["id"],
+        notification=hospital_nid,
+    )
+    assert retried["status"] == "delivered"
+    incident_version = retried["incident_version"]
     for notification in row["notifications"]:
         check(
             "/incidents/{id}/notifications/{nid}/ack",
@@ -157,6 +181,7 @@ def test_every_response(app, owner):
         {"expected_version": responding["version"], "target": "resolved"},
         incident=row["id"],
     )
+    check("/analytics")
     check("/events")
     session_version = check("/session")["version"]
     check("/session/reset", {"expected_version": session_version})
