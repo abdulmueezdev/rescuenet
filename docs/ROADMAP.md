@@ -49,3 +49,7 @@ Visual excellence must not postpone network and backend correctness. Optional is
 | CTO-22 | Resolved in M03-A-R1 (`feat/m03-a-network-simulation`): unified `model_provenance` across `/topology/state`, `/network/trace`, OpenAPI and docs. |
 | CTO-23 | Resolved in M04 (`feat/m04-command-center`): aligned `apps/api/rescuenet/analytics.py` strict RFC 3339 UTC timestamp validation (`UTC_RFC3339_RE`) with `apps/api/openapi.json` (`1.3.1`), parameter schema checks, and regression tests. |
 | CTO-24 | Resolved in M04 (`feat/m04-command-center`): upgraded `apps/web/tests/database.spec.ts` to test real visible UI Journeys A–J with axe WCAG 2.2 AA and 13 seeded screenshots against disposable PostgreSQL + Flask. |
+
+## M06-UX · owner acceptance
+
+[Guided local exercise](../tasks/M06-UX-ACCEPTANCE.md) stacks on PR 8. The [beginner guide](USER_GUIDE.md) covers a medical exercise and a Hospital failover. Review the UX head separately. Antigravity owns cloud configuration and hosted acceptance. The loopback exercise does not close CTO-07 or authorize M06-B. M01 still requires native evidence.

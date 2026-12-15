@@ -98,3 +98,18 @@ Following Codex's usage limit at `d70f66359366b3b3cd6a715df801f80726659058`, Goo
 ## 8. Antigravity verification · M06-A · 15 December 2026
 
 Re-verified all 15 supplied skill hashes against `docs/m00-skills.sha256` (`15/15 OK`) via `(cd /home/alucard/Documents/Antigraivty_Data/.agents/skills && sha256sum -c ...)` and applied `chisle`, `antislop-code`, `fixing-metadata` (`noindex,nofollow` + OG/Twitter preview tags in `apps/web/index.html` with no localhost URLs), and `skill-inspector` (no new runtime npm or Python dependencies added; `npm audit` 0 vulnerabilities; `pip check` clean). Used `vercel-plugin_vercel` MCP (`abdulmueezshahid550-7130` / `team_LgCJejwjgAp6pl4UGbyqx3ub` Hobby plan) for `rescuenet-api` / `rescuenet-web` preview creation, protection bypass, env verification, and endpoint checks; `update_firewall_config` failed with `403 forbidden: seawallConfig` and `list_integration_configurations` returned `[]`, leaving Neon DB provisioning and optional Hobby WAF custom rule configuration as explicit owner actions. Local `graphify` (`0.9.123`) refreshed after M06-A-R1 edits.
+
+## 9. M06-UX · 15 December 2026
+
+The supplied root and paths in the inventory above resolved. All 15 files matched `docs/m00-skills.sha256`. Applied Chisle, Antislop Code, Baseline UI, Improve UI, Antislop core, UI, Human, Copywriting, Layoutmobile, Fixing Accessibility and Fixing Motion Performance. Reviewed each screen against the established palette and checked controls and reading order during refinement. Reticle guide present, MCP absent. Used Playwright and axe. No SDK or uploads.
+
+Skill Inspector static review only (no SkillSpector binary). Reused the reviewed Apache-2.0 Graphify 0.9.123 executable with a sanitized environment and allowlisted text sources, local ignored graph and no model calls. Ponytail MIT guide at the pinned commit above matched SHA-256 `9badd22a32e19cb884e46dfa8d3aae82bb81dfa5484105b8b4f0262df823a509`. Read-only fetch from raw.githubusercontent.com. No guide scripts, hooks, telemetry, secrets, project uploads or external artwork. Approved for local use within these limits. No new permission, paid asset or dependency.
+
+| Playback option | Decision |
+| --- | --- |
+| SVG and CSS | Use for route geometry, direction, static reduced-motion states and 170 ms feedback. CSS alone would need extra state for resuming midway through a hop. |
+| Existing Web Animations API | Use for the envelope transform and per-hop dash offset. Native pause, seek and rate controls suffice. Cancel effects on replacement or teardown. |
+| GSAP | A timeline could coordinate effects. This trace already defines ordered hops and timings, so a second scheduler has no demonstrated benefit. |
+| Anime.js | An alternative for keyframes. The required transforms and stroke progress work with native effects. No library trial, download, license assumption or bundle estimate. |
+
+No engine added. Vite entry JS went from 411.47 to 419.53 kB (124.61 to 127.47 gzip), CSS from 37.30 to 40.77 kB (8.63 to 9.38 gzip). Combined compressed increase 3.61 kB. No dependency or lockfile change.

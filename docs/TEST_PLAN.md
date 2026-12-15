@@ -41,3 +41,16 @@ P0 blockers: wrong topology, synthetic data labelled live, auth leak, data loss/
 Run [the complete commands and capture protocol](M05.md#reproduce). API-A07 checks 29 lesson/scenario pairs, bounded physical steps, direction and transport, deterministic output, denied and unsupported flows, disabled DHCP, one revision under concurrent writes and unchanged counters. Contract coverage now spans 22 operations. UI-U02/U03/U05 exercise 36 devices, 34 links, inspections, filters, pan, reset, cost 1 → 101 → unreachable, core and Fire cases, keyboard and focus view, link changes across tabs, stale and expired sessions, motion and cleanup. M04 loss-after-commit and failed-refresh cases remain mandatory. Use a disposable database and a real browser. Record sample intervals independently of capture overhead.
 
 For a complete run, scripts/test_postgres.py clones the newly migrated database before pytest creates any sessions. Browser tests connect to this fresh copy as the runtime role. Keep both suites independent of wall-clock speed and preserve the application issuance limit. The legacy upgrade fixture remains separate.
+
+## M06-UX regression contract
+
+Use the locked environment from the foundation workflow. Run `npm run build` and `npm run e2e` in apps/web, then `python scripts/test_postgres.py` at root with the API environment active. The latter owns its disposable database and invokes the database Playwright config. Leave ports 4173 and 5011 free for those checks. Do not point the script at an existing database.
+
+| ID | Measurable check | Evidence |
+| --- | --- | --- |
+| UX-01 | Report one medical incident, use the primary controls through acknowledgment, reserve an ambulance, mark responding, advance 15 s, resolve and reload. The released unit must still appear. | database.spec.ts, M06-UX plus the shared header refresh regression |
+| UX-02 | Compare browser, scroll container and every device/link bound at 1366×768, 1280×800, 1440×900, 1920×1080, 768×1024, 360×800. At 125% root text size audit overflow, keyboard focus, selection and Escape. | labs.spec.ts, M06-UX overview |
+| UX-03 | Measure SVG transform and first cable dash offset, pause and compare position, resize, change 0.5× to 2×, resume, show all links, replay, signal tab hiding, enable reduced motion and invalidate the destination. Session version must stay zero. | labs.spec.ts, M06-UX motion plus M05 RAF and historical overlay tests |
+| UX-04 | Verify returned costs 1 and 101, inspect the link list, sever both paths, verify no moving packet, restore and retry. Exercise all six lessons, ACL denials, PAT reversal and candidate vs forwarding steps. | database, labs and desktop-review suites, [local captures](evidence/m06-ux/) |
+
+The visibility event test injects the hidden flag because the automated Chromium windows can remain visible simultaneously. This assertion is distinct from the measured play/pause and offscreen cleanup tests. The [acceptance record](../tasks/M06-UX-ACCEPTANCE.md) separates local results from hosted release gates.
