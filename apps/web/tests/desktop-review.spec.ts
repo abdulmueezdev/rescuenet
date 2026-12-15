@@ -457,6 +457,57 @@ test('desktop review captures every main page at laptop scale', async ({ page },
       )
       expect(afterSimTime).toBe(beforeSimTime)
     }
+    if (slug === 'nat-acl') {
+      const patPanel = player.locator('.pat-panel')
+      await expect(patPanel).toContainText('HStaff1')
+      await expect(patPanel).toContainText('192.168.10.11:49152')
+      await expect(patPanel).toContainText('203.0.113.1:40001')
+      await expect(patPanel).toContainText('8.8.8.8:80')
+      await expect(patPanel).toContainText('Overload added')
+
+      await player.getByRole('button', { name: 'Next' }).click()
+      await player.getByRole('button', { name: 'Next' }).click()
+      await expect(player.locator('.insight h2')).toHaveText('Overload the outside interface')
+      await expect(patPanel).toContainText('HOp1')
+      await expect(patPanel).toContainText('192.168.11.11:49152')
+      await expect(patPanel).toContainText('203.0.113.1:40002')
+      await expect(patPanel.locator('tbody tr')).toHaveCount(2)
+      await patPanel.scrollIntoViewIfNeeded()
+      await capture(page, info, 'lab-nat-pat-table')
+
+      await player.getByRole('button', { name: 'Next' }).click()
+      await expect(player.locator('.insight h2')).toHaveText('Match the reply')
+      await expect(patPanel).toContainText('Matched reply')
+      await player.getByRole('button', { name: 'Next' }).click()
+      await expect(player.locator('.insight h2')).toHaveText('Reverse the translation')
+      await expect(player.locator('.insight')).toContainText('192.168.10.11:49152 receives this reply')
+      await expect(patPanel).toContainText('Reversed to client')
+      await captureViewport(page, info, 'lab-nat-reverse')
+      await assertAxe(page)
+
+      await page.getByLabel('Scenario').selectOption('staff')
+      await expect(player.locator('.insight h2')).toHaveText('Stopped · FTP control')
+      await expect(player.locator('.insight')).toContainText(/blocked by acl/i)
+      await expect(player.locator('.insight')).toContainText(
+        'SERVER-ACCESS · CentralRouter:GigabitEthernet0/1 out · deny',
+      )
+      await expect(player.locator('.insight')).toContainText('TCP')
+      await expect(player.locator('.insight')).toContainText('192.168.50.30:21')
+      await expect(player.locator('[data-marker="packet"]')).toHaveCount(0)
+      await captureViewport(page, info, 'lab-nat-acl-staff-denied')
+      await assertAxe(page)
+
+      await page.getByLabel('Scenario').selectOption('operations')
+      await expect(player.locator('.insight h2')).toHaveText('FTP control')
+      await expect(player.locator('.insight')).toContainText('permitted')
+      await expect(player.locator('.insight')).toContainText(
+        'SERVER-ACCESS · CentralRouter:GigabitEthernet0/1 out · permit',
+      )
+      await expect(player.locator('.insight')).toContainText('TCP')
+      await expect(player.locator('.insight')).toContainText('192.168.50.30:21')
+      await captureViewport(page, info, 'lab-nat-acl-ops-permitted')
+      await assertAxe(page)
+    }
   }
 
   await page.goto('/analytics')

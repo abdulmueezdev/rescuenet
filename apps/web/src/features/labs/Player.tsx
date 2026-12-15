@@ -252,18 +252,86 @@ export function Player({
             </div>
           )}
           {trace.mappings.length > 0 && (
-            <div className="distances">
+            <div className="pat-panel">
               <h3>Synthetic PAT table</h3>
-              {trace.mappings
-                .slice(
-                  0,
-                  steps.slice(0, cursor + 1).filter((s) => s.decision === 'translate').length,
+              <p className="meta-line">
+                Inside locals share the outside G0/2 address; unique translated ports distinguish
+                flows.
+              </p>
+              {(() => {
+                const translatedCount = steps
+                  .slice(0, cursor + 1)
+                  .filter((s) => s.decision === 'translate').length
+                const visibleMappings = trace.mappings.slice(0, translatedCount)
+                if (visibleMappings.length === 0) {
+                  return (
+                    <p className="meta-line">
+                      No synthetic PAT entries yet. Advance to CentralRouter G0/2 overload.
+                    </p>
+                  )
+                }
+                return (
+                  <div className="table-scroll">
+                    <table className="data-table data-table-responsive pat-table">
+                      <thead>
+                        <tr>
+                          <th scope="col">Client</th>
+                          <th scope="col">Inside local</th>
+                          <th scope="col">Inside global</th>
+                          <th scope="col">TCP peer</th>
+                          <th scope="col">Flow</th>
+                        </tr>
+                      </thead>
+                      <tbody className="tabular-nums">
+                        {visibleMappings.map((m) => {
+                          const client =
+                            steps.find(
+                              (s) =>
+                                s.decision === 'inside' &&
+                                s.packet.TCP?.startsWith(m['Inside local']),
+                            )?.nodes[0] ?? 'Client'
+                          const active = step.packet['Inside global'] === m['Inside global']
+                          const sep = m['Inside global'].lastIndexOf(':')
+                          const globalHost =
+                            sep >= 0 ? m['Inside global'].slice(0, sep) : m['Inside global']
+                          const globalPort = sep >= 0 ? m['Inside global'].slice(sep + 1) : ''
+                          const stateLabel = active
+                            ? step.decision === 'translate'
+                              ? 'Overload added'
+                              : step.decision === 'lookup'
+                                ? 'Matched reply'
+                                : step.decision === 'reverse'
+                                  ? 'Reversed to client'
+                                  : 'Active'
+                            : 'Active'
+                          return (
+                            <tr
+                              key={m['Inside local']}
+                              className={active ? 'pat-row-active' : undefined}
+                            >
+                              <td data-label="Client">
+                                <strong>{client}</strong>
+                              </td>
+                              <td data-label="Inside local">{m['Inside local']}</td>
+                              <td data-label="Inside global">
+                                {globalPort ? (
+                                  <>
+                                    {globalHost}:<strong>{globalPort}</strong>
+                                  </>
+                                ) : (
+                                  m['Inside global']
+                                )}
+                              </td>
+                              <td data-label="TCP peer">{m['TCP peer']}</td>
+                              <td data-label="Flow">{stateLabel}</td>
+                            </tr>
+                          )
+                        })}
+                      </tbody>
+                    </table>
+                  </div>
                 )
-                .map((m) => (
-                  <p key={m['Inside local']}>
-                    {m['Inside local']} → {m['Inside global']}
-                  </p>
-                ))}
+              })()}
             </div>
           )}
         </div>

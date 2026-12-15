@@ -49,7 +49,7 @@ Complete each stage, verify the actual browser view, capture evidence and commit
    - [x] DNS and HTTP: verified DNS query/answer separately from the TCP HTTP GET; fixed packet-field label compression and captured both exchanges at 1366×768.
    - [x] FTP and email: captured the allowed active-FTP path, a staff ACL denial, SMTP submission and POP3 retrieval with the actual port fields.
    - [x] OSPF and Dijkstra: placed scenario-prioritized primary/backup link controls beside the OSPF player (`link-26`/`link-33` for Hospital, `link-28`/`link-34` for Fire) with all 7 controls accessible; verified Dijkstra relaxation/settled/predecessor steps, primary cost 1, backup cost 101, unreachable, restoration, core `link-30` outage, and `sim_time_s` invariance; saved 1366×768 and full-page evidence in `docs/evidence/m05-desktop/`.
-   - [ ] NAT/PAT and ACL
+   - [x] NAT/PAT and ACL: converted `Synthetic PAT table` to a responsive semantic table comparing `HStaff1` (`192.168.10.11:49152` → `203.0.113.1:40001`) and `HOp1` (`192.168.11.11:49152` → `203.0.113.1:40002`) with highlighted active overload/lookup/reverse states, improved `link-32` clearance between `ISP` and `Internet`, and verified staff ACL denial (`out · deny`) vs operations ACL permit (`out · permit`); saved 1366×768 and full-page evidence in `docs/evidence/m05-desktop/`.
 8. **Analytics** · charts, denominators, readable metrics and department comparisons.
    - [ ] Inspect populated and empty states
    - [ ] Preserve backend-derived filters and calculations

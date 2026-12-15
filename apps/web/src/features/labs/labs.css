@@ -272,9 +272,23 @@
   stroke: black;
 }
 .transport,
-.distances {
+.distances,
+.pat-panel {
   padding: 16px 20px;
   border-top: 1px solid;
+}
+.pat-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.pat-panel h3 {
+  font-weight: 850;
+}
+.pat-row-active td {
+  background: var(--color-sunburst);
+  color: black;
+  font-weight: 700;
 }
 .transport progress {
   min-width: 0;

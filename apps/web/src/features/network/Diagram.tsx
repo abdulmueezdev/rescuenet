@@ -91,6 +91,8 @@ function lessonLayout(
       layout.CentralSwitch = [218, 202]
       layout.ISP = [360, 336]
       layout.Internet = [208, 336]
+    } else {
+      layout.Internet = [466, 200]
     }
   }
   return [layout, width, rows === 1 ? 224 : rows * 135 + 12]
