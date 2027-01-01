@@ -1,7 +1,7 @@
+import { DepartmentIcon } from '../../components/DepartmentIcon'
 import { StatusBadge } from '../../components/StatusBadge'
 import type { Department } from '../../lib/api'
 import { RESOURCE_LABELS, labelFor } from '../../lib/format'
-import { DepartmentIcon } from '../../components/DepartmentIcon'
 
 const deptBg: Record<string, string> = {
   hospital: 'var(--color-lavender)',
@@ -10,7 +10,13 @@ const deptBg: Record<string, string> = {
   rescue: 'var(--color-mint-pop)',
 }
 
-export function DepartmentStatusList({ departments }: { departments: Department[] }) {
+export function DepartmentStatusList({
+  departments,
+  compact = false,
+}: {
+  departments: Department[]
+  compact?: boolean
+}) {
   return (
     <ul className="dept-status-list tabular-nums">
       {departments.map((dept) => {
@@ -34,10 +40,12 @@ export function DepartmentStatusList({ departments }: { departments: Department[
                 </span>
                 <div>
                   <h3>{dept.display_name}</h3>
-                  <p className="meta-line">
-                    {dept.snapshot_router_id} · VLAN {dept.operations_vlan} · Endpoint{' '}
-                    {dept.representative_endpoint}
-                  </p>
+                  {!compact && (
+                    <p className="meta-line">
+                      {dept.snapshot_router_id} · VLAN {dept.operations_vlan} · Endpoint{' '}
+                      {dept.representative_endpoint}
+                    </p>
+                  )}
                 </div>
               </div>
               <StatusBadge label={reachLabel} tone={reachTone} glyph={reachGlyph} />
@@ -59,19 +67,40 @@ export function DepartmentStatusList({ departments }: { departments: Department[
                   <div className="pool-bar-fill" style={{ transform: `scaleX(${ratio})` }} />
                 </div>
               </div>
-              <div className="dept-route-meta">
-                <span>
-                  {dept.route_cost !== null
-                    ? `Modeled cost ${dept.route_cost}`
-                    : 'No modeled route'}
-                </span>
-                {dept.router_reachable !== dept.endpoint_reachable && (
+              {compact ? (
+                <details className="fact-disclosure">
+                  <summary>Network & VLAN facts</summary>
+                  <p className="meta-line">
+                    {dept.snapshot_router_id} · VLAN {dept.operations_vlan} ·{' '}
+                    {dept.representative_endpoint}
+                  </p>
+                  <p className="meta-line">
+                    {dept.route_cost !== null
+                      ? `Modeled cost ${dept.route_cost}`
+                      : 'No modeled route'}
+                  </p>
+                  {dept.router_reachable !== dept.endpoint_reachable && (
+                    <p className="meta-line">
+                      Router {dept.router_reachable ? 'reachable' : 'unreachable'}, endpoint{' '}
+                      {dept.endpoint_reachable ? 'reachable' : 'unreachable'}
+                    </p>
+                  )}
+                </details>
+              ) : (
+                <div className="dept-route-meta">
                   <span>
-                    Router {dept.router_reachable ? 'reachable' : 'unreachable'}, endpoint{' '}
-                    {dept.endpoint_reachable ? 'reachable' : 'unreachable'}
+                    {dept.route_cost !== null
+                      ? `Modeled cost ${dept.route_cost}`
+                      : 'No modeled route'}
                   </span>
-                )}
-              </div>
+                  {dept.router_reachable !== dept.endpoint_reachable && (
+                    <span>
+                      Router {dept.router_reachable ? 'reachable' : 'unreachable'}, endpoint{' '}
+                      {dept.endpoint_reachable ? 'reachable' : 'unreachable'}
+                    </span>
+                  )}
+                </div>
+              )}
             </div>
           </li>
         )

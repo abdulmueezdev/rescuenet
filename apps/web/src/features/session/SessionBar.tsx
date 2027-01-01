@@ -25,25 +25,21 @@ export function SessionBar({ onResetComplete }: { onResetComplete?: () => void }
         <span>
           <strong>Simulated time:</strong> {formatSimTime(session.sim_time_s)}
         </span>
-        <span>
-          <strong>Topology rev:</strong> {session.topology_revision}
-        </span>
-        <details>
-          <summary>Session details</summary>
+        <details className="fact-disclosure">
+          <summary>Session & topology facts</summary>
           <p>
-            Session {session.id} · Seed {session.seed} · Version {session.version}
+            Topology rev: {session.topology_revision} · Seed {session.seed} · Version{' '}
+            {session.version}
           </p>
-          <p>
-            Only the + buttons advance simulation time. Event records also include real UTC
-            timestamps.
-          </p>
+          <p>Session {session.id}</p>
+          <p>Only the + buttons advance simulation time. Events also store UTC timestamps.</p>
         </details>
       </div>
       <div className="session-actions">
         <ClockControls />
         <button
           type="button"
-          className="btn-sm"
+          className="btn-sm btn-ghost"
           disabled={resetting || commandBusy}
           onClick={() => setResetOpen(true)}
         >

@@ -5,7 +5,12 @@ export function browserConfig(database: boolean) {
   return defineConfig({
     testDir: 'tests',
     testMatch: database
-      ? ['**/database.spec.ts', '**/labs.spec.ts', '**/desktop-review.spec.ts']
+      ? [
+          '**/database.spec.ts',
+          '**/labs.spec.ts',
+          '**/desktop-review.spec.ts',
+          '**/v2-m01-studio.spec.ts',
+        ]
       : '**/foundation.spec.ts',
     workers: 1,
     timeout: database ? 90_000 : 30_000,

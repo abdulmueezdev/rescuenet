@@ -116,6 +116,9 @@ nav a,
 .pill,
 .btn-link,
 .btn-sm,
+.btn-secondary,
+.btn-ghost,
+.btn-danger-outline,
 .danger-btn,
 button {
   display: inline-flex;
@@ -126,7 +129,7 @@ button {
   padding: 9px 17px;
   background: white;
   color: black;
-  border: 1px solid black;
+  border: 1.5px solid black;
   font-size: 0.875rem;
   border-radius: var(--radius-pill);
   font-weight: 700;
@@ -136,14 +139,14 @@ button {
 }
 
 .pill {
-  min-height: 54px;
-  padding-inline: 26px;
-  font-size: 1rem;
-  gap: 14px;
+  min-height: 50px;
+  padding-inline: 24px;
+  font-size: 0.98rem;
+  gap: 10px;
 }
 
 .pill span {
-  font-size: 1.5rem;
+  font-size: 1.35rem;
   line-height: 1;
 }
 
@@ -163,25 +166,69 @@ button[disabled] {
 nav a[aria-current],
 .primary,
 .btn-link.primary,
-.btn-sm.primary {
+.btn-sm.primary,
+.pill.primary {
   color: white;
   background: black;
+  border: 2px solid black;
+}
+
+.btn-ghost,
+.btn-link.btn-ghost,
+.btn-sm.btn-ghost {
+  background: transparent;
+  color: black;
+  border: 1px solid #595959;
+  font-weight: 600;
+}
+
+.btn-danger-outline,
+.btn-sm.btn-danger-outline {
+  background: white;
+  color: black;
+  border: 1.5px solid #b73000;
 }
 
 .danger-btn {
   background: var(--color-ember);
   color: black;
-  border: 1px solid black;
+  border: 1.5px solid black;
 }
 
 nav a:hover:not([aria-current]),
 .pill:hover:not(:disabled),
 .btn-link:hover:not(:disabled),
 .btn-sm:hover:not(:disabled),
-button:hover:not(:disabled),
-.danger-btn:hover:not(:disabled) {
+.btn-secondary:hover:not(:disabled),
+button:hover:not(:disabled) {
   color: black;
   background: var(--color-lavender);
+  border-color: black;
+}
+
+.primary:hover:not(:disabled),
+.pill.primary:hover:not(:disabled),
+.btn-link.primary:hover:not(:disabled),
+.btn-sm.primary:hover:not(:disabled) {
+  color: white;
+  background: var(--color-voltage-violet);
+  border-color: black;
+}
+
+.btn-ghost:hover:not(:disabled),
+.btn-link.btn-ghost:hover:not(:disabled),
+.btn-sm.btn-ghost:hover:not(:disabled) {
+  color: black;
+  background: var(--color-lavender);
+  border-color: black;
+}
+
+.btn-danger-outline:hover:not(:disabled),
+.btn-sm.btn-danger-outline:hover:not(:disabled),
+.danger-btn:hover:not(:disabled) {
+  color: black;
+  background: var(--color-ember);
+  border-color: black;
 }
 
 .health {
@@ -318,6 +365,17 @@ h3 {
   font-size: 0.84rem;
   font-weight: 700;
   padding-block: 4px;
+}
+
+.fact-disclosure {
+  font-size: 0.84rem;
+}
+
+.fact-disclosure summary {
+  font-weight: 700;
+  min-height: 44px;
+  padding-block: 8px;
+  display: list-item;
 }
 
 .inventory-list {
@@ -482,6 +540,9 @@ h3 {
 .state-info {
   background: var(--color-sky-wash);
 }
+.state-success {
+  background: var(--color-mint-pop);
+}
 .state-empty {
   background: var(--color-soft-mist);
 }
@@ -497,6 +558,19 @@ h3 {
   font-weight: 800;
   font-size: 0.95rem;
   margin-bottom: 4px;
+}
+
+.state-notice-eyebrow {
+  font-size: 0.78rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.state-notice-list {
+  margin-top: 6px;
+  padding-left: 18px;
+  list-style: disc;
+  font-size: 0.88rem;
 }
 
 .state-error {
@@ -682,7 +756,8 @@ h3 {
   padding: 12px 14px;
   gap: 4px;
   min-height: 60px;
-  background: var(--color-sky-wash);
+  background: white;
+  border: 1.5px solid black;
 }
 
 .scenario-btn span {
@@ -1418,15 +1493,31 @@ h3 {
   .pill,
   .btn-link,
   .btn-sm,
-  .pool-bar-fill {
+  .btn-ghost,
+  .btn-secondary,
+  .btn-danger-outline,
+  .pool-bar-fill,
+  .term-chip {
     transition:
       transform 130ms ease-out,
-      opacity 130ms ease-out;
+      opacity 130ms ease-out,
+      background-color 150ms ease,
+      border-color 150ms ease;
   }
   .pill:active:not(:disabled),
   .btn-link:active:not(:disabled),
   .btn-sm:active:not(:disabled) {
     transform: translateY(2px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none;
+    transition: none;
+    scroll-behavior: auto;
   }
 }
 
@@ -1629,18 +1720,209 @@ h3 {
   }
 }
 
-.incident-controls .panel-head {
-  align-items: center;
-}
-.incident-controls .panel-head > div {
-  display: contents;
-}
-.incident-controls {
-  align-self: start;
+/* Next-action card & jargon term chips (V2-M01) */
+.next-action-card {
   background: #fff8d7;
+  border: 2px solid black;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 16px 20px;
 }
-.incident-controls .flex {
+
+.next-action-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.next-action-title-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.next-action-card .next-message {
+  order: 0;
+  width: auto;
+  margin-top: 0;
+  max-width: 72ch;
+  font-size: 1.02rem;
+  line-height: 1.42;
+}
+
+.next-action-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+}
+
+.next-action-primary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.next-action-secondary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
   gap: 8px;
+}
+
+.next-action-note {
+  margin-top: 2px;
+}
+
+.term-chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+  border: 0;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.term-chip-row-label {
+  font-size: 0.78rem;
+  font-weight: 800;
+  color: #474747;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.term-chip-wrap {
+  position: relative;
+  display: inline-flex;
+  max-width: 100%;
+}
+
+.term-chip {
+  min-height: 44px;
+  padding: 6px 12px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  background: white;
+  border: 1px solid #595959;
+  color: black;
+  gap: 6px;
+}
+
+.term-chip:hover:not(:disabled),
+.term-chip[aria-expanded="true"] {
+  background: var(--color-lavender);
+  border-color: black;
+}
+
+.term-chip-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 999px;
+  border: 1px solid black;
+  background: var(--color-sky-wash);
+  font-size: 0.72rem;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.term-popover {
+  position: absolute;
+  left: 0;
+  top: calc(100% + 6px);
+  z-index: 30;
+  width: min(300px, calc(100vw - 32px));
+  padding: 10px 12px;
+  border: 1.5px solid black;
+  border-radius: var(--radius-control);
+  background: white;
+  color: black;
+  font-size: 0.82rem;
+  font-weight: 500;
+  line-height: 1.4;
+  text-align: left;
+}
+
+.term-popover[hidden] {
+  display: none;
+}
+
+.command-workspace {
+  padding-block: 16px 32px;
+}
+
+.command-meta-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+}
+
+@media (min-width: 1081px) {
+  .command-intro {
+    padding-block: 12px;
+  }
+
+  .command-intro > p {
+    max-width: none;
+    margin-top: 6px;
+  }
+
+  .command-intro .session-bar {
+    margin-top: 10px;
+    padding: 10px 16px;
+  }
+
+  .command-workspace {
+    padding-block: 14px 28px;
+    gap: 16px;
+  }
+}
+
+@media (max-width: 700px) {
+  .term-chip-wrap {
+    position: static;
+  }
+  .term-chip-row {
+    position: relative;
+  }
+  .term-popover {
+    left: 0;
+    right: 0;
+    width: auto;
+    max-width: 100%;
+  }
+  .next-action-card {
+    padding: 14px;
+    min-width: 0;
+    max-width: 100%;
+  }
+  .next-action-card .status-badge {
+    white-space: normal;
+    max-width: 100%;
+  }
+  .next-action-primary,
+  .next-action-primary > .pill {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+  }
+}
+
+.incident-controls {
+  align-self: stretch;
+  background: #fff8d7;
 }
 .session-facts {
   align-items: center;
@@ -1652,14 +1934,6 @@ h3 {
   overflow-wrap: anywhere;
 }
 
-.next-message {
-  order: 1;
-  width: 100%;
-  font-size: 1.04rem;
-  line-height: 1.45;
-  margin-top: 8px;
-  max-width: 54ch;
-}
 .notif-grid > :only-child {
   grid-column: 1 / -1;
 }
@@ -1674,14 +1948,9 @@ h3 {
   min-width: 0;
   overflow-wrap: anywhere;
 }
-@media (max-width: 1080px) {
-  .incident-controls {
-    grid-row: 1;
-  }
-}
 @media (prefers-reduced-motion: no-preference) {
   .unit-count,
-  .what-changed,
+  .state-success,
   .incident-controls .primary,
   .incident-summary .current,
   .route-direction {
