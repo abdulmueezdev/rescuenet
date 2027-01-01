@@ -1,6 +1,6 @@
 {
   "openapi": "3.1.0",
-  "info": {"title": "RescueNet educational simulator", "version": "1.5.0"},
+  "info": {"title": "RescueNet educational simulator", "version": "1.6.0"},
   "servers": [{"url": "/api/v1"}],
   "paths": {
     "/health": {
@@ -1502,6 +1502,50 @@
         }
       },
       "ActivityEvent": {"type": "object","additionalProperties": false,"required": ["id","incident_id","event_seq","simulated_s","created_at","event_type","payload"],"properties": {"id": {"type": "string","format": "uuid"},"incident_id": {"anyOf": [{"type": "string","format": "uuid"},{"type": "null"}]},"event_seq": {"type": "integer","minimum": 1},"simulated_s": {"type": "integer","minimum": 0},"created_at": {"type": "string","format": "date-time"},"event_type": {"enum": ["incident_dispatching","dispatch_evaluated","allocation_created","incident_responding","allocation_released","incident_resolved","incident_cancelled","simulation_advanced","topology_link_disabled","topology_link_restored"]},"payload": {"type": "object","maxProperties": 4,"propertyNames": {"enum": ["status","version","notification_id","allocation_id","department_id","resource_kind","units","released_allocations","seconds","sim_time_s","link_id","disabled","topology_revision"]},"additionalProperties": {"oneOf": [{"type": "string","maxLength": 36},{"type": "integer","minimum": 0},{"type": "boolean"}]}}}},
+      "AnalyticsCommunication": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "event_seq",
+          "incident_id",
+          "incident_type",
+          "incident_site",
+          "incident_location",
+          "incident_description",
+          "notification_id",
+          "direction",
+          "department_id",
+          "attempt_number",
+          "outcome",
+          "origin",
+          "destination",
+          "path_class",
+          "route_cost",
+          "topology_revision",
+          "simulated_s",
+          "recorded_at"
+        ],
+        "properties": {
+          "event_seq": {"type": "integer", "minimum": 1},
+          "incident_id": {"type": "string", "format": "uuid"},
+          "incident_type": {"enum": ["medical", "fire", "security", "disaster"]},
+          "incident_site": {"enum": ["hospital", "police", "fire", "rescue"]},
+          "incident_location": {"type": "string"},
+          "incident_description": {"anyOf": [{"type": "string", "maxLength": 200}, {"type": "null"}]},
+          "notification_id": {"anyOf": [{"type": "string", "format": "uuid"}, {"type": "null"}]},
+          "direction": {"enum": ["delivery", "acknowledgment"]},
+          "department_id": {"enum": ["hospital", "police", "fire", "rescue"]},
+          "attempt_number": {"anyOf": [{"type": "integer", "minimum": 1, "maximum": 5}, {"type": "null"}]},
+          "outcome": {"enum": ["delivered", "unreachable", "blocked", "acknowledged", "unknown"]},
+          "origin": {"anyOf": [{"type": "string"}, {"type": "null"}]},
+          "destination": {"anyOf": [{"type": "string"}, {"type": "null"}]},
+          "path_class": {"anyOf": [{"enum": ["primary", "backup", "local", "none"]}, {"type": "null"}]},
+          "route_cost": {"anyOf": [{"type": "integer", "minimum": 0}, {"type": "null"}]},
+          "topology_revision": {"anyOf": [{"type": "integer", "minimum": 0}, {"type": "null"}]},
+          "simulated_s": {"type": "integer", "minimum": 0},
+          "recorded_at": {"type": "string", "format": "date-time"}
+        }
+      },
       "Analytics": {
         "type": "object",
         "additionalProperties": false,
@@ -1512,6 +1556,7 @@
           "notifications",
           "delivery_attempts",
           "response_time",
+          "communications",
           "departments",
           "topology_revision",
           "sim_time_s",
@@ -1534,12 +1579,13 @@
           "metric_scopes": {
             "type": "object",
             "additionalProperties": false,
-            "required": ["incidents", "notifications", "delivery_attempts", "response_time", "departments"],
+            "required": ["incidents", "notifications", "delivery_attempts", "response_time", "communications", "departments"],
             "properties": {
               "incidents": {"const": "filtered_incident_cohort"},
               "notifications": {"const": "filtered_incident_cohort"},
               "delivery_attempts": {"const": "filtered_incident_cohort"},
               "response_time": {"const": "filtered_incident_cohort"},
+              "communications": {"const": "filtered_incident_cohort"},
               "departments": {"const": "current_session_state"}
             }
           },
@@ -1591,9 +1637,12 @@
           "notifications": {
             "type": "object",
             "additionalProperties": false,
-            "required": ["total", "by_status"],
+            "required": ["total", "delivered_total", "awaiting_reply_count", "replied_count", "by_status"],
             "properties": {
               "total": {"type": "integer", "minimum": 0},
+              "delivered_total": {"type": "integer", "minimum": 0},
+              "awaiting_reply_count": {"type": "integer", "minimum": 0},
+              "replied_count": {"type": "integer", "minimum": 0},
               "by_status": {
                 "type": "object",
                 "additionalProperties": false,
@@ -1635,6 +1684,10 @@
               "denominator": {"type": "integer", "minimum": 0},
               "unit": {"const": "simulated_seconds"}
             }
+          },
+          "communications": {
+            "type": "array",
+            "items": {"$ref": "#/components/schemas/AnalyticsCommunication"}
           },
           "departments": {
             "type": "array",
