@@ -1,0 +1,61 @@
+screenshot,number,label,x_y_w_h,note
+1-detail-1366.png,63,Event details,90.64 4714.58 572.36 28.16,summary
+1-detail-1366.png,64,Event details,703 4744.58 572.36 28.16,summary
+1-detail-1366.png,65,Event details,90.64 4868.73 572.36 28.16,summary
+1-detail-1366.png,66,Event details,703 4868.73 572.36 28.16,summary
+1-detail-1366.png,67,Event details,90.64 4992.89 572.36 28.16,summary
+1-detail-1366.png,68,Event details,703 4992.89 572.36 28.16,summary
+1-detail-1440.png,63,Event details,93.59 4702.02 606.39 28.16,summary
+1-detail-1440.png,64,Event details,739.98 4732.02 606.41 28.16,summary
+1-detail-1440.png,65,Event details,93.59 4856.17 606.39 28.16,summary
+1-detail-1440.png,66,Event details,739.98 4856.17 606.41 28.16,summary
+1-detail-1440.png,67,Event details,93.59 4980.33 606.39 28.16,summary
+1-detail-1440.png,68,Event details,739.98 4980.33 606.41 28.16,summary
+1-detail-1920.png,63,Event details,276 4777.77 664 28.16,summary
+1-detail-1920.png,64,Event details,980 4807.77 664 28.16,summary
+1-detail-1920.png,65,Event details,276 4931.92 664 28.16,summary
+1-detail-1920.png,66,Event details,980 4931.92 664 28.16,summary
+1-detail-1920.png,67,Event details,276 5056.08 664 28.16,summary
+1-detail-1920.png,68,Event details,980 5056.08 664 28.16,summary
+2-form-1366.png,5,Immediate danger,400 483.78 20 20,44px high clickable label
+2-form-1366.png,6,Active hazard,576 483.78 20 20,44px high clickable label
+2-form-1366.png,7,Blocked infrastructure,720 483.78 20 20,44px high clickable label
+2-form-1440.png,5,Immediate danger,437 549.78 20 20,44px high clickable label
+2-form-1440.png,6,Active hazard,613 549.78 20 20,44px high clickable label
+2-form-1440.png,7,Blocked infrastructure,757 549.78 20 20,44px high clickable label
+2-form-1920.png,5,Immediate danger,677 639.78 20 20,44px high clickable label
+2-form-1920.png,6,Active hazard,853 639.78 20 20,44px high clickable label
+2-form-1920.png,7,Blocked infrastructure,997 639.78 20 20,44px high clickable label
+2-outbound-1366.png,57,Event details,90.64 3981.52 572.36 28.16,summary
+2-outbound-1366.png,58,Event details,703 4011.52 572.36 28.16,summary
+2-outbound-1366.png,59,Event details,90.64 4135.67 572.36 28.16,summary
+2-outbound-1366.png,60,Event details,703 4135.67 572.36 28.16,summary
+2-outbound-1440.png,57,Event details,93.59 3976.95 606.39 28.16,summary
+2-outbound-1440.png,58,Event details,739.98 4006.95 606.41 28.16,summary
+2-outbound-1440.png,59,Event details,93.59 4131.11 606.39 28.16,summary
+2-outbound-1440.png,60,Event details,739.98 4131.11 606.41 28.16,summary
+2-outbound-1920.png,57,Event details,276 4032.06 664 28.16,summary
+2-outbound-1920.png,58,Event details,980 4062.06 664 28.16,summary
+2-outbound-1920.png,59,Event details,276 4186.22 664 28.16,summary
+2-outbound-1920.png,60,Event details,980 4186.22 664 28.16,summary
+2-single-1366.png,35,Event details,90.64 2840.69 572.36 28.16,summary
+2-single-1366.png,36,Event details,703 2870.69 572.36 28.16,summary
+2-single-1440.png,35,Event details,93.59 2876.61 606.39 28.16,summary
+2-single-1440.png,36,Event details,739.98 2906.61 606.41 28.16,summary
+2-single-1920.png,35,Event details,276 2920.42 664 28.16,summary
+2-single-1920.png,36,Event details,980 2950.42 664 28.16,summary
+7-workflow-1366.png,58,Event details,90.64 4017.05 572.36 28.16,summary
+7-workflow-1366.png,59,Event details,703 4047.05 572.36 28.16,summary
+7-workflow-1366.png,60,Event details,90.64 4171.2 572.36 28.16,summary
+7-workflow-1366.png,61,Event details,703 4171.2 572.36 28.16,summary
+7-workflow-1366.png,62,Event details,90.64 4295.36 572.36 28.16,summary
+7-workflow-1440.png,58,Event details,93.59 4036.48 606.39 28.16,summary
+7-workflow-1440.png,59,Event details,739.98 4066.48 606.41 28.16,summary
+7-workflow-1440.png,60,Event details,93.59 4190.64 606.39 28.16,summary
+7-workflow-1440.png,61,Event details,739.98 4190.64 606.41 28.16,summary
+7-workflow-1440.png,62,Event details,93.59 4314.8 606.39 28.16,summary
+7-workflow-1920.png,58,Event details,276 4112.23 664 28.16,summary
+7-workflow-1920.png,59,Event details,980 4142.23 664 28.16,summary
+7-workflow-1920.png,60,Event details,276 4266.39 664 28.16,summary
+7-workflow-1920.png,61,Event details,980 4266.39 664 28.16,summary
+7-workflow-1920.png,62,Event details,276 4390.55 664 28.16,summary
