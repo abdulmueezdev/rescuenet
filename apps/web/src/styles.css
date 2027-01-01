@@ -1856,6 +1856,14 @@ h3 {
   padding-block: 16px 32px;
 }
 
+.command-meta-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+}
+
 @media (min-width: 1081px) {
   .command-intro {
     padding-block: 12px;
@@ -1874,14 +1882,6 @@ h3 {
   .command-workspace {
     padding-block: 14px 28px;
     gap: 16px;
-  }
-
-  .command-meta-row {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px 16px;
   }
 }
 

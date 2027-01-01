@@ -2,8 +2,10 @@ import { useQuery } from '@tanstack/react-query'
 import { useEffect, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router'
 import { usePageMeta } from '../../app/usePageMeta'
+import { NextActionCard, type NextActionSpec } from '../../components/NextActionCard'
 import { StateNotice } from '../../components/StateNotice'
 import { StatusBadge, toneForSeverity, toneForStatus } from '../../components/StatusBadge'
+import { TermChipRow } from '../../components/TermChip'
 import {
   ApiError,
   type DispatchResult,
@@ -21,7 +23,6 @@ import {
 import {
   DEPARTMENT_NAMES,
   INCIDENT_TYPE_LABELS,
-  RESOURCE_LABELS,
   SCENARIO_LABELS,
   SCORE_REASON_LABELS,
   SEVERITY_LABELS,
@@ -31,14 +32,16 @@ import {
   labelFor,
   shortId,
 } from '../../lib/format'
+import type { GlossaryTermKey } from '../../lib/glossary'
 import { SessionBar } from '../session/SessionBar'
 import { sKey, useSession } from '../session/SessionContext'
 import { SessionGate } from '../session/SessionGate'
+import { CancelIncidentDialog } from './CancelIncidentDialog'
 import { EventTimeline } from './EventTimeline'
+import { IncidentNetworkView } from './IncidentNetworkView'
 import { NotificationCard } from './NotificationCard'
 import { ResourceAllocationTable } from './ResourceAllocationTable'
-import { deliveryRecovery } from './deliveryRecovery'
-import { IncidentNetworkView } from './IncidentNetworkView'
+import { deriveIncidentNextStep } from './studioModel'
 
 const LIFECYCLE_STAGES = [
   'reported',
@@ -48,11 +51,19 @@ const LIFECYCLE_STAGES = [
   'resolved',
 ] as const
 
+const INCIDENT_GLOSSARY_KEYS: readonly GlossaryTermKey[] = [
+  'ICMP proxy',
+  'OSPF',
+  'Route cost',
+  'VLAN',
+]
+
 function IncidentDetailWorkspace({ incidentId }: { incidentId: string }) {
   const { session, command, commandBusy, handleAuthError, invalidateSessionData } = useSession()
 
   const busyRef = useRef(false)
   const [busyLabel, setBusyLabel] = useState<string | null>(null)
+  const [cancelOpen, setCancelOpen] = useState(false)
   const [actionError, setActionError] = useState<{
     title: string
     message: string
@@ -93,16 +104,17 @@ function IncidentDetailWorkspace({ incidentId }: { incidentId: string }) {
     slot: string,
     body: unknown,
     execute: (key: string) => Promise<void>,
-  ) {
-    if (!session || busyRef.current) return
+  ): Promise<boolean> {
+    if (!session || busyRef.current) return false
     busyRef.current = true
     setBusyLabel(label)
     setActionError(null)
 
     try {
       await command(slot, body, execute)
+      return true
     } catch (err) {
-      if (handleAuthError(err)) return
+      if (handleAuthError(err)) return false
       if (err instanceof ApiError && err.code === 'stale_version') {
         await invalidateSessionData()
         setActionError({ title: 'Incident version changed', message: err.message })
@@ -113,6 +125,7 @@ function IncidentDetailWorkspace({ incidentId }: { incidentId: string }) {
           message: describeApiError(err),
         })
       }
+      return false
     } finally {
       busyRef.current = false
       setBusyLabel(null)
@@ -125,7 +138,7 @@ function IncidentDetailWorkspace({ incidentId }: { incidentId: string }) {
         <StateNotice
           kind="loading"
           title="Loading incident record"
-          message="Fetching classification, notification delivery traces, resource allocations, and timeline."
+          message="Fetching classification, notification delivery traces, allocations, and timeline."
         />
       </div>
     )
@@ -140,7 +153,7 @@ function IncidentDetailWorkspace({ incidentId }: { incidentId: string }) {
           title={notFound ? 'Incident not found in this session' : 'Could not load incident'}
           message={
             notFound
-              ? 'This incident ID does not belong to your active browser session or was cleared by a session reset.'
+              ? 'This incident ID does not belong to your active session or was cleared by reset.'
               : describeApiError(detailQuery.error)
           }
           requestId={detailQuery.error instanceof ApiError ? detailQuery.error.requestId : null}
@@ -163,68 +176,10 @@ function IncidentDetailWorkspace({ incidentId }: { incidentId: string }) {
 
   const incident: IncidentDetail = detailQuery.data
   const departments = departmentsQuery.data ?? []
-  const deptMap = new Map(departments.map((d) => [d.id, d]))
   const sevStyle = toneForSeverity(incident.severity)
   const stStyle = toneForStatus(incident.status)
-
-  const terminal = incident.status === 'resolved' || incident.status === 'cancelled'
-  const hasPending = incident.notifications.some((n) => n.status === 'pending')
-  const allAcknowledged = incident.notifications.every((n) => n.status === 'acknowledged')
-  const activeAllocatedByDept = new Map<string, number>()
-  for (const alloc of incident.allocations) {
-    if (alloc.status === 'active') {
-      activeAllocatedByDept.set(
-        alloc.department_id,
-        (activeAllocatedByDept.get(alloc.department_id) ?? 0) + alloc.units,
-      )
-    }
-  }
-  function outstanding(n: Notification) {
-    const required = Object.values(n.required_resources)[0] ?? 0
-    return Math.max(0, required - (activeAllocatedByDept.get(n.department_id) ?? 0))
-  }
-  const totalOutstanding = terminal
-    ? 0
-    : incident.notifications.reduce((sum, n) => sum + outstanding(n), 0)
-
-  const initial = incident.status === 'classified' || hasPending
-  const waiting = incident.notifications.filter((n) => n.status === 'delivered')
-  const name = (n: Notification) => labelFor(DEPARTMENT_NAMES, n.department_id)
-  const reachable = (n: Notification) =>
-    deptMap.get(n.department_id)?.reachability !== 'modeled_unreachable'
-  const delivered = waiting.find(reachable)
-  const failed = incident.notifications.find((n) => n.status === 'blocked' || n.status === 'unreachable')
-  const needed = incident.notifications.filter(
-    (n) => n.status === 'acknowledged' && outstanding(n) > 0,
-  )
-  const offline = incident.notifications.filter(
-    (n) => (n.status !== 'acknowledged' || outstanding(n) > 0) && !reachable(n),
-  )
-  const recovery = deliveryRecovery(incident.notifications, departments)
-  const short = needed.filter((n) => {
-    const dept = deptMap.get(n.department_id)
-    return dept && reachable(n) && dept.available < outstanding(n)
-  })
-  const released = incident.allocations
-    .filter((a) => a.status === 'released')
-    .map(
-      (a) =>
-        `${labelFor(DEPARTMENT_NAMES, a.department_id)} · ${a.units} ${labelFor(RESOURCE_LABELS, a.resource_kind)}`,
-    )
-  const canDispatch =
-    !terminal && incident.status !== 'responding' && (initial || needed.length > 0)
-  const canRespond = incident.status === 'dispatching' && allAcknowledged && totalOutstanding === 0
-  const canResolve = incident.status === 'responding'
+  const step = deriveIncidentNextStep(incident, departments)
   const busy = busyLabel !== null || commandBusy
-
-  const dispatchButtonText =
-    busyLabel === 'Dispatch'
-      ? initial
-        ? 'Dispatching…'
-        : 'Allocating…'
-      : initial
-        ? 'Send emergency notifications'
-        : 'Allocate required resources'
 
   function handleDispatch() {
     if (!session) return
@@ -245,12 +200,10 @@ function IncidentDetailWorkspace({ incidentId }: { incidentId: string }) {
         const changes: string[] = [
           `Incident version updated to ${result.version} at topology rev ${result.topology_revision}.`,
         ]
-        if (result.delivery_attempts.length > 0) {
-          for (const attempt of result.delivery_attempts) {
-            changes.push(
-              `${labelFor(DEPARTMENT_NAMES, attempt.department_id)} notification #${attempt.attempt_number}: ${attempt.status}.`,
-            )
-          }
+        for (const attempt of result.delivery_attempts) {
+          changes.push(
+            `${labelFor(DEPARTMENT_NAMES, attempt.department_id)} notification #${attempt.attempt_number}: ${attempt.status}.`,
+          )
         }
         for (const r of result.resources) {
           if (r.newly_allocated_units > 0) {
@@ -321,10 +274,13 @@ function IncidentDetailWorkspace({ incidentId }: { incidentId: string }) {
     )
   }
 
-  function handleTransition(target: 'responding' | 'resolved' | 'cancelled', label: string) {
-    if (!session) return
+  async function handleTransition(
+    target: 'responding' | 'resolved' | 'cancelled',
+    label: string,
+  ): Promise<boolean> {
+    if (!session) return false
     const body = { expected_version: incident.version, target }
-    void runSerialized(
+    return runSerialized(
       label,
       `incident:${incident.id}:transition:${target}:v${incident.version}`,
       body,
@@ -338,12 +294,65 @@ function IncidentDetailWorkspace({ incidentId }: { incidentId: string }) {
         )
         setWhatChanged([
           `Incident transitioned to ${updated.status} (version ${updated.version}).`,
-          ...((target === 'resolved' || target === 'cancelled') && activeAllocatedByDept.size > 0
+          ...((target === 'resolved' || target === 'cancelled') && step.activeUnits > 0
             ? ['All active allocated resource units were released once.']
             : []),
         ])
       },
     )
+  }
+
+  function buildPrimaryAction(): NextActionSpec {
+    switch (step.primaryKind) {
+      case 'dispatch':
+        return {
+          label: busyLabel === 'Dispatch' ? 'Dispatching…' : step.primaryLabel,
+          disabled: busy,
+          onClick: handleDispatch,
+        }
+      case 'allocate':
+        return {
+          label: busyLabel === 'Dispatch' ? 'Allocating…' : step.primaryLabel,
+          disabled: busy,
+          onClick: handleDispatch,
+        }
+      case 'retry':
+        return {
+          label: step.primaryLabel,
+          disabled: busy || !step.targetNotification,
+          onClick: () => step.targetNotification && handleRetry(step.targetNotification),
+        }
+      case 'ack':
+        return {
+          label: step.primaryLabel,
+          disabled: busy || !step.targetNotification,
+          onClick: () => step.targetNotification && handleAck(step.targetNotification),
+        }
+      case 'respond':
+        return {
+          label: busyLabel === 'Mark units responding' ? 'Updating…' : step.primaryLabel,
+          disabled: busy,
+          onClick: () => void handleTransition('responding', 'Mark units responding'),
+        }
+      case 'resolve':
+        return {
+          label: busyLabel === 'Resolve emergency' ? 'Resolving…' : step.primaryLabel,
+          disabled: busy,
+          onClick: () => void handleTransition('resolved', 'Resolve emergency'),
+        }
+      case 'cancel':
+        return {
+          label: busyLabel === 'Cancel incident' ? 'Cancelling…' : step.primaryLabel,
+          disabled: busy,
+          onClick: () => setCancelOpen(true),
+        }
+      case 'network':
+        return { label: step.primaryLabel, to: '/network' }
+      case 'command':
+        return { label: step.primaryLabel, to: '/command' }
+      case 'analytics':
+        return { label: step.primaryLabel, to: '/analytics' }
+    }
   }
 
   const activeStageIndex = LIFECYCLE_STAGES.indexOf(
@@ -355,234 +364,86 @@ function IncidentDetailWorkspace({ incidentId }: { incidentId: string }) {
     incident.infrastructure_blocked && 'Blocked infrastructure',
   ].filter(Boolean) as string[]
 
+  const secondaryFooter =
+    !step.terminal && step.shortDepts.length > 0
+      ? 'Responding needs every acknowledgment and all required units reserved.'
+      : undefined
+
   return (
     <div className="wrap incident-workspace stack-lg tabular-nums">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <Link className="btn-link" to="/command">
+        <Link className="btn-sm btn-link btn-ghost" to="/command">
           Back to command center
         </Link>
         {topologyQuery.data && (
-          <span className="meta-line">
-            Current session topology rev {topologyQuery.data.topology_revision} · Disabled links:{' '}
-            {topologyQuery.data.disabled_links.length}
-          </span>
+          <details className="fact-disclosure">
+            <summary>Session topology facts</summary>
+            <p className="meta-line">
+              Current session topology rev {topologyQuery.data.topology_revision} · Disabled links:{' '}
+              {topologyQuery.data.disabled_links.length}
+            </p>
+          </details>
         )}
       </div>
 
-      <div className="incident-workflow-grid">
-        <section
-          className="panel stack-md incident-summary"
-          aria-labelledby="incident-summary-heading"
-        >
-          <div className="flex flex-wrap items-start justify-between gap-4">
-            <div className="stack-xs min-w-0">
-              <div className="flex flex-wrap items-center gap-2">
-                <StatusBadge
-                  label={labelFor(SEVERITY_LABELS, incident.severity)}
-                  tone={sevStyle.tone}
-                  glyph={sevStyle.glyph}
-                />
-                <StatusBadge
-                  label={labelFor(STATUS_LABELS, incident.status)}
-                  tone={stStyle.tone}
-                  glyph={stStyle.glyph}
-                />
-                {incident.scenario && (
-                  <span className="scenario-tag">
-                    Scenario: {labelFor(SCENARIO_LABELS, incident.scenario)}
-                  </span>
-                )}
-              </div>
-              <h2 id="incident-summary-heading">
-                {labelFor(INCIDENT_TYPE_LABELS, incident.type)} emergency at{' '}
-                {labelFor(DEPARTMENT_NAMES, incident.site)}
-              </h2>
-              <p className="meta-line">
-                Affected {incident.affected_count} ·{' '}
-                {flags.length > 0 ? flags.join(', ') : 'No risk flags'}
-              </p>
-            </div>
-            <details>
-              <summary>Incident ID and times</summary>
-              <div className="sim-times-box">
-                <span>
-                  {incident.id} · Version {incident.version}
-                </span>
-                <span>Reported sim: {formatSimTime(incident.reported_sim_s)}</span>
-                <span>Responded sim: {formatSimTime(incident.responded_sim_s)}</span>
-                <span>Resolved sim: {formatSimTime(incident.resolved_sim_s)}</span>
-                <span>Created: {formatUtc(incident.created_at)}</span>
-              </div>
-            </details>
-          </div>
-
-          {incident.description && (
-            <p className="incident-description text-pretty">{incident.description}</p>
-          )}
-
-          <ol className="stepper" aria-label="Incident lifecycle progression">
-            {LIFECYCLE_STAGES.map((stage, index) => {
-              const done = activeStageIndex > index
-              const current = incident.status === stage
-              return (
-                <li
-                  key={stage}
-                  className={current ? 'step-pill current' : done ? 'step-pill done' : 'step-pill'}
-                >
-                  <span className="step-num">{index + 1}</span>
-                  <span>{labelFor(STATUS_LABELS, stage)}</span>
-                </li>
-              )
-            })}
-            {incident.status === 'cancelled' && (
-              <li className="step-pill current cancelled">
-                <span className="step-num">X</span>
-                <span>Cancelled</span>
-              </li>
+      <NextActionCard
+        id="actions-heading"
+        className="incident-controls"
+        heading={step.terminal ? 'Incident closed' : 'Next action'}
+        phaseLabel={step.phaseLabel}
+        phaseTone={step.phaseTone}
+        phaseGlyph={step.phaseGlyph}
+        summary={step.summary}
+        primaryAction={buildPrimaryAction()}
+        footerNote={secondaryFooter}
+        secondaryActions={
+          <>
+            {!step.terminal && step.canAllocateConfirmed && (
+              <button
+                type="button"
+                className="btn-sm btn-secondary"
+                disabled={busy}
+                onClick={handleDispatch}
+              >
+                Allocate confirmed units
+              </button>
             )}
-          </ol>
-
-          <div className="classification-box">
-            <h3>Classification score: {incident.score} / 11</h3>
-            <ul className="reason-chips">
-              {incident.score_breakdown.map((item) => (
-                <li key={item.reason} className="reason-chip">
-                  {SCORE_REASON_LABELS[item.reason] ?? `${item.reason} (+${item.points})`}
-                </li>
-              ))}
-            </ul>
-          </div>
-        </section>
-
-        <section className="panel stack-md incident-controls" aria-labelledby="actions-heading">
-          <div className="panel-head">
-            <div>
-              <h2 id="actions-heading">{terminal ? 'Incident closed' : 'Next action'}</h2>
-              <p className="next-message" role="status">
-                {terminal
-                  ? released.length
-                    ? `Released · ${released.join(', ')}`
-                    : 'No units were reserved.'
-                  : initial
-                    ? 'The report was classified automatically. Send a message to each required department.'
-                    : canResolve
-                      ? 'Units are responding. Resolve when the exercise ends to release them.'
-                      : canRespond
-                        ? 'Every department confirmed receipt and all units are reserved. Send the units out.'
-                        : recovery ?? (waiting.length
-                          ? `Waiting for ${waiting.map(name).join(', ')}. Confirm each reply, then allocate units.`
-                          : `All departments confirmed receipt. Reserve the remaining ${totalOutstanding} units before marking them responding.`)}
-              </p>
-            </div>
+            {!step.terminal && step.shortDepts.length > 0 && (
+              <>
+                <button
+                  type="button"
+                  className="btn-sm btn-secondary"
+                  disabled={busy}
+                  onClick={handleDispatch}
+                >
+                  Allocate required resources
+                </button>
+                <button type="button" className="btn-sm" disabled>
+                  Mark units responding
+                </button>
+              </>
+            )}
             <button
               type="button"
-              className="btn-sm"
+              className="btn-sm btn-ghost"
               disabled={busy || detailQuery.isFetching}
               onClick={() => void invalidateSessionData(true)}
             >
               Refresh state
             </button>
-          </div>
-
-          {terminal ? (
-            <Link className="inline-link" to="/analytics">
-              Review session analytics
-            </Link>
-          ) : (
-            <>
-              {!initial && offline.length > 0 && (
-                <p>
-                  No route to {offline.map(name).join(', ')}.{' '}
-                  <Link className="inline-link" to="/network">
-                    Restore a disabled link
-                  </Link>{' '}
-                  and return here to continue.
-                </p>
-              )}
-              {short.length > 0 && (
-                <p>
-                  Too few free units at {short.map(name).join(', ')}.{' '}
-                  <Link className="inline-link" to="/command">
-                    Check other incidents
-                  </Link>{' '}
-                  and resolve a finished response to free units. Then allocate again.
-                </p>
-              )}
-              <div className="flex flex-wrap gap-3">
-                {failed && deptMap.get(failed.department_id)?.reachability === 'modeled_reachable' && failed.attempt_count < 5 && (
-                  <button
-                    type="button"
-                    className="pill primary"
-                    disabled={busy}
-                    onClick={() => handleRetry(failed)}
-                  >
-                    Retry delivery to {name(failed)}
-                  </button>
-                )}
-                {delivered && (
-                  <button
-                    type="button"
-                    className="pill primary"
-                    disabled={busy}
-                    onClick={() => handleAck(delivered)}
-                  >
-                    Confirm receipt from {name(delivered)}
-                  </button>
-                )}
-                {canDispatch && (
-                  <button
-                    type="button"
-                    className={
-                      (allAcknowledged || initial) && !offline.length && !short.length
-                        ? 'pill primary'
-                        : 'btn-sm'
-                    }
-                    disabled={busy}
-                    onClick={handleDispatch}
-                  >
-                    {!initial && !allAcknowledged && !busy
-                      ? 'Allocate confirmed units'
-                      : dispatchButtonText}
-                  </button>
-                )}
-                <button
-                  type="button"
-                  className={canRespond ? 'pill primary' : 'pill'}
-                  disabled={busy || !canRespond}
-                  onClick={() => handleTransition('responding', 'Mark units responding')}
-                >
-                  {busyLabel === 'Mark units responding' ? 'Updating…' : 'Mark units responding'}
-                </button>
-                <button
-                  type="button"
-                  className={canResolve ? 'pill primary' : 'pill'}
-                  disabled={busy || !canResolve}
-                  onClick={() => handleTransition('resolved', 'Resolve emergency')}
-                >
-                  {busyLabel === 'Resolve emergency' ? 'Resolving…' : 'Resolve emergency'}
-                </button>
-                <button
-                  type="button"
-                  className="danger-btn"
-                  disabled={busy}
-                  onClick={() => handleTransition('cancelled', 'Cancel incident')}
-                >
-                  {busyLabel === 'Cancel incident' ? 'Cancelling…' : 'Cancel incident'}
-                </button>
-              </div>
-
-              {!canResolve && (
-                <p className="meta-line">
-                  Responding requires every acknowledgment and all requested units. Resolve becomes
-                  available once units are responding.
-                </p>
-              )}
-            </>
-          )}
-        </section>
-      </div>
-
-      <IncidentNetworkView incidentId={incident.id} playbackRequest={playbackRequest} />
+            {!step.terminal && step.primaryKind !== 'cancel' && (
+              <button
+                type="button"
+                className="btn-sm btn-danger-outline"
+                disabled={busy}
+                onClick={() => setCancelOpen(true)}
+              >
+                Cancel incident
+              </button>
+            )}
+          </>
+        }
+      />
 
       {actionError && (
         <StateNotice
@@ -594,27 +455,106 @@ function IncidentDetailWorkspace({ incidentId }: { incidentId: string }) {
       )}
 
       {whatChanged.length > 0 && (
-        <section
+        <StateNotice
           key={incident.version}
-          className="what-changed"
-          role="status"
-          aria-label="Latest command outcome"
-        >
-          <strong>What changed</strong>
-          <ul>
-            {whatChanged.map((line) => (
-              <li key={line}>{line}</li>
+          kind="success"
+          title="What changed"
+          message={whatChanged[0]}
+          items={whatChanged.slice(1)}
+        />
+      )}
+
+      <TermChipRow terms={INCIDENT_GLOSSARY_KEYS} />
+
+      <section
+        className="panel stack-md incident-summary"
+        aria-labelledby="incident-summary-heading"
+      >
+        <div className="flex flex-wrap items-start justify-between gap-4">
+          <div className="stack-xs min-w-0">
+            <div className="flex flex-wrap items-center gap-2">
+              <StatusBadge
+                label={labelFor(SEVERITY_LABELS, incident.severity)}
+                tone={sevStyle.tone}
+                glyph={sevStyle.glyph}
+              />
+              <StatusBadge
+                label={labelFor(STATUS_LABELS, incident.status)}
+                tone={stStyle.tone}
+                glyph={stStyle.glyph}
+              />
+              {incident.scenario && (
+                <span className="scenario-tag">
+                  Scenario: {labelFor(SCENARIO_LABELS, incident.scenario)}
+                </span>
+              )}
+            </div>
+            <h2 id="incident-summary-heading">
+              {labelFor(INCIDENT_TYPE_LABELS, incident.type)} emergency at{' '}
+              {labelFor(DEPARTMENT_NAMES, incident.site)}
+            </h2>
+            <p className="meta-line">
+              Affected {incident.affected_count} ·{' '}
+              {flags.length > 0 ? flags.join(', ') : 'No risk flags'}
+            </p>
+          </div>
+          <details className="fact-disclosure">
+            <summary>Incident ID and times</summary>
+            <div className="sim-times-box">
+              <span>
+                {incident.id} · Version {incident.version}
+              </span>
+              <span>Reported sim: {formatSimTime(incident.reported_sim_s)}</span>
+              <span>Responded sim: {formatSimTime(incident.responded_sim_s)}</span>
+              <span>Resolved sim: {formatSimTime(incident.resolved_sim_s)}</span>
+              <span>Created: {formatUtc(incident.created_at)}</span>
+            </div>
+          </details>
+        </div>
+
+        {incident.description && (
+          <p className="incident-description text-pretty">{incident.description}</p>
+        )}
+
+        <ol className="stepper" aria-label="Incident lifecycle progression">
+          {LIFECYCLE_STAGES.map((stage, index) => {
+            const done = activeStageIndex > index
+            const current = incident.status === stage
+            return (
+              <li
+                key={stage}
+                className={current ? 'step-pill current' : done ? 'step-pill done' : 'step-pill'}
+              >
+                <span className="step-num">{index + 1}</span>
+                <span>{labelFor(STATUS_LABELS, stage)}</span>
+              </li>
+            )
+          })}
+          {incident.status === 'cancelled' && (
+            <li className="step-pill current cancelled">
+              <span className="step-num">X</span>
+              <span>Cancelled</span>
+            </li>
+          )}
+        </ol>
+
+        <div className="classification-box">
+          <h3>Classification score: {incident.score} / 11</h3>
+          <ul className="reason-chips">
+            {incident.score_breakdown.map((item) => (
+              <li key={item.reason} className="reason-chip">
+                {SCORE_REASON_LABELS[item.reason] ?? `${item.reason} (+${item.points})`}
+              </li>
             ))}
           </ul>
-        </section>
-      )}
+        </div>
+      </section>
 
       <section className="panel stack-md" aria-labelledby="notifications-heading">
         <div>
           <h2 id="notifications-heading">Department notifications</h2>
           <p className="meta-line">
-            Delivery checks the route from the HTTP server. Acknowledgment checks whether a reply
-            can get back.
+            Delivery checks the route from HTTP. Acknowledgment checks the return path.
           </p>
         </div>
         <div className="notif-grid">
@@ -623,7 +563,7 @@ function IncidentDetailWorkspace({ incidentId }: { incidentId: string }) {
               key={notif.id}
               notification={notif}
               incidentStatus={incident.status}
-              currentDepartment={deptMap.get(notif.department_id)}
+              currentDepartment={departments.find((d) => d.id === notif.department_id)}
               busy={busy}
               onAcknowledge={handleAck}
               onRetry={handleRetry}
@@ -636,8 +576,7 @@ function IncidentDetailWorkspace({ incidentId }: { incidentId: string }) {
         <div>
           <h2 id="resources-heading">Resource allocation and shortages</h2>
           <p className="meta-line">
-            Required units are locked and allocated only after department acknowledgment when the
-            endpoint is currently reachable.
+            Units allocate after acknowledgment when the department endpoint is reachable.
           </p>
         </div>
         <ResourceAllocationTable
@@ -653,16 +592,27 @@ function IncidentDetailWorkspace({ incidentId }: { incidentId: string }) {
         />
       </section>
 
+      <IncidentNetworkView incidentId={incident.id} playbackRequest={playbackRequest} />
+
       <section className="panel stack-md" aria-labelledby="timeline-heading">
         <div>
           <h2 id="timeline-heading">Incident event timeline</h2>
-          <p className="meta-line">
-            Simulation time advances with the clock buttons. Open an event for the real time it was
-            recorded.
-          </p>
+          <p className="meta-line">Open any event to inspect its UTC record time and payload.</p>
         </div>
         <EventTimeline events={incident.timeline} />
       </section>
+
+      <CancelIncidentDialog
+        open={cancelOpen}
+        activeUnits={step.activeUnits}
+        busy={busyLabel === 'Cancel incident'}
+        onClose={() => setCancelOpen(false)}
+        onConfirm={() => {
+          void handleTransition('cancelled', 'Cancel incident').then((ok) => {
+            if (ok) setCancelOpen(false)
+          })
+        }}
+      />
     </div>
   )
 }
@@ -678,7 +628,7 @@ export function IncidentDetailPage() {
       <section className="intro wrap incident-intro">
         <h1 className="text-balance">Incident detail</h1>
         <p className="text-pretty">
-          Follow the next action. Use the clock buttons to simulate delays between actions.
+          Follow the next action. Use the clock buttons to model delays between steps.
         </p>
         <SessionBar />
       </section>

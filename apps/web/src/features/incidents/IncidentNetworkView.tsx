@@ -447,7 +447,7 @@ export function IncidentNetworkView({ incidentId, playbackRequest = 0 }: { incid
           <Link className="btn-link" to="/network">Manage modeled links</Link>
         </div>
       ) : (
-        <StateNotice kind="empty" title="Report an emergency to begin" message="A report is classified by the backend before required departments appear here. No packet movement is shown until a modeled notification is sent." action={<Link className="btn-link primary" to="/command">Go to command center</Link>} />
+        <StateNotice kind="empty" title="Report an emergency to begin" message="Submit or generate an incident above to display required departments here." />
       )}
       {incident && snapshot && (
         <>
@@ -462,7 +462,6 @@ export function IncidentNetworkView({ incidentId, playbackRequest = 0 }: { incid
           </div>
           <div className="incident-network-layout">
             <div className="incident-network-map" ref={diagramRef}>
-              {topologyStateQuery.data && <p className="meta-line">Current topology revision {topologyStateQuery.data.topology_revision} · {topologyStateQuery.data.disabled_links.length ? `Disabled now: ${topologyStateQuery.data.disabled_links.join(', ')}` : 'All modeled links enabled now'} · Current link state may differ from older recorded communications.</p>}
               <Diagram
                 key={`${selectedIncident}-${topologyStateQuery.data?.topology_revision ?? 0}`}
                 snapshot={snapshot}
@@ -471,14 +470,20 @@ export function IncidentNetworkView({ incidentId, playbackRequest = 0 }: { incid
                 departmentMarkers={markers}
               />
               <div className="incident-network-legend"><span>Red marker: incident location</span><span>Yellow ring: required department</span><span>Red dashed cable: disabled now</span><span>Reserved units: confirmed active allocation</span></div>
+              {topologyStateQuery.data && (
+                <details className="fact-disclosure">
+                  <summary>Network model & revision facts</summary>
+                  <p className="meta-line">Current topology revision {topologyStateQuery.data.topology_revision} · {topologyStateQuery.data.disabled_links.length ? `Disabled now: ${topologyStateQuery.data.disabled_links.join(', ')}` : 'All modeled links enabled now'} · Older messages keep their own recorded revision.</p>
+                </details>
+              )}
             </div>
             <aside className="incident-network-explainer" aria-live="polite">
               <h3>Why these departments?</h3>
-              <p>The backend classification result selected {incident.notifications.length ? incident.notifications.map((item) => labelFor(DEPARTMENT_NAMES, item.department_id)).join(', ') : 'no departments'} for this report. Department status and resource availability come from this session’s confirmed records.</p>
+              <p>Classification selected {incident.notifications.length ? incident.notifications.map((item) => labelFor(DEPARTMENT_NAMES, item.department_id)).join(', ') : 'no departments'} for this report.</p>
               <h3>What the network shows</h3>
-              <p>A notification travels from the HTTP server toward a department operations endpoint. Acknowledgment is a separate recorded return path. Routers choose paths between networks; switches forward within a local network.</p>
-              <details><summary>What the model means</summary><p>Route cost is a modeled path score, not elapsed time. Primary and backup identify modeled routes; OSPF shortest-path selection is explained in the protocol labs. The animation follows only the event’s recorded link sequence.</p><p>Communications use the saved network configuration and a diagnostic ICMP reachability proxy. No real emergency messages or native Packet Tracer packets were transmitted.</p></details>
-              {topologyStateQuery.data?.disabled_links.length ? <StateNotice kind="warning" title="Link changes affect this whole session" message={`Currently disabled: ${topologyStateQuery.data.disabled_links.join(', ')}. Restore or disable links explicitly in Network Explorer; this view never changes them automatically.`} /> : <p className="meta-line">To demonstrate failure, use Network Explorer to disable link-26; retry after checking the Hospital route. Link changes affect all incidents in this session.</p>}
+              <p>Notifications travel from HTTP toward each department endpoint; replies use a separate return check.</p>
+              <details className="fact-disclosure"><summary>What the model means</summary><p>Route cost is a path weight, not elapsed seconds. Communications use a diagnostic ICMP proxy on the saved topology with no real alerts sent.</p></details>
+              {topologyStateQuery.data?.disabled_links.length ? <StateNotice kind="warning" title="Link changes affect this whole session" message={`Currently disabled: ${topologyStateQuery.data.disabled_links.join(', ')}. Restore links in Network Explorer when done.`} /> : <p className="meta-line">Disable link-26 in Network Explorer to test backup routing.</p>}
             </aside>
           </div>
           <section className="incident-communication" aria-labelledby="incident-communications-heading">

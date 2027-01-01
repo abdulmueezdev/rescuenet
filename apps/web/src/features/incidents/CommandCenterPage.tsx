@@ -1,9 +1,11 @@
 import { useQuery } from '@tanstack/react-query'
 import { useEffect, useState } from 'react'
-import { Link, useNavigate } from 'react-router'
+import { Link, useNavigate, useSearchParams } from 'react-router'
 import { usePageMeta } from '../../app/usePageMeta'
+import { NextActionCard } from '../../components/NextActionCard'
 import { StateNotice } from '../../components/StateNotice'
 import { StatusBadge, toneForSeverity, toneForStatus } from '../../components/StatusBadge'
+import { TermChipRow } from '../../components/TermChip'
 import {
   type IncidentDetail,
   type IncidentStatus,
@@ -29,12 +31,14 @@ import {
   labelFor,
   shortId,
 } from '../../lib/format'
+import { PRIMARY_GLOSSARY_KEYS } from '../../lib/glossary'
 import { DepartmentStatusList } from '../departments/DepartmentStatusList'
 import { SessionBar } from '../session/SessionBar'
 import { sKey, useSession } from '../session/SessionContext'
 import { SessionGate } from '../session/SessionGate'
-import { ReportIncidentDialog } from './ReportIncidentDialog'
 import { IncidentNetworkView } from './IncidentNetworkView'
+import { ReportIncidentDialog } from './ReportIncidentDialog'
+import { deriveCommandNextStep } from './studioModel'
 
 const SCENARIO_LIST: readonly { key: ScenarioName; note: string }[] = [
   { key: 'medical_small', note: 'Low severity · Hospital' },
@@ -45,6 +49,7 @@ const SCENARIO_LIST: readonly { key: ScenarioName; note: string }[] = [
 
 function CommandWorkspace() {
   const navigate = useNavigate()
+  const [searchParams, setSearchParams] = useSearchParams()
   const { session, command, commandBusy, handleAuthError, invalidateSessionData } = useSession()
   const [statusFilter, setStatusFilter] = useState<IncidentStatus | ''>('')
   const [severityFilter, setSeverityFilter] = useState<Severity | ''>('')
@@ -54,6 +59,14 @@ function CommandWorkspace() {
   const [lastGenerated, setLastGenerated] = useState<IncidentDetail | null>(null)
 
   const sid = session?.id
+
+  useEffect(() => {
+    if (!sid || searchParams.get('intent') !== 'report') return
+    setReportOpen(true)
+    const next = new URLSearchParams(searchParams)
+    next.delete('intent')
+    setSearchParams(next, { replace: true })
+  }, [sid, searchParams, setSearchParams])
 
   const incidentsQuery = useQuery({
     queryKey: sKey(sid, 'incidents', statusFilter, severityFilter),
@@ -130,25 +143,70 @@ function CommandWorkspace() {
     ? incidentCounts.total - incidentCounts.resolved_count - incidentCounts.cancelled_count
     : null
   const recentEvents = eventsQuery.data ? [...eventsQuery.data.items].reverse().slice(0, 12) : []
+  const filtered = Boolean(statusFilter || severityFilter)
+  const unfilteredItems = filtered ? [] : (incidentsQuery.data?.items ?? [])
+  const cmdStep = deriveCommandNextStep(
+    unfilteredItems,
+    disabledLinks,
+    incidentCounts?.total ?? null,
+  )
+
+  const primaryAction =
+    cmdStep.primaryKind === 'report' || filtered
+      ? {
+          label: cmdStep.primaryLabel,
+          onClick: () => setReportOpen(true),
+          disabled: commandBusy,
+        }
+      : {
+          label: cmdStep.primaryLabel,
+          to: cmdStep.primaryTo,
+        }
 
   return (
-    <div className="wrap py-8 stack-lg">
-      <div className="command-toolbar">
-        <div className="flex flex-wrap items-center gap-3">
-          <button type="button" className="pill primary" onClick={() => setReportOpen(true)}>
-            Report emergency
-          </button>
-          <button
-            type="button"
-            onClick={() => void invalidateSessionData(true)}
-            disabled={incidentsQuery.isFetching}
-          >
-            {incidentsQuery.isFetching ? 'Refreshing…' : 'Refresh data'}
-          </button>
-          <Link className="btn-link" to="/analytics">
-            View analytics
-          </Link>
-        </div>
+    <div className="wrap command-workspace stack-lg">
+      <NextActionCard
+        heading="Next action"
+        phaseLabel={incidentsQuery.isPending ? 'LOADING' : cmdStep.phaseLabel}
+        phaseTone={incidentsQuery.isPending ? 'neutral' : cmdStep.phaseTone}
+        phaseGlyph={incidentsQuery.isPending ? 'clock' : cmdStep.phaseGlyph}
+        summary={
+          incidentsQuery.isPending
+            ? 'Loading session incidents to suggest your next step.'
+            : cmdStep.summary
+        }
+        primaryAction={
+          incidentsQuery.isPending
+            ? { label: 'Next: Report emergency →', onClick: () => setReportOpen(true) }
+            : primaryAction
+        }
+        secondaryActions={
+          <>
+            {!incidentsQuery.isPending && cmdStep.primaryKind !== 'report' && !filtered && (
+              <button
+                type="button"
+                className="btn-sm btn-secondary"
+                onClick={() => setReportOpen(true)}
+              >
+                Report emergency
+              </button>
+            )}
+            <button
+              type="button"
+              className="btn-sm btn-ghost"
+              onClick={() => void invalidateSessionData(true)}
+              disabled={incidentsQuery.isFetching}
+            >
+              {incidentsQuery.isFetching ? 'Refreshing…' : 'Refresh data'}
+            </button>
+            <Link className="btn-sm btn-link btn-ghost" to="/analytics">
+              View analytics
+            </Link>
+          </>
+        }
+      />
+
+      <div className="command-meta-row">
         {analyticsQuery.isSuccess && incidentCounts && (
           <section className="cohort-pills tabular-nums" aria-label="Session incident counts">
             <span>Open or active: {activeCount}</span>
@@ -157,13 +215,14 @@ function CommandWorkspace() {
             <span>Disabled links: {disabledLinks.length}</span>
           </section>
         )}
+        <TermChipRow terms={PRIMARY_GLOSSARY_KEYS} />
       </div>
 
       {disabledLinks.length > 0 && (
         <StateNotice
           kind="warning"
           title="Network disruption active"
-          message={`Disabled links in topology revision ${topologyQuery.data?.topology_revision}: ${disabledLinks.join(', ')}. Modeled notifications may route over backup links or fail.`}
+          message={`Disabled links: ${disabledLinks.join(', ')}. Notifications may take a backup path or fail.`}
           action={
             <Link className="btn-link" to="/network">
               Manage network links
@@ -174,9 +233,9 @@ function CommandWorkspace() {
 
       {lastGenerated && (
         <StateNotice
-          kind="info"
+          kind="success"
           title={`Scenario created: ${labelFor(SCENARIO_LABELS, lastGenerated.scenario ?? '')}`}
-          message={`Classified as ${labelFor(SEVERITY_LABELS, lastGenerated.severity)} (score ${lastGenerated.score} / 11) with ${lastGenerated.notifications.length} pending department notifications.`}
+          message={`Classified as ${labelFor(SEVERITY_LABELS, lastGenerated.severity)} (score ${lastGenerated.score} / 11) with ${lastGenerated.notifications.length} pending notifications.`}
           action={
             <Link className="btn-link primary" to={`/incidents/${lastGenerated.id}`}>
               Open generated incident
@@ -185,15 +244,11 @@ function CommandWorkspace() {
         />
       )}
 
-      <IncidentNetworkView />
-
-      <section className="panel" aria-labelledby="scenarios-heading">
+      <section className="panel stack-sm" aria-labelledby="scenarios-heading">
         <div className="panel-head">
           <div>
             <h2 id="scenarios-heading">Seeded training scenarios</h2>
-            <p className="meta-line">
-              Choose a practice scenario, then open the incident to see which teams it needs.
-            </p>
+            <p className="meta-line">Pick a scenario, then open it to notify each team.</p>
           </div>
         </div>
         {generateError && (
@@ -224,9 +279,7 @@ function CommandWorkspace() {
           <div className="panel-head">
             <div>
               <h2 id="queue-heading">Incident queue</h2>
-              <p className="meta-line">
-                Real PostgreSQL incidents for this isolated session, newest first.
-              </p>
+              <p className="meta-line">Incidents in this browser session, newest first.</p>
             </div>
             <div className="filter-row">
               <div className="field-inline">
@@ -268,7 +321,7 @@ function CommandWorkspace() {
             <StateNotice
               kind="loading"
               title="Loading incident queue"
-              message="Fetching session incidents from PostgreSQL."
+              message="Fetching session incidents."
             />
           ) : incidentsQuery.isError ? (
             <StateNotice
@@ -285,17 +338,15 @@ function CommandWorkspace() {
             <StateNotice
               kind="empty"
               title={
-                statusFilter || severityFilter
-                  ? 'No incidents match these filters'
-                  : 'No incidents in this session yet'
+                filtered ? 'No incidents match these filters' : 'No incidents in this session yet'
               }
               message={
-                statusFilter || severityFilter
-                  ? 'Clear the status or severity filter to inspect all incidents.'
-                  : 'Generate one of the four deterministic scenarios or submit a custom emergency report.'
+                filtered
+                  ? 'Clear the status or severity filter to view all incidents.'
+                  : 'Use the Next action card above to report an emergency or pick a scenario.'
               }
               action={
-                statusFilter || severityFilter ? (
+                filtered ? (
                   <button
                     type="button"
                     onClick={() => {
@@ -305,11 +356,7 @@ function CommandWorkspace() {
                   >
                     Clear filters
                   </button>
-                ) : (
-                  <button type="button" className="primary" onClick={() => setReportOpen(true)}>
-                    Report emergency
-                  </button>
-                )
+                ) : undefined
               }
             />
           ) : (
@@ -350,7 +397,7 @@ function CommandWorkspace() {
                       )}
                     </div>
                     <div className="queue-item-action">
-                      <Link className="btn-link primary" to={`/incidents/${item.id}`}>
+                      <Link className="btn-link btn-secondary" to={`/incidents/${item.id}`}>
                         Open incident
                       </Link>
                     </div>
@@ -367,15 +414,13 @@ function CommandWorkspace() {
         >
           <div>
             <h2 id="dept-pools-heading">Departments and pools</h2>
-            <p className="meta-line">
-              Live session pool availability and modeled endpoint reachability from HTTP.
-            </p>
+            <p className="meta-line">Available units and modeled reachability per department.</p>
           </div>
           {departmentsQuery.isPending ? (
             <StateNotice
               kind="loading"
               title="Loading department status"
-              message="Reading resource capacities and modeled reachability."
+              message="Reading capacities and reachability."
             />
           ) : departmentsQuery.isError ? (
             <StateNotice
@@ -389,16 +434,14 @@ function CommandWorkspace() {
               }
             />
           ) : (
-            <DepartmentStatusList departments={departmentsQuery.data} />
+            <DepartmentStatusList departments={departmentsQuery.data} compact />
           )}
         </section>
 
         <section className="panel stack-md command-activity" aria-labelledby="events-heading">
           <div>
             <h2 id="events-heading">Recent session activity</h2>
-            <p className="meta-line">
-              Review what happened in this session in the order it was recorded.
-            </p>
+            <p className="meta-line">Session events in recorded order.</p>
           </div>
           {eventsQuery.isPending ? (
             <StateNotice
@@ -421,7 +464,7 @@ function CommandWorkspace() {
             <StateNotice
               kind="empty"
               title="No activity recorded yet"
-              message="Incident actions, clock steps, and link changes appear here in sequence order."
+              message="Incident actions, clock steps, and link changes appear here in order."
             />
           ) : (
             <ul className="event-feed tabular-nums">
@@ -446,6 +489,8 @@ function CommandWorkspace() {
         </section>
       </div>
 
+      <IncidentNetworkView />
+
       <ReportIncidentDialog
         open={reportOpen}
         onClose={() => setReportOpen(false)}
@@ -462,18 +507,17 @@ export function CommandCenterPage() {
   )
   return (
     <>
-      <section className="intro wrap">
+      <section className="intro wrap command-intro">
         <h1 className="text-balance">Command center</h1>
         <p className="text-pretty">
-          Report an emergency or choose a scenario. Open the incident to contact departments and
-          send units.
+          Follow the next action to report, notify, and dispatch teams in this session.
         </p>
         <SessionBar />
       </section>
       <div className="paper">
         <SessionGate
           heading="Start an isolated emergency simulation session"
-          description="Start with the default settings. Only this browser sees your practice incidents and link failures. No real alerts are sent."
+          description="Only this browser sees your practice incidents and link failures. No real alerts are sent."
         >
           <CommandWorkspace />
         </SessionGate>
