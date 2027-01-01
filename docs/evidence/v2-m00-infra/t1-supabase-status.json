@@ -1,0 +1,39 @@
+{
+  "audit_date": "2027-01-01",
+  "task": "V2-M00-B",
+  "provider": "Supabase",
+  "organization": {
+    "name": "abdulmueezdev",
+    "id": "wuukanudmveuydwvakqt",
+    "slug": "wuukanudmveuydwvakqt",
+    "plan": "free",
+    "active_slot_usage_post_restore": "2/2"
+  },
+  "restore_action": {
+    "project_id": "jnpvopzpqlyatrmzzpjx",
+    "project_name": "rescuenet-preview",
+    "authorized": true,
+    "cost_usd": 0,
+    "pre_restore_status": "INACTIVE",
+    "post_restore_status": "ACTIVE_HEALTHY",
+    "note": "Only rescuenet-preview was restored. No other projects or settings were modified."
+  },
+  "post_restore_db_checks": {
+    "schema_rev": "0004",
+    "all_public_rls_enabled": true,
+    "total_sessions": 17,
+    "active_sessions": 0,
+    "expired_sessions": 17,
+    "security_advisors_lints_count": 0
+  },
+  "projects": [
+    { "name": "rescuenet-preview", "id": "jnpvopzpqlyatrmzzpjx", "region": "us-east-1", "pg_version": "17.12.0.002", "created_at": "2026-12-15T13:33:04Z", "pre_audit_status": "INACTIVE", "post_audit_status": "ACTIVE_HEALTHY", "touched": "restored ($0)" },
+    { "name": "AI Bot", "id": "rytuzllvczcvxbeykadi", "region": "ap-southeast-2", "pg_version": "17.12.0.002", "created_at": "2026-05-29T16:53:12Z", "pre_audit_status": "ACTIVE_HEALTHY", "post_audit_status": "ACTIVE_HEALTHY", "touched": "none" },
+    { "name": "SkillPassport-X", "id": "pbflmwgrriuolxhnwtid", "region": "ap-south-1", "pg_version": "17.12.0.002", "created_at": "2026-12-07T18:04:52Z", "pre_audit_status": "INACTIVE", "post_audit_status": "INACTIVE", "touched": "none" },
+    { "name": "abdulmueezdev's Project", "id": "cwvvxiwspwnkfeyyxjpp", "region": "ap-northeast-1", "pg_version": "17.6.1.111", "created_at": "2026-04-27T11:34:55Z", "pre_audit_status": "INACTIVE", "post_audit_status": "INACTIVE", "touched": "none" },
+    { "name": "Sovereign", "id": "pfswyconugxtmidkzccg", "region": "ap-south-1", "pg_version": "17.6.1.127", "created_at": "2026-06-26T15:11:20Z", "pre_audit_status": "INACTIVE", "post_audit_status": "INACTIVE", "touched": "none" },
+    { "name": "Scraper", "id": "cccsvrfqlnapjifnaykp", "region": "ap-northeast-1", "pg_version": "17.6.1.127", "created_at": "2026-06-08T09:17:35Z", "pre_audit_status": "INACTIVE", "post_audit_status": "INACTIVE", "touched": "none" },
+    { "name": "AI-Health-Coach", "id": "gvhszzielsrmjshwvftc", "region": "ap-southeast-1", "pg_version": "17.6.1.141", "created_at": "2026-07-15T00:51:45Z", "pre_audit_status": "INACTIVE", "post_audit_status": "INACTIVE", "touched": "none" }
+  ],
+  "redaction": "No DSNs, passwords, API keys, or service-role tokens included."
+}
