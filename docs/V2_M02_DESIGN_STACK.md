@@ -5,7 +5,7 @@
 - **Prep branch / worktree:** `docs/v2-m02-prep-design-stack` (`/home/alucard/Downloads/rescuenet-v2-m02-prep`)
 - **Spike branch / worktree:** `spike/gsap-lenis-eval` (`/home/alucard/Downloads/rescuenet-v2-m02-spike`, [PR #19](https://github.com/abdulmueezdev/rescuenet/pull/19) @ `ba899491b62f2c9a4cc4b89d6e21bc40a42c113e`, `[SPIKE — DO-NOT-MERGE]`)
 - **Spend:** `$0` (zero paid accounts, zero subscriptions, zero cloud/provider writes, zero product code changes on `main`)
-- **Strict ownership:** `docs/CREATIVE_SKILL_REGISTRY.md`, `docs/V2_M02_DESIGN_STACK.md`, `docs/v2-m00-creative-skills.sha256` (appended only), `docs/evidence/v2-m02-prep/`, and Impeccable project-scope config/skills (`.agent/`, `.agents/`, `.codex/`, `.impeccable/config.json`). `PRD.md`, `docs/ROADMAP.md`, `DESIGN.md`, `AImemory.md`, and `docs/CTO_ISSUES.md` remain untouched.
+- **Strict ownership:** `docs/CREATIVE_SKILL_REGISTRY.md`, `docs/V2_M02_DESIGN_STACK.md`, `docs/v2-m00-creative-skills.sha256` (appended only), `docs/evidence/v2-m02-prep/`, Impeccable project-scope config/skills (`.agent/`, `.agents/`, `.codex/`, `.impeccable/config.json`), plus CTO-approved V2-M02-C Phase 0 policy edits to `PRD.md` and `docs/ROADMAP.md`. `DESIGN.md`, `AImemory.md`, and `docs/CTO_ISSUES.md` remain untouched on PR #20 so PR #21 merges without conflict.
 
 ## Mandatory Tooling Evidence
 
@@ -135,9 +135,9 @@ Scoped prototype on `/labs/ospf` (`1366×768`): `useDesktopSmoothScroll.ts` (Len
 
 ---
 
-## T4 — Owner Desktop-Only Scope Decision (Proposed Wording for CTO)
+## T4 — Owner Desktop-Only Scope Decision (Applied in V2-M02-C Phase 0)
 
-`PRD.md` and `docs/ROADMAP.md` are **not** edited in this PR. Below is the proposed wording for the CTO to apply if approved:
+CTO approved applying the §T4 desktop-only wording to `PRD.md` and `docs/ROADMAP.md` on this PR (retaining existing `360px`/`768px` overflow and axe tests as non-breaking regression guards). Below is the wording applied:
 
 ### Proposed `PRD.md` Updates
 - **`U05` (replace):** `Desktop/laptop-first keyboard-accessible UI (1280×720, 1366×768, 1440×900, 1920×1080), strict reduced motion, meaningful loading/error/retry states; no unrelated third-party calls. No new mobile-specific feature work in V2-M02+; preserve basic non-breaking readability.`
@@ -151,3 +151,13 @@ Scoped prototype on `/labs/ospf` (`1366×768`): `useDesktopSmoothScroll.ts` (Len
 - `apps/web/tests/foundation.spec.ts` (`360px` and `768px` layout/axe tests) — **keep as non-breaking smoke** (cheap, ~6s) or downgrade to desktop-only.
 - `apps/web/tests/labs.spec.ts` (bounds checks across `360/768/1280/1366/1440/1920`) — **keep** or focus new assertions on `1280–1920`.
 - `apps/web/tests/v2-m01-studio.spec.ts` (`360px` zero-overflow + axe check) — **keep as regression guard** so desktop changes do not silently break readability.
+
+---
+
+## CTO Decisions (V2-M02-C Phase 0 — Approved)
+
+- **Desktop-only scope applied:** Applied `§T4` wording to `PRD.md` (`U05`, `UX and success`, `Non-goals`) and `docs/ROADMAP.md` (`Scope control`); existing `360px`/`768px` overflow & axe tests (`foundation.spec.ts`, `labs.spec.ts`, `v2-m01-studio.spec.ts`) are kept as regression guards.
+- **GSAP `3.15.1` — Conditional `ADOPT`:** Approved strictly for lazy-loaded choreography only (never touching `<svg>` or existing WAAPI elements). Mandatory gates: `0` initial-route gzip delta, lazy chunk `<= 30 KB` gzip, `prefers-reduced-motion: reduce` fully static, axe `0` violations, strict one-engine-per-element separation.
+- **Lenis `1.3.32` — `REJECTED` on app routes:** Rejected due to measured scroll-parity failure (`160px` vs `800px` native across 5× `wheel(0, 160)`) and nested `data-lenis-prevent` friction. Spike [PR #19](https://github.com/abdulmueezdev/rescuenet/pull/19) stays open and unmerged as reference evidence.
+- **Impeccable follow-ups deferred:** Root `PRODUCT.md` creation (`/impeccable init`) and `impeccable design-compact` (`design-md-sprawl` advisory) are deferred by CTO decision.
+- **`CTO-63` registered:** Flaky keyboard CI (`V2-M01 PR-B: Keyboard-only journey from Home through resolved incident`) registered for tracking (added to `docs/CTO_ISSUES.md` in V2-M02-C Phase 1 after PR #21 merges).

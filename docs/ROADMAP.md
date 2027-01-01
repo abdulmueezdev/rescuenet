@@ -23,7 +23,7 @@ Plan sequentially by dependencies, not arbitrary calendar promises. CTO owns dec
 - [ ] User approves release; tag `v1.0.0` only after validation; preserve final reproducible snapshot and evidence.
 
 ## Scope control
-Visual excellence must not postpone network and backend correctness. Optional isometric cutaway/landing illustration after the MVP vertical slice; do not import multiple large animation frameworks. Optional PT IPC spike only after P0. Any requirement change gets a PRD diff, ADR, test impact and explicit CTO/user approval. Risk register: native PT access (high; user runs), data isolation (high; tests), serverless deployment (medium; preview spike), external tool supply chain (high; audit), visual overengineering (medium; 2D first), raw binary credentials (high; private storage), core SPOF (document limitation rather than claim HA).
+Visual excellence must not postpone network and backend correctness. Optional isometric cutaway/landing illustration after the MVP vertical slice; do not import multiple large animation frameworks. Optional PT IPC spike only after P0. Any requirement change gets a PRD diff, ADR, test impact and explicit CTO/user approval. Risk register: native PT access (high; user runs), data isolation (high; tests), serverless deployment (medium; preview spike), external tool supply chain (high; audit), visual overengineering (medium; 2D first), raw binary credentials (high; private storage), core SPOF (document limitation rather than claim HA). Desktop-only scope (effective V2-M02+): primary target is desktop/laptop viewports (1280–1920px, pointer + keyboard); existing 360/768 overflow and axe tests remain as non-breaking regression guards unless a future milestone re-opens mobile scope.
 
 
 ## Open CTO follow-ups
