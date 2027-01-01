@@ -1,6 +1,10 @@
 import { Link } from 'react-router'
 import { usePageMeta } from '../../app/usePageMeta'
+import { TermChipRow } from '../../components/TermChip'
+import { PRIMARY_GLOSSARY_KEYS } from '../../lib/glossary'
 import { DepartmentInventory } from '../departments/DepartmentInventory'
+import { FirstRunWalkthrough } from '../onboarding/FirstRunWalkthrough'
+import { GUIDED_PATHS } from './guidedPaths'
 
 export function HomePage() {
   usePageMeta(
@@ -30,73 +34,48 @@ export function HomePage() {
           <Link className="pill primary" to="/command">
             Open command center <span aria-hidden="true">↗</span>
           </Link>
-          <Link className="pill" to="/network">
+          <Link className="pill btn-secondary" to="/network">
             View network
           </Link>
         </div>
       </section>
       <div className="paper">
-        <DepartmentInventory showInventory={false} />
-        <section className="home-walkthroughs wrap" aria-labelledby="walkthroughs-heading">
-          <div className="home-walkthroughs-intro">
-            <h2 id="walkthroughs-heading">Choose a walkthrough</h2>
-            <p>
-              Follow the same saved department network through response, routing and protocol labs.
-            </p>
+        <div className="home-paper-top">
+          <FirstRunWalkthrough />
+        </div>
+        <section className="guided-paths wrap" aria-labelledby="guided-paths-heading">
+          <div className="guided-paths-head">
+            <div>
+              <h2 id="guided-paths-heading">Start with a guided path</h2>
+              <p className="meta-line">Pick one task to begin. No documentation needed.</p>
+            </div>
+            <TermChipRow terms={PRIMARY_GLOSSARY_KEYS} />
           </div>
-          <ul className="home-walkthrough-list">
-            <li>
-              <Link to="/command">
-                <span className="walkthrough-label">Emergency management</span>
-                <strong>Coordinate response</strong>
-                <span>Report incidents, dispatch teams and allocate equipment.</span>
-                <span className="walkthrough-arrow" aria-hidden="true">
-                  ↗
-                </span>
-              </Link>
-            </li>
-            <li>
-              <Link to="/network">
-                <span className="walkthrough-label">Interactive topology</span>
-                <strong>Explore the network</strong>
-                <span>Inspect devices, departments and modeled routes.</span>
-                <span className="walkthrough-arrow" aria-hidden="true">
-                  ↗
-                </span>
-              </Link>
-            </li>
-            <li>
-              <Link to="/labs/ospf">
-                <span className="walkthrough-label">Network failover</span>
-                <strong>Practice a link failure</strong>
-                <span>Follow OSPF as it selects a backup route.</span>
-                <span className="walkthrough-arrow" aria-hidden="true">
-                  ↗
-                </span>
-              </Link>
-            </li>
-            <li>
-              <Link to="/labs">
-                <span className="walkthrough-label">Protocol laboratories</span>
-                <strong>Trace a packet</strong>
-                <span>Step through switching, addressing and access rules.</span>
-                <span className="walkthrough-arrow" aria-hidden="true">
-                  ↗
-                </span>
-              </Link>
-            </li>
-            <li>
-              <Link to="/analytics">
-                <span className="walkthrough-label">Session analytics</span>
-                <strong>Review the results</strong>
-                <span>Compare simulated response times and pool availability.</span>
-                <span className="walkthrough-arrow" aria-hidden="true">
-                  ↗
-                </span>
-              </Link>
-            </li>
+          <ul className="guided-path-grid">
+            {GUIDED_PATHS.map((path) => (
+              <li key={path.id} className="guided-path-card">
+                <div className="guided-path-band" style={{ backgroundColor: path.accent }}>
+                  <span className="guided-path-num">{path.number}</span>
+                  <div className="guided-path-pills tabular-nums">
+                    <span className="guided-path-pill">{path.steps}</span>
+                    <span className="guided-path-pill">{path.minutes}</span>
+                    <span className="guided-path-pill">{path.level}</span>
+                  </div>
+                </div>
+                <div className="guided-path-body">
+                  <h3>{path.title}</h3>
+                  <p className="guided-path-copy text-pretty">{path.summary}</p>
+                  <div className="guided-path-action">
+                    <Link className="pill primary guided-path-cta" to={path.to}>
+                      {path.ctaLabel}
+                    </Link>
+                  </div>
+                </div>
+              </li>
+            ))}
           </ul>
         </section>
+        <DepartmentInventory showInventory={false} />
       </div>
     </>
   )
