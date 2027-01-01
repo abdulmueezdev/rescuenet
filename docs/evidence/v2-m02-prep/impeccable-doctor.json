@@ -1,0 +1,20 @@
+{
+  "projectRoot": "/home/alucard/Downloads/rescuenet-v2-m02-prep",
+  "repoRoot": "/home/alucard/Downloads/rescuenet-v2-m02-prep",
+  "isMonorepo": false,
+  "productPath": null,
+  "designPath": "DESIGN.md",
+  "platform": null,
+  "ruleRegistryAvailable": true,
+  "findings": [
+    {
+      "id": "design-md-sprawl",
+      "artifact": "DESIGN.md",
+      "path": "DESIGN.md",
+      "severity": "route",
+      "summary": "DESIGN.md is 20825 bytes, so `context` carries a map of it and agents read the whole file only for detail.",
+      "fix": "Run `impeccable design-compact` to see DESIGN.md as its map and what that saves; show the person, and add `--write` only once they agree (the original moves to .impeccable/design-full.md)."
+    }
+  ],
+  "workspaces": []
+}

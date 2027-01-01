@@ -1,0 +1,178 @@
+{
+  "base_commit": "ada4a3355a653a69ae36ecaf017c25cdbd87823d",
+  "spike_branch": "spike/gsap-lenis-eval",
+  "packages": {
+    "gsap": "3.15.1",
+    "lenis": "1.3.32"
+  },
+  "environment": {
+    "viewport": "1366x768",
+    "route": "/labs/ospf",
+    "browser": "Playwright Chromium headless",
+    "notes": "Software compositor on Linux; confirms CPU/JS regression absence, not physical GPU thermal behavior."
+  },
+  "bundle": {
+    "before": {
+      "js_raw_bytes": 467605,
+      "js_gzip_bytes": 139398,
+      "css_raw_bytes": 53194,
+      "css_gzip_bytes": 11309,
+      "total_gzip_bytes": 150707
+    },
+    "after": {
+      "js_raw_bytes": 564750,
+      "js_gzip_bytes": 174407,
+      "css_raw_bytes": 53757,
+      "css_gzip_bytes": 11430,
+      "total_gzip_bytes": 185837
+    },
+    "delta": {
+      "js_raw_bytes": 97145,
+      "js_gzip_bytes": 35009,
+      "css_raw_bytes": 563,
+      "css_gzip_bytes": 121,
+      "total_gzip_bytes": 35130,
+      "total_gzip_kib": 34.31,
+      "gate_limit_gzip_kb": 60,
+      "gate_pass": true,
+      "vite_chunk_warning": true
+    }
+  },
+  "before": {
+    "mode": "before",
+    "baseUrl": "http://127.0.0.1:4187",
+    "desktopInit": {
+      "lenisClass": false,
+      "telemetry": null
+    },
+    "axeViolations": [],
+    "waapiCheck": {
+      "activeAnimations": 1,
+      "hasSvgGsap": false
+    },
+    "fps": {
+      "frames": 176,
+      "durationMs": 2933.2,
+      "avgFps": 60,
+      "p50Ms": 16.7,
+      "p95Ms": 16.8,
+      "maxMs": 16.8,
+      "framesBelow55Fps": 0,
+      "maxConsecutiveBelow55Fps": 0
+    },
+    "maxScrollSeen": 800,
+    "afterStepTelemetry": null,
+    "deepLink": {
+      "hash": "#lab-player",
+      "targetExists": false,
+      "targetTop": null
+    },
+    "skipLink": {
+      "skipFocused": false,
+      "activeIdAfterEnter": ""
+    },
+    "afterRouteExit": {
+      "lenisClass": false,
+      "scrollY": 0,
+      "telemetry": null
+    },
+    "pageErrors": [],
+    "unexpectedConsoleErrors": [],
+    "videoFile": "before-labs-playback.webm",
+    "videoBytes": 1046077,
+    "reducedMotion": {
+      "lenisClass": false,
+      "activeAnimations": 0,
+      "telemetry": null
+    },
+    "touchGuard": {
+      "lenisClass": false,
+      "telemetry": null
+    }
+  },
+  "after": {
+    "mode": "after",
+    "baseUrl": "http://127.0.0.1:4187",
+    "desktopInit": {
+      "lenisClass": true,
+      "telemetry": {
+        "lenisActive": true,
+        "gsapTweensCreated": 0,
+        "gsapTargets": []
+      }
+    },
+    "axeViolations": [],
+    "waapiCheck": {
+      "activeAnimations": 1,
+      "hasSvgGsap": false
+    },
+    "fps": {
+      "frames": 189,
+      "durationMs": 3139,
+      "avgFps": 60.21,
+      "p50Ms": 16.7,
+      "p95Ms": 16.7,
+      "maxMs": 16.8,
+      "framesBelow55Fps": 0,
+      "maxConsecutiveBelow55Fps": 0
+    },
+    "maxScrollSeen": 160,
+    "afterStepTelemetry": {
+      "lenisActive": true,
+      "gsapTweensCreated": 2,
+      "gsapTargets": [
+        ".insight-step-body"
+      ]
+    },
+    "deepLink": {
+      "hash": "#lab-player",
+      "targetExists": true,
+      "targetTop": -0.234375
+    },
+    "skipLink": {
+      "skipFocused": true,
+      "activeIdAfterEnter": "content"
+    },
+    "afterRouteExit": {
+      "lenisClass": false,
+      "scrollY": 0,
+      "telemetry": {
+        "lenisActive": false,
+        "gsapTweensCreated": 0,
+        "gsapTargets": []
+      }
+    },
+    "pageErrors": [],
+    "unexpectedConsoleErrors": [],
+    "videoFile": "after-labs-playback.webm",
+    "videoBytes": 1205996,
+    "reducedMotion": {
+      "lenisClass": false,
+      "activeAnimations": 0,
+      "telemetry": {
+        "lenisActive": false,
+        "gsapTweensCreated": 0,
+        "gsapTargets": []
+      }
+    },
+    "touchGuard": {
+      "lenisClass": false,
+      "telemetry": {
+        "lenisActive": false,
+        "gsapTweensCreated": 0,
+        "gsapTargets": []
+      }
+    }
+  },
+  "gates": {
+    "bundle_delta_le_60kb_gzip": true,
+    "no_sustained_drop_below_55fps": true,
+    "reduced_motion_fully_static": true,
+    "axe_zero_violations": true,
+    "waapi_no_conflict": true,
+    "scroll_deep_link_and_skip_ok": true,
+    "touch_guard_disabled": true
+  },
+  "recommendation": "ADOPT-PARTIAL",
+  "recommendation_summary": "Do NOT merge spike PR. Keep native CSS + existing WAAPI as default. Reject Lenis on operational/lab desktop routes (lagged wheel burst 160px vs 800px native + data-lenis-prevent friction). Permit lazy-loaded GSAP only for genuinely choreographed multi-step sequences (never on SVG/WAAPI elements) after CTO gate and owner approval."
+}

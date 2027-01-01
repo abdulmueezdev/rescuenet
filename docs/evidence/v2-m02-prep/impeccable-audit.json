@@ -1,0 +1,66 @@
+{
+  "tool": "impeccable",
+  "version": "4.13.22",
+  "source_repo": "https://github.com/pbakaus/impeccable",
+  "git_tag": "skill-v4.13.22",
+  "git_commit": "0e1a11e3f501388468b5d9949534f95a45dbb554",
+  "license": "Apache-2.0",
+  "maintainers": ["paulbakaus"],
+  "npm_integrity": "sha512-9LP2G5G3kbJnDDaDOHMyeN8zcXYvOwrcQkiD2Z4u6C+W5rGFPAuCSdFY3O6QROlSpht+w3Uj45n5ymXDmSFaxA==",
+  "lifecycle_scripts": [],
+  "slsa_provenance": "https://slsa.dev/provenance/v1",
+  "engine_package": {
+    "name": "@impeccable/cli-linux-x64",
+    "version": "0.1.57",
+    "license": "Apache-2.0 (SEE LICENSE IN LICENSE)",
+    "maintainers": ["paulbakaus", "abdulwahabone"],
+    "unpacked_bytes": 31157151,
+    "binary_sha256": "1517e176bb5c6ffe4cbec115daf160d5bb993fc612d3fba942ab873de1eb5f3a",
+    "matches_engine_checksums_txt": true,
+    "bundle_signature_verification": "Ed25519 + SHA-256 against compiled public keys (crates/skills/src/bundle_signature.rs)"
+  },
+  "skillspector_cli": "NOT INSTALLED (manual static + semantic review fallback)",
+  "static_audit_findings": [
+    {
+      "severity": "CAUTION",
+      "area": "engine_cache",
+      "finding": "cli/bin/cli.js (seedCacheFromPackage) and crates/skills/src/engine_binary.rs default to caching the 31 MB engine binary in ~/.impeccable/bin/0.1.57/impeccable.",
+      "mitigation": "Executed all setup commands with IMPECCABLE_HOME=<scratch>/impeccable-home and IMPECCABLE_NO_ENGINE_CONSOLIDATION=1; verified ~/.impeccable remained absent before and after."
+    },
+    {
+      "severity": "CAUTION",
+      "area": "telemetry",
+      "finding": "crates/context/src/telemetry.rs implements optional World Builder usage telemetry (POST https://impeccable.style/api/chosen); may_send() stays false until explicit user opt-in (telemetry: true + telemetryAnswered: 1).",
+      "mitigation": "Passed IMPECCABLE_NO_TELEMETRY=1 DO_NOT_TRACK=1 on all invocations and wrote \"telemetry\": false into .impeccable/config.json as a permanent project-wide opt-out."
+    },
+    {
+      "severity": "INFO",
+      "area": "hooks",
+      "finding": ".agents/hooks.json (Antigravity) and .codex/hooks.json (Codex) invoke the local impeccable hook launcher on PostToolUse (5s) and Stop (30s) for deterministic 63-rule UI checks. Fast-exits on non-UI, sensitive, generated, or out-of-project paths; zero network calls; always exits 0.",
+      "mitigation": "Reviewed hook manifests and crates/hook/src/hook.rs + admin.rs prior to running hooks on."
+    },
+    {
+      "severity": "INFO",
+      "area": "sudo_and_payment",
+      "finding": "Zero sudo requests, zero mandatory account login, zero payment required ($0). Optional Pro/Loop cloud features not enabled or touched.",
+      "mitigation": "None needed."
+    }
+  ],
+  "install_command": "npx --yes impeccable@4.13.22 install --providers=antigravity,codex --scope=project --yes",
+  "hooks_command": "npx --yes impeccable@4.13.22 hooks on",
+  "init_status": "Playbook only (/impeccable init in chat -> reference/init.md); not a CLI command. Root PRODUCT.md intentionally not created (PRD.md exists and PRODUCT.md is outside V2-M02-PREP file ownership).",
+  "doctor_exit_code": 0,
+  "doctor_findings": [
+    "design-md-sprawl (severity: route, advisory only): DESIGN.md is 20,825 bytes; design-compact NOT executed without owner/CTO approval."
+  ],
+  "files_added": {
+    "antigravity_skill_dir": ".agent/skills/impeccable/ (2.3 MB, text/JS only, zero binaries)",
+    "codex_skill_dir": ".agents/skills/impeccable/ (2.4 MB, text/JS only, zero binaries)",
+    "codex_agents_dir": ".codex/agents/ (64 KB, 5 TOML agent profiles)",
+    "antigravity_hooks": ".agents/hooks.json",
+    "codex_hooks": ".codex/hooks.json",
+    "project_config": ".impeccable/config.json (committed; hook.enabled=true, telemetry=false)",
+    "local_config": ".impeccable/config.local.json (NOT committed; hook.consent=accepted)"
+  },
+  "verdict": "CAUTION"
+}
