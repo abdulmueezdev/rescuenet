@@ -236,3 +236,135 @@ test('V2-M01 PR-A: failure-guidance regression prioritizes route restoration and
   await primaryBtn.click()
   await expect(primaryBtn).toHaveText('Next: Confirm receipt from Hospital →')
 })
+
+test('V2-M01 PR-B: Fresh-user 3-click journey, dismissible walkthrough isolation, 360px, and captures', async ({
+  browser,
+  baseURL,
+}) => {
+  const context = await browser.newContext({
+    baseURL,
+    viewport: { width: 1366, height: 768 },
+    reducedMotion: 'reduce',
+  })
+  const page = await context.newPage()
+  const writes: string[] = []
+  page.on('request', (req) => {
+    if (req.method() !== 'GET' && req.url().includes('/api/v1/')) writes.push(req.url())
+  })
+  try {
+    await page.goto('/')
+    await expect(page.getByRole('status', { name: 'API health' })).toHaveText('API online')
+    await expect(page.locator('.guided-path-card')).toHaveCount(3)
+    const banner = page.getByRole('region', { name: 'First-run walkthrough' })
+    await expect(banner).toContainText('Step 1 of 3')
+    await assertParagraphWordCap(page, 40)
+    await assertAxeAndFit(page)
+    await capture(page, '07-home-after.png')
+
+    await banner.scrollIntoViewIfNeeded()
+    await capture(page, '08-walkthrough-after.png', false)
+
+    // Walkthrough stepping + skip + reload persistence + Replay + Escape triggers ZERO API writes
+    await banner.getByRole('button', { name: 'Next step' }).click()
+    await expect(banner).toContainText('Step 2 of 3')
+    await banner.getByRole('button', { name: 'Skip tour' }).click()
+    await expect(banner).toBeHidden()
+    await page.reload()
+    await expect(page.getByRole('button', { name: 'Replay quick tour' })).toBeVisible()
+    await page.getByRole('button', { name: 'Replay quick tour' }).click()
+    await expect(banner).toContainText('Step 1 of 3')
+    await banner.getByRole('button', { name: 'Next step' }).focus()
+    await page.keyboard.press('Escape')
+    await expect(banner).toBeHidden()
+    expect(writes).toEqual([])
+    expect(await page.evaluate(() => document.getAnimations().length)).toBe(0)
+
+    // 360px mobile overflow + axe check on Home
+    await page.setViewportSize({ width: 360, height: 800 })
+    await assertAxeAndFit(page)
+    await capture(page, '09-mobile-360-after.png')
+    await page.setViewportSize({ width: 1366, height: 768 })
+
+    // Fresh-profile <= 3 clicks: home -> session -> reported incident
+    let clicks = 0
+    await page.getByRole('link', { name: 'Report an emergency →' }).click()
+    clicks += 1
+    await page.getByRole('button', { name: 'Start demo session' }).click()
+    clicks += 1
+    const dialog = page.getByRole('dialog', { name: 'Report emergency' })
+    await expect(dialog).toBeVisible()
+    await dialog.getByRole('button', { name: 'Submit report' }).click()
+    clicks += 1
+    expect(clicks).toBeLessThanOrEqual(3)
+    await expect(page).toHaveURL(/\/incidents\/[0-9a-f-]+$/)
+    await expect(page.locator('.next-action-primary .primary')).toHaveText(
+      'Next: Send emergency notifications →',
+    )
+    await assertAxeAndFit(page)
+  } finally {
+    await context.close()
+  }
+})
+
+test('V2-M01 PR-B: Keyboard-only journey from Home through resolved incident', async ({
+  browser,
+  baseURL,
+}) => {
+  const context = await browser.newContext({
+    baseURL,
+    viewport: { width: 1366, height: 768 },
+    reducedMotion: 'reduce',
+  })
+  const page = await context.newPage()
+  try {
+    await page.goto('/')
+    await expect(page.getByRole('status', { name: 'API health' })).toHaveText('API online')
+
+    // Helper: Tab until a locator matches focus (bounded so tests never hang)
+    async function tabTo(selector: string, maxTabs = 40) {
+      for (let i = 0; i < maxTabs; i++) {
+        await page.keyboard.press('Tab')
+        const matched = await page.evaluate(
+          (sel) => Boolean(document.activeElement?.matches(sel)),
+          selector,
+        )
+        if (matched) return
+      }
+      throw new Error(`Could not Tab to ${selector} within ${maxTabs} presses`)
+    }
+
+    await tabTo('.walkthrough-banner .btn-ghost')
+    await page.keyboard.press('Enter')
+    await expect(page.getByRole('button', { name: 'Replay quick tour' })).toBeVisible()
+
+    await tabTo('.guided-path-action a[href="/command?intent=report"]')
+    await page.keyboard.press('Enter')
+    await expect(page).toHaveURL(/\/command/)
+
+    await tabTo('form.session-start-form button[type="submit"]')
+    await page.keyboard.press('Enter')
+    await expect(page.getByRole('dialog', { name: 'Report emergency' })).toBeVisible()
+
+    await tabTo('dialog[open] button[type="submit"]')
+    await page.keyboard.press('Enter')
+    await expect(page).toHaveURL(/\/incidents\/[0-9a-f-]+$/)
+
+    // Step through classified -> dispatched -> acked -> allocated -> responding -> resolved
+    const primary = page.locator('.next-action-primary .primary')
+    for (const expected of [
+      'Next: Send emergency notifications →',
+      'Next: Confirm receipt from Hospital →',
+      'Next: Allocate required resources →',
+      'Next: Mark units responding →',
+      'Next: Resolve emergency →',
+    ]) {
+      await expect(primary).toHaveText(expected)
+      await primary.focus()
+      await page.keyboard.press('Enter')
+    }
+    await expect(page.locator('.incident-controls')).toContainText('RESOLVED')
+    await assertAxeAndFit(page)
+  } finally {
+    await context.close()
+  }
+})

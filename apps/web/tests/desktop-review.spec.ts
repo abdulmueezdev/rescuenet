@@ -43,18 +43,16 @@ test('desktop review captures every main page at laptop scale', async ({ page },
   await expect(page.getByRole('status', { name: 'API health' })).toHaveText('API online')
   await capture(page, info, '01-home')
   await assertAxe(page)
-  for (const [label, path] of [
-    ['Coordinate response', '/command'],
-    ['Explore the network', '/network'],
-    ['Practice a link failure', '/labs/ospf'],
-    ['Trace a packet', '/labs'],
-    ['Review the results', '/analytics'],
+  for (const [label, href, pathname] of [
+    ['Report an emergency', '/command?intent=report', '/command'],
+    ['Explore the network', '/network', '/network'],
+    ['Learn a lab', '/labs', '/labs'],
   ]) {
     const link = page.getByRole('link', { name: new RegExp(label) })
-    await expect(link).toHaveAttribute('href', path)
+    await expect(link).toHaveAttribute('href', href)
     await link.click()
     await expect(page.getByRole('heading', { level: 1 }).first()).toBeVisible()
-    expect(new URL(page.url()).pathname).toBe(path)
+    expect(new URL(page.url()).pathname).toBe(pathname)
     await page.goto('/')
   }
 
