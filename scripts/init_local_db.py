@@ -24,20 +24,22 @@ def wait_for_db(conninfo: str, attempts: int = 40) -> psycopg.Connection:
     for _ in range(attempts):
         try:
             return psycopg.connect(conninfo, autocommit=True)
-        except psycopg.OperationalError:
+        except psycopg.OperationalError as exc:
+            if (
+                exc.sqlstate == "28P01"
+                or "password authentication failed" in str(exc).lower()
+            ):
+                raise RuntimeError(
+                    "Credentials do not match the existing database container. "
+                    "See docs/USER_GUIDE.md — Launcher recovery."
+                ) from None
             time.sleep(0.5)
     raise RuntimeError("Local PostgreSQL did not become ready in time.")
 
 
 def ensure_role(conn: psycopg.Connection, name: str, password: str) -> None:
     row = conn.execute("SELECT 1 FROM pg_roles WHERE rolname = %s", (name,)).fetchone()
-    if row:
-        conn.execute(
-            sql.SQL("ALTER ROLE {} WITH LOGIN PASSWORD {}").format(
-                sql.Identifier(name), sql.Literal(password)
-            )
-        )
-    else:
+    if not row:
         conn.execute(
             sql.SQL("CREATE ROLE {} LOGIN PASSWORD {}").format(
                 sql.Identifier(name), sql.Literal(password)
@@ -91,13 +93,14 @@ def main() -> None:
         )
 
     migrate_dsn = make_conninfo(
-        host=host,
-        port=port,
-        user="rescuenet_migrate",
-        password=migrate_password,
-        dbname=dbname,
-        connect_timeout=3,
+        admin_dsn, user="rescuenet_migrate", password=migrate_password
     )
+    runtime_dsn = make_conninfo(
+        admin_dsn, user="rescuenet_runtime", password=runtime_password
+    )
+    for dsn in (migrate_dsn, runtime_dsn):
+        with wait_for_db(dsn):
+            pass
     subprocess.run(
         [sys.executable, "-m", "alembic", "upgrade", "head"],
         cwd=API,

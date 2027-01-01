@@ -307,3 +307,20 @@ PR #15 (`feat/v2-m01-studio-core` @ `d125688e41c16e9e2b5709b986f69fadfc0621d1`) 
 - Fresh-browser smoke (compiled `dist/` + dedicated persistent PostgreSQL `schema=0004` on loopback): `/api/v1/health` and `/api/v1/ready` `200`; 3-click fresh report (`/` → `/command?intent=report` → Start demo session → Submit report); Cancel-vs-Resolve dialog + `Escape` + confirmed cancel (`Released · Hospital · 1 Ambulance`) persisted across reload (`4 / 4 available`); failure guidance (`ACTION NEEDED · ROUTE DOWN` → restore `link-26`/`link-33` → `ACTION NEEDED · RETRY` → retry → delivered); `rescuenet-analytics.csv` export (`1772` bytes, `runtime_verified,false`, `incidents_cancelled,1`, `delivery_success_rate,66.7%`). Zero page errors and zero unexpected HTTP errors (only two expected pre-session `GET /api/v1/session` `401` resource messages before starting a demo session). Test server and container stopped; persistent volume preserved.
 
 **Governance & references:** [docs/V2_M01_OF_REGRADE.md](docs/V2_M01_OF_REGRADE.md) grades `OF-01`..`OF-12` as `COMPLETE`. [docs/CTO_ISSUES.md](docs/CTO_ISSUES.md) unchanged (no CTO issue statuses changed; `CTO-48` remains `OPEN → V2-M03`, `CTO-38/07/11/13` remain release-gated, `M01` native Packet Tracer verification remains `runtime_verified=false`). All 15/15 supplied skill digests matched `docs/m00-skills.sha256`; `chisle` and `ponytail` guided execution; Reticle unwired, Playwright used. Recorded via this draft docs PR awaiting CTO acknowledgment.
+
+## CTO-51 launcher credential continuity
+
+2027-01-01 · `fix/cto-51-launcher-credentials` from `dabe13727aad85b2ee2fac1d1184ca2d5c3a377b`. Review pending. See [CTO-51](docs/CTO_ISSUES.md) and [recovery](docs/USER_GUIDE.md#launcher-recovery). Only the launcher, initializer, script test and documentation changed. Existing roles retain their passwords. External database mode is unchanged.
+
+Rehearsal used two worktrees with identical launcher code, built assets, an isolated shared `XDG_STATE_HOME`, `RESCUENET_PORT=4195` and the existing local PostgreSQL container. A received a private copy of the original legacy file. B began without `.rescuenet-local`.
+
+| Command or check | Observed result |
+| --- | --- |
+| A · `./scripts/run_local.sh` then `./scripts/run_local.sh status` | Health and ready 200. `stat -c %a` returned 700 for the shared directory and 600 for db.env. Silent comparisons matched both legacy copies. |
+| B · same commands, then `./scripts/run_local.sh restart` and `status` | Health and ready 200 before and after restart. No repair or checkout credential file. |
+| B · `./scripts/run_local.sh stop` then `status` | Stopped. Empty alternate XDG state against the stopped container produced the missing-credentials recovery message and no db.env. Restored initial running state with `docker start rescuenet-local-db`. |
+| B · `XDG_STATE_HOME="$trial" ./scripts/run_local.sh` with one invalid password per temporary copy | Admin 1032 ms, migration 1039 ms, runtime 1032 ms. Each reported “Credentials do not match the existing database container” and directed the operator to Launcher recovery. No timeout. |
+| Before/after · `docker volume ls -q \| sort` and SQL counts | Identical 14 volumes, revision 0004, 1 demo session, 1 incident, 12 events. No original password found in 16 captured files. No manual password sync performed. |
+| Empty Docker inventory stub, stopped before volume creation | Three 48-character hex values generated, file mode 600. No real new volume created. |
+
+`python -m unittest scripts.test_init_local_db` passed 3 tests including SQLSTATE and text subcases. `ruff check scripts`, `ruff format --check scripts` and `bash -n scripts/run_local.sh` passed. ShellCheck unavailable. In apps/web, `npm test` passed 35 and `npm run e2e` passed 5 foundation cases. Full app suite outside local scope. Graphify 0.9.123 queried ensure_database, wait_for_db and ensure_role then refreshed the three script files (32 nodes, 49 edges). Ponytail and Chisle guided reuse of Bash, psycopg and unittest without dependency changes. Next gate is CTO review of the draft.
