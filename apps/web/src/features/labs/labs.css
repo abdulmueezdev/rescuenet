@@ -77,6 +77,12 @@
 .lesson-tools .field {
   min-width: min(100%, 260px);
 }
+@media (prefers-reduced-motion: reduce) {
+  .insight-step-body {
+    opacity: 1;
+    transform: none;
+  }
+}
 @media (min-width: 1181px) {
   .lab-workbench--ospf {
     display: grid;
@@ -88,9 +94,11 @@
     grid-column: 1 / -1;
     margin: 0;
   }
-  .lab-workbench--ospf > .player {
+  .lab-workbench--ospf > .player,
+  .lab-workbench--ospf > .lab-player-anchor {
     grid-column: 1;
     grid-row: 2;
+    min-width: 0;
   }
   .lab-workbench--ospf > .lab-ospf-controls {
     grid-column: 2;

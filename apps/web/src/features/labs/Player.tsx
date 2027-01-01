@@ -1,9 +1,11 @@
+import gsap from 'gsap'
 import { useFocusView } from '../network/useFocusView'
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import type { Snapshot } from '../../lib/api'
 import { Diagram } from '../network/Diagram'
 import { useSession } from '../session/SessionContext'
 import { move, type Walkthrough } from './model'
+import { getSpikeTelemetry } from './useDesktopSmoothScroll'
 
 export function Player({
   network = false,
@@ -39,6 +41,8 @@ export function Player({
     () => !matchMedia('(prefers-reduced-motion: reduce)').matches,
   )
   const stage = useRef<HTMLDivElement>(null)
+  const insightStepRef = useRef<HTMLDivElement>(null)
+  const lastAnimatedCursorRef = useRef<number | null>(null)
   const { steps } = trace
   const step = steps[cursor]
   const last = cursor === steps.length - 1
@@ -113,6 +117,35 @@ export function Player({
   useEffect(() => {
     if (historical) setPlaying(false)
   }, [historical])
+  // SPIKE ONLY (DO-NOT-MERGE): GSAP transitions step insight text only; zero GSAP on SVG/WAAPI.
+  useLayoutEffect(() => {
+    const el = insightStepRef.current
+    if (!el) return
+    if (lastAnimatedCursorRef.current === null) {
+      lastAnimatedCursorRef.current = cursor
+      return
+    }
+    if (lastAnimatedCursorRef.current === cursor) return
+    lastAnimatedCursorRef.current = cursor
+    if (!motion || matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      gsap.killTweensOf(el)
+      gsap.set(el, { clearProps: 'transform,opacity' })
+      return
+    }
+    const telemetry = getSpikeTelemetry()
+    const ctx = gsap.context(() => {
+      telemetry.gsapTweensCreated += 1
+      if (!telemetry.gsapTargets.includes('.insight-step-body')) {
+        telemetry.gsapTargets.push('.insight-step-body')
+      }
+      gsap.fromTo(
+        el,
+        { opacity: 0, y: 10 },
+        { opacity: 1, y: 0, duration: 0.26, ease: 'power2.out', clearProps: 'transform,opacity' },
+      )
+    }, el)
+    return () => ctx.revert()
+  }, [cursor, motion])
   useEffect(() => {
     if (autoPlayToken === undefined || autoPlayToken <= 0 || lastAutoPlayToken.current === autoPlayToken) return
     pendingAutoPlayToken.current = autoPlayToken
@@ -363,7 +396,7 @@ export function Player({
                   )
                 }
                 return (
-                  <div className="table-scroll">
+                  <div className="table-scroll" data-lenis-prevent>
                     <table className="data-table data-table-responsive pat-table">
                       <thead>
                         <tr>
@@ -427,8 +460,8 @@ export function Player({
             </div>
           )}
         </div>
-        <aside className="insight">
-          <div aria-live="polite" aria-atomic="true">
+        <aside className="insight" data-lenis-prevent>
+          <div ref={insightStepRef} className="insight-step-body" aria-live="polite" aria-atomic="true">
             <span className={`decision ${failed ? 'halt' : ''}`}>
               {recordedCommunication && step.decision === 'forward'
                 ? 'Forwarding at hop'
