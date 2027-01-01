@@ -1,0 +1,33 @@
+{
+  "audit_date": "2027-01-01",
+  "task": "V2-M00-B",
+  "provider": "Railway",
+  "mode": "read_only_no_resources_created",
+  "account": {
+    "handle": "@abdulmueezdev",
+    "registration_status": "REGISTERED",
+    "created_at": "2026-06-08T10:35:48Z"
+  },
+  "workspace": {
+    "name": "Abdulmueez Shahid's Projects",
+    "id": "00ccc3a7-7871-4fcf-95d0-78d8cb9b5172",
+    "type": "personal",
+    "project_count": 0
+  },
+  "projects": [],
+  "billing": {
+    "plan": "trial",
+    "billing_period": "2027-01-01 to 2027-02-01",
+    "period_elapsed_percent": 1.8,
+    "usage_so_far_usd": 0.0,
+    "bill_so_far_usd": 0.0,
+    "projected_bill_usd": 0.0,
+    "credits_available_usd": 5.0,
+    "credits_applied_usd": 0.0,
+    "agent_limit_usd": 5.0,
+    "recent_invoices": [],
+    "paid_plan_active": false
+  },
+  "eligibility_note": "Read-only get-bill shows trial plan with $5.00 nominal available credit and $0.00 bill; however, historical Dec 15 create-project failed with 'Your trial has expired. Please select a plan to continue using Railway.' Provisioning was intentionally NOT retried in this read-only audit.",
+  "redaction": "No email address or credentials included."
+}

@@ -1,0 +1,60 @@
+$HOME/Downloads/CN PROJECT
+9ff457d67696539378d013eaf229b2efe7d783ae
+On branch feat/m06-deployment-readiness
+Your branch is up to date with 'origin/feat/m06-deployment-readiness'.
+
+nothing to commit, working tree clean
+  feat/m00-foundation               5d4b7e1 [origin/feat/m00-foundation] docs: record M00 setup, security review and reproducible evidence
+  feat/m02-a-emergency-engine       ecbec83 [origin/feat/m02-a-emergency-engine] docs: record M02-A protocol, setup, audit and verification evidence
+  feat/m02-b-resource-lifecycle     e2f81cc [origin/feat/m02-b-resource-lifecycle] docs: record Antigravity handover and CTO correction
+  feat/m03-a-network-simulation     17e7706 [origin/feat/m03-a-network-simulation] docs: record M03-A CTO correction evidence
+  feat/m03-b-network-dispatch       1dadef9 [origin/feat/m03-b-network-dispatch] docs: record M03-B implementation and evidence
+  feat/m04-command-center           7889dc5 [origin/feat/m04-command-center] docs: record verified M04 recovery evidence and fix revision
+  feat/m05-interactive-network-labs 6f35fc9 [origin/feat/m05-interactive-network-labs] docs(m05-d): record desktop completion review, issues, registry, and memory
+* feat/m06-deployment-readiness     9ff457d [origin/feat/m06-deployment-readiness] docs(m06): complete hosted Supabase M06-A-R3 verification and evidence
++ feat/m06-ux-acceptance            08c01a5 ($HOME/.codex/worktrees/m06-ux/rescuenet) [origin/feat/m06-ux-acceptance] feat(m07): add portable local startup script and analytics CSV export
+  main                              16239f9 [origin/main] Merge pull request #5 from abdulmueezdev/feat/m03-b-network-dispatch
+$HOME/Downloads/CN PROJECT              9ff457d [feat/m06-deployment-readiness]
+$HOME/.codex/worktrees/m06-ux/rescuenet 08c01a5 [feat/m06-ux-acceptance]
+9ff457d docs(m06): complete hosted Supabase M06-A-R3 verification and evidence
+00530d8 fix(web): disable shared command triggers while session refresh settles (CTO-39)
+22b1062 docs(m06): record Supabase/Railway/Neon provider audit and preview browser checks
+5d0c727 fix(api,docs): harden pre-db rate limiting, caller keys, and M06-A-R1 records
+1323398 fix(m06): forward automation bypass secret via edge rewrite transform for SSO previews
+2f726cd fix(m06): pin Python 3.14 runtime in apps/api/.python-version for Vercel
+2f46c40 feat(m06): add migration readiness, bounded cleanup, traffic protection and vercel configs
+6f35fc9 docs(m05-d): record desktop completion review, issues, registry, and memory
+7cf1698 feat(analytics): compact desktop filters above metrics and verify empty/populated states
+b13cf5d feat(labs): refine NAT/PAT translation table and verify ACL desktop states
+3c287cd feat(labs): place OSPF link controls beside player and verify desktop failover
+d70f663 test: verify FTP and email lab routes on desktop
+$HOME/.codex/worktrees/m06-ux/rescuenet
+08c01a5802a4111dfce388bd1067fd6f8fc48ef1
+On branch feat/m06-ux-acceptance
+Your branch is up to date with 'origin/feat/m06-ux-acceptance'.
+
+nothing to commit, working tree clean
+  feat/m00-foundation               5d4b7e1 [origin/feat/m00-foundation] docs: record M00 setup, security review and reproducible evidence
+  feat/m02-a-emergency-engine       ecbec83 [origin/feat/m02-a-emergency-engine] docs: record M02-A protocol, setup, audit and verification evidence
+  feat/m02-b-resource-lifecycle     e2f81cc [origin/feat/m02-b-resource-lifecycle] docs: record Antigravity handover and CTO correction
+  feat/m03-a-network-simulation     17e7706 [origin/feat/m03-a-network-simulation] docs: record M03-A CTO correction evidence
+  feat/m03-b-network-dispatch       1dadef9 [origin/feat/m03-b-network-dispatch] docs: record M03-B implementation and evidence
+  feat/m04-command-center           7889dc5 [origin/feat/m04-command-center] docs: record verified M04 recovery evidence and fix revision
+  feat/m05-interactive-network-labs 6f35fc9 [origin/feat/m05-interactive-network-labs] docs(m05-d): record desktop completion review, issues, registry, and memory
++ feat/m06-deployment-readiness     9ff457d ($HOME/Downloads/CN PROJECT) [origin/feat/m06-deployment-readiness] docs(m06): complete hosted Supabase M06-A-R3 verification and evidence
+* feat/m06-ux-acceptance            08c01a5 [origin/feat/m06-ux-acceptance] feat(m07): add portable local startup script and analytics CSV export
+  main                              16239f9 [origin/main] Merge pull request #5 from abdulmueezdev/feat/m03-b-network-dispatch
+$HOME/Downloads/CN PROJECT              9ff457d [feat/m06-deployment-readiness]
+$HOME/.codex/worktrees/m06-ux/rescuenet 08c01a5 [feat/m06-ux-acceptance]
+08c01a5 feat(m07): add portable local startup script and analytics CSV export
+d43a6ff test: align final incident acceptance expectations
+c810785 merge: sync latest M06 deployment branch into UX acceptance
+90a9bf8 docs: record M06-UX-R1 acceptance evidence
+8854504 feat: add incident network demonstration and recorded playback
+9ff457d docs(m06): complete hosted Supabase M06-A-R3 verification and evidence
+4742099 docs: record M06-UX browser evidence and first exercise guide
+4613814 feat(web): guide incident response and fit animated traces to the network workspace
+00530d8 fix(web): disable shared command triggers while session refresh settles (CTO-39)
+22b1062 docs(m06): record Supabase/Railway/Neon provider audit and preview browser checks
+5d0c727 fix(api,docs): harden pre-db rate limiting, caller keys, and M06-A-R1 records
+1323398 fix(m06): forward automation bypass secret via edge rewrite transform for SSO previews

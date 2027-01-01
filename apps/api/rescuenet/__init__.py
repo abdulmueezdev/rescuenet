@@ -26,6 +26,7 @@ def create_app(snapshot_path=SNAPSHOT):
     app = Flask(__name__, static_folder=None)
     app.config.update(
         DATABASE_URL=os.getenv("DATABASE_URL"),
+        DEMO_COOKIE_NAME="rescuenet",
         COOKIE_SECURE=os.getenv("COOKIE_SECURE", "").lower() != "false",
         ALLOWED_ORIGINS=tuple(
             filter(
