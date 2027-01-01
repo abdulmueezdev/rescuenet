@@ -398,6 +398,27 @@ export interface TraceResult {
   steps: TraceStep[]
 }
 
+export interface AnalyticsCommunication {
+  event_seq: number
+  incident_id: string
+  incident_type: IncidentType
+  incident_site: DepartmentId
+  incident_location: string
+  incident_description: string | null
+  notification_id: string | null
+  direction: 'delivery' | 'acknowledgment'
+  department_id: DepartmentId
+  attempt_number: number | null
+  outcome: 'delivered' | 'unreachable' | 'blocked' | 'acknowledged' | 'unknown'
+  origin: string | null
+  destination: string | null
+  path_class: 'primary' | 'backup' | 'local' | 'none' | null
+  route_cost: number | null
+  topology_revision: number | null
+  simulated_s: number
+  recorded_at: string
+}
+
 export interface AnalyticsData {
   filters: {
     from: string | null
@@ -410,6 +431,7 @@ export interface AnalyticsData {
     notifications: 'filtered_incident_cohort'
     delivery_attempts: 'filtered_incident_cohort'
     response_time: 'filtered_incident_cohort'
+    communications: 'filtered_incident_cohort'
     departments: 'current_session_state'
   }
   incidents: {
@@ -422,6 +444,9 @@ export interface AnalyticsData {
   }
   notifications: {
     total: number
+    delivered_total: number
+    awaiting_reply_count: number
+    replied_count: number
     by_status: Record<NotificationStatus, number>
   }
   delivery_attempts: {
@@ -442,6 +467,7 @@ export interface AnalyticsData {
     denominator: number
     unit: 'simulated_seconds'
   }
+  communications: AnalyticsCommunication[]
   departments: Department[]
   topology_revision: number
   sim_time_s: number

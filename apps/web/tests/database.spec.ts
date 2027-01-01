@@ -207,16 +207,22 @@ test('Journeys A, F, G, I and reset: complete visible emergency lifecycle, isola
   await expect(
     page.getByRole('region', { name: 'Filtered cohort metrics' }).getByText('100%'),
   ).toBeVisible()
-  await expect(page.getByText('4 succeeded / 4 attempts (0 failed)')).toBeVisible()
+  await expect(page.getByText('4 delivered / 4 attempts (0 failed)')).toBeVisible()
+  await expect(
+    page.getByText(
+      'Replies received: 4 · Messages delivered: 4 (0 awaiting reply) · Pending: 0 · Unreachable: 0 · Blocked: 0',
+    ),
+  ).toBeVisible()
   await expect(page.getByText('15s', { exact: true }).first()).toBeVisible()
   await expect(page.getByText('Included: 1 · Excluded unresponded: 0')).toBeVisible()
   await capture(page, '10-analytics.png')
   await verifyR1(page, '08-analytics')
 
-  // Filter empty cohort -> Unavailable rather than 0
+  // Filter empty cohort -> — (No attempts yet) and Unavailable rather than 100% or 0
   await page.getByLabel('Incident type').selectOption('medical')
   await page.getByRole('button', { name: 'Apply filters' }).click()
   await expect(page.getByText('No incidents in the selected cohort')).toBeVisible()
+  await expect(page.getByText('No attempts yet', { exact: true })).toBeVisible()
   await expect(page.getByText('Unavailable').first()).toBeVisible()
 
   // Clear and verify UTC date filter includes today's resolved incident
@@ -339,6 +345,8 @@ test('M06-UX-R1 6A: incident topology, recorded forward and return playback, pre
   const sessionReport = await readDownload(sessionDownload)
   expect(sessionReport).toContain('RescueNet session report')
   expect(sessionReport).toContain('Recorded communications')
+  expect(sessionReport).toContain('<th>Incident</th><th>Location</th><th>Direction</th>')
+  expect(sessionReport).toContain(`data-incident-id="${firstIncidentId}"`)
   expect(sessionReport).toContain('Disaster')
 })
 

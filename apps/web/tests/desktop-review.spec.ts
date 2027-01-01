@@ -67,6 +67,9 @@ test('desktop review captures every main page at laptop scale', async ({ page },
   await page.goto('/analytics')
   await expect(page.getByText('No incidents in the selected cohort')).toBeVisible()
   await expect(page.getByRole('region', { name: 'Filtered cohort metrics' })).toContainText(
+    'No attempts yet',
+  )
+  await expect(page.getByRole('region', { name: 'Filtered cohort metrics' })).toContainText(
     'Unavailable',
   )
   const emptySummaryBottom = await page
@@ -535,10 +538,10 @@ test('desktop review captures every main page at laptop scale', async ({ page },
   const cohortMetrics = page.getByRole('region', { name: 'Filtered cohort metrics' })
   await expect(cohortMetrics).toContainText('Total incidents1')
   await expect(cohortMetrics).toContainText('100%')
-  await expect(cohortMetrics).toContainText('4 succeeded / 4 attempts (0 failed)')
+  await expect(cohortMetrics).toContainText('4 delivered / 4 attempts (0 failed)')
   await expect(cohortMetrics).toContainText('15s')
   await expect(cohortMetrics).toContainText('Included: 1 · Excluded unresponded: 0')
-  await expect(cohortMetrics).toContainText('Ack: 4')
+  await expect(cohortMetrics).toContainText('Replies received: 4 · Messages delivered: 4 (0 awaiting reply)')
   const summaryBottom = await cohortMetrics.evaluate(
     (element) => element.getBoundingClientRect().bottom,
   )
