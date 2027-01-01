@@ -28,6 +28,8 @@ def build_combined_app():
     from rescuenet import create_app
 
     app = create_app()
+    # Cookies span ports. Keep the combined launcher separate from Vite development.
+    app.config["DEMO_COOKIE_NAME"] = "rescuenet_acceptance"
 
     @app.route("/", defaults={"asset_path": ""})
     @app.route("/<path:asset_path>")

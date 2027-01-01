@@ -49,7 +49,7 @@ export function Header() {
     <header>
       <div className="notice">
         Educational simulation · saved topology + ICMP reachability proxy · no real messages or
-        native Packet Tracer traffic
+        native Packet Tracer traffic · Build V2-M00.5-R1
       </div>
       <div className="wrap masthead">
         <Link to="/" className="brand flex items-center gap-2">
