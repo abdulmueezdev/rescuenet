@@ -173,6 +173,14 @@ def test_scenario_b_and_e_backup_failover_and_return_path_ack(start):
     assert att["uses_backup"] is True
     assert "PRouter" in att["path_trace"]["logical_path"]
     assert "link-33" in att["path_trace"]["physical_links"]
+    event_page = client.get(f"{BASE}/events?limit=100").json["data"]
+    delivery_event = next(
+        item
+        for item in event_page["items"]
+        if item["event_type"] == "notification_delivery_attempted"
+        and item["payload"]["notification_id"] == att["notification_id"]
+    )
+    assert delivery_event["payload"]["path_trace"] == att["path_trace"]
 
     # Scenario E: break remaining backup return path after delivery -> ack blocked with 409.
     assert _patch(client, session, "link-33", True, 1).status_code == 200
@@ -205,6 +213,14 @@ def test_scenario_b_and_e_backup_failover_and_return_path_ack(start):
     assert ack_data["ack_trace"]["topology_revision"] == 3
     assert ack_data["ack_trace"]["route_cost"] == 1
     assert ack_data["ack_trace"]["uses_backup"] is False
+    event_page = client.get(f"{BASE}/events?limit=100").json["data"]
+    acknowledgment_event = next(
+        item
+        for item in event_page["items"]
+        if item["event_type"] == "notification_acknowledged"
+        and item["payload"]["notification_id"] == nid
+    )
+    assert acknowledgment_event["payload"]["ack_trace"] == ack_data["ack_trace"]
 
     final_detail = client.get(f"{BASE}/incidents/{inc['id']}").json["data"]
     notif = final_detail["notifications"][0]

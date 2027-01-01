@@ -34,6 +34,7 @@ import { SessionBar } from '../session/SessionBar'
 import { sKey, useSession } from '../session/SessionContext'
 import { SessionGate } from '../session/SessionGate'
 import { ReportIncidentDialog } from './ReportIncidentDialog'
+import { IncidentNetworkView } from './IncidentNetworkView'
 
 const SCENARIO_LIST: readonly { key: ScenarioName; note: string }[] = [
   { key: 'medical_small', note: 'Low severity · Hospital' },
@@ -184,12 +185,14 @@ function CommandWorkspace() {
         />
       )}
 
+      <IncidentNetworkView />
+
       <section className="panel" aria-labelledby="scenarios-heading">
         <div className="panel-head">
           <div>
             <h2 id="scenarios-heading">Seeded training scenarios</h2>
             <p className="meta-line">
-              Generate deterministic backend scenarios for classroom walkthroughs.
+              Choose a practice scenario, then open the incident to see which teams it needs.
             </p>
           </div>
         </div>
@@ -339,8 +342,8 @@ function CommandWorkspace() {
                         {labelFor(DEPARTMENT_NAMES, item.site)}
                       </h3>
                       <p className="meta-line">
-                        ID {shortId(item.id)} · Score {item.score} / 11 · Affected{' '}
-                        {item.affected_count} · Reported sim {formatSimTime(item.reported_sim_s)}
+                        Score {item.score} / 11 · Affected {item.affected_count} · Reported sim{' '}
+                        {formatSimTime(item.reported_sim_s)}
                       </p>
                       {item.description && (
                         <p className="queue-desc text-pretty">{item.description}</p>
@@ -393,7 +396,9 @@ function CommandWorkspace() {
         <section className="panel stack-md command-activity" aria-labelledby="events-heading">
           <div>
             <h2 id="events-heading">Recent session activity</h2>
-            <p className="meta-line">Ordered backend event log for this demo session.</p>
+            <p className="meta-line">
+              Review what happened in this session in the order it was recorded.
+            </p>
           </div>
           {eventsQuery.isPending ? (
             <StateNotice
@@ -460,15 +465,15 @@ export function CommandCenterPage() {
       <section className="intro wrap">
         <h1 className="text-balance">Command center</h1>
         <p className="text-pretty">
-          Report or generate training emergencies, inspect network-backed notification delivery,
-          acknowledge dispatches, and manage departmental resources.
+          Report an emergency or choose a scenario. Open the incident to contact departments and
+          send units.
         </p>
         <SessionBar />
       </section>
       <div className="paper">
         <SessionGate
           heading="Start an isolated emergency simulation session"
-          description="Each browser owns an isolated PostgreSQL session cookie, four emergency resource pools, and session-scoped link failure overlays."
+          description="Start with the default settings. Only this browser sees your practice incidents and link failures. No real alerts are sent."
         >
           <CommandWorkspace />
         </SessionGate>

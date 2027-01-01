@@ -73,7 +73,7 @@ export const SHORTAGE_REASON_LABELS: Record<string, string> = {
   notification_blocked: 'Delivery was blocked by modeled ACL policy.',
   notification_unreachable: 'Department endpoint was unreachable on last delivery attempt.',
   current_network_unreachable:
-    'Current modeled route to the department endpoint is unreachable. Restore links and dispatch again.',
+    'Current modeled route to the department endpoint is unreachable. Restore the link, then allocate again.',
   notification_not_eligible: 'Notification is not eligible for resource allocation.',
 }
 

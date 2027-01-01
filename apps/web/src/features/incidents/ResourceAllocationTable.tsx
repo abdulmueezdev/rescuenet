@@ -108,7 +108,7 @@ export function ResourceAllocationTable({
                   ? 'danger'
                   : 'warn'
             } else {
-              detailNote = 'Acknowledged and ready; run Dispatch to allocate'
+              detailNote = 'Acknowledged. Choose Allocate required resources.'
               badgeTone = 'warn'
             }
 
@@ -117,7 +117,11 @@ export function ResourceAllocationTable({
                 <td data-label="Department">{labelFor(DEPARTMENT_NAMES, notif.department_id)}</td>
                 <td data-label="Resource">{labelFor(RESOURCE_LABELS, resourceKind)}</td>
                 <td data-label="Required">{required}</td>
-                <td data-label="Active allocated">{activeUnits}</td>
+                <td data-label="Active allocated">
+                  <span key={activeUnits} className="unit-count">
+                    {activeUnits}
+                  </span>
+                </td>
                 <td data-label="Released">{releasedUnits}</td>
                 <td data-label="Outstanding">{outstanding}</td>
                 <td data-label="Pool available">

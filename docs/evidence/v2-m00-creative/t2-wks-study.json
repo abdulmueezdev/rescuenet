@@ -1,0 +1,6029 @@
+{
+  "study_date": "2027-01-01",
+  "task": "V2-M00-C",
+  "target_url": "https://well-kept-secrets.vercel.app/",
+  "selected_lesson": null,
+  "catalog": {
+    "meta": {
+      "title": "What Runs on Cryptography · Well-Kept Secrets",
+      "url": "https://well-kept-secrets.vercel.app/",
+      "has_scroll": false,
+      "scroll_height": 768,
+      "inner_height": 768,
+      "local_storage_keys": [
+        {
+          "key": "wks:recent",
+          "length": 45,
+          "sample_shape": "[{\"lessonId\":\"what-runs-on-crypto\",\"step\":0}]"
+        },
+        {
+          "key": "wks:last",
+          "length": 43,
+          "sample_shape": "{\"lessonId\":\"what-runs-on-crypto\",\"step\":0}"
+        }
+      ]
+    },
+    "headings": [
+      {
+        "tag": "H1",
+        "text": "What Runs on Cryptography"
+      },
+      {
+        "tag": "H2",
+        "text": "A morning"
+      }
+    ],
+    "links": [
+      {
+        "href": "#/",
+        "text": "Well-Kept Secrets"
+      },
+      {
+        "href": "https://x.com/DilumSanjaya",
+        "text": "designed by@DilumSanjaya"
+      },
+      {
+        "href": "#/what-runs-on-crypto/1",
+        "text": "What Runs on Cryptography"
+      },
+      {
+        "href": "#/who-is-on-the-wire/1",
+        "text": "Who’s on the Wire"
+      },
+      {
+        "href": "#/security-goals/1",
+        "text": "What “Secure” Means"
+      },
+      {
+        "href": "#/hard-problems/1",
+        "text": "The Math the World Bets On"
+      },
+      {
+        "href": "#/caesar-to-enigma/1",
+        "text": "From Caesar to Enigma"
+      },
+      {
+        "href": "#/keys-brute-force/1",
+        "text": "Keys & Brute Force"
+      },
+      {
+        "href": "#/block-modes/1",
+        "text": "The ECB Penguin"
+      },
+      {
+        "href": "#/hashing/1",
+        "text": "Hash Functions"
+      },
+      {
+        "href": "#/tamper-seals/1",
+        "text": "Tamper Seals"
+      },
+      {
+        "href": "#/randomness/1",
+        "text": "Randomness"
+      },
+      {
+        "href": "#/key-exchange/1",
+        "text": "Diffie–Hellman Key Exchange"
+      },
+      {
+        "href": "#/rsa/1",
+        "text": "RSA Step by Step"
+      },
+      {
+        "href": "#/factoring/1",
+        "text": "Why Factoring Is Hard"
+      },
+      {
+        "href": "#/elliptic-curves/1",
+        "text": "Elliptic Curves"
+      },
+      {
+        "href": "#/signatures/1",
+        "text": "Digital Signatures"
+      },
+      {
+        "href": "#/http-in-the-clear/1",
+        "text": "HTTP in the Clear"
+      },
+      {
+        "href": "#/certificates/1",
+        "text": "Certificates & Authorities"
+      },
+      {
+        "href": "#/tls-handshake/1",
+        "text": "The TLS 1.3 Handshake"
+      },
+      {
+        "href": "#/dns/1",
+        "text": "Forging the Internet’s Phone Book"
+      },
+      {
+        "href": "#/ssl-stripping/1",
+        "text": "SSL Stripping & HSTS"
+      },
+      {
+        "href": "#/how-wifi-works/1",
+        "text": "Radio Anyone Can Hear"
+      },
+      {
+        "href": "#/wep/1",
+        "text": "WEP: Broken by Design"
+      },
+      {
+        "href": "#/wpa2/1",
+        "text": "WPA2 & the 4-Way Handshake"
+      },
+      {
+        "href": "#/wifi-cracking/1",
+        "text": "Cracking Wi-Fi Passwords"
+      },
+      {
+        "href": "#/cafe-mitm/1",
+        "text": "The Café Attacker"
+      },
+      {
+        "href": "#/password-storage/1",
+        "text": "Storing & Cracking Passwords"
+      },
+      {
+        "href": "#/sessions-cookies/1",
+        "text": "Sessions & Cookies"
+      },
+      {
+        "href": "#/phishing-2fa/1",
+        "text": "Phishing & Two-Factor"
+      },
+      {
+        "href": "#/passkeys/1",
+        "text": "Passkeys"
+      },
+      {
+        "href": "#/oauth/1",
+        "text": "Log in with Google"
+      },
+      {
+        "href": "#/sql-injection/1",
+        "text": "SQL Injection"
+      },
+      {
+        "href": "#/xss/1",
+        "text": "Cross-Site Scripting"
+      },
+      {
+        "href": "#/memory-bugs/1",
+        "text": "Memory Bugs & Heartbleed"
+      },
+      {
+        "href": "#/zero-days/1",
+        "text": "Zero-Days & Spyware"
+      },
+      {
+        "href": "#/supply-chain/1",
+        "text": "Supply-Chain Attacks"
+      },
+      {
+        "href": "#/card-payment/1",
+        "text": "Anatomy of a Card Payment"
+      },
+      {
+        "href": "#/stripe-to-chip/1",
+        "text": "From Stripe to Chip"
+      },
+      {
+        "href": "#/contactless/1",
+        "text": "Tap to Pay & Wallets"
+      },
+      {
+        "href": "#/online-payments/1",
+        "text": "Paying Online"
+      },
+      {
+        "href": "#/bank-heists/1",
+        "text": "Bank Heists"
+      },
+      {
+        "href": "#/double-spend/1",
+        "text": "Money Without a Bank"
+      },
+      {
+        "href": "#/blockchain/1",
+        "text": "Blocks & Proof of Work"
+      },
+      {
+        "href": "#/bitcoin-keys/1",
+        "text": "Keys, Wallets & Seed Phrases"
+      },
+      {
+        "href": "#/bitcoin-transaction/1",
+        "text": "Anatomy of a Bitcoin Transaction"
+      },
+      {
+        "href": "#/smart-contracts/1",
+        "text": "Smart Contracts & DeFi Hacks"
+      },
+      {
+        "href": "#/breaking-bitcoin/1",
+        "text": "What Could Break Bitcoin"
+      },
+      {
+        "href": "#/crypto-heists/1",
+        "text": "Crypto Heists"
+      },
+      {
+        "href": "#/bgp/1",
+        "text": "Hijacking the Internet’s Map"
+      },
+      {
+        "href": "#/cables-satellites/1",
+        "text": "Cables, Satellites & GPS"
+      },
+      {
+        "href": "#/telecom/1",
+        "text": "Phone Networks & SS7"
+      },
+      {
+        "href": "#/power-grid/1",
+        "text": "Turning Off the Lights"
+      },
+      {
+        "href": "#/stuxnet/1",
+        "text": "Stuxnet"
+      },
+      {
+        "href": "#/ransomware/1",
+        "text": "Ransomware Meets the Real World"
+      },
+      {
+        "href": "#/one-bad-update/1",
+        "text": "One Bad Update"
+      },
+      {
+        "href": "#/ai-vs-encryption/1",
+        "text": "Can AI Break Encryption?"
+      },
+      {
+        "href": "#/ai-bug-hunters/1",
+        "text": "AI Bug Hunters"
+      },
+      {
+        "href": "#/deepfakes/1",
+        "text": "Deepfakes & AI Phishing"
+      },
+      {
+        "href": "#/prompt-injection/1",
+        "text": "Prompt Injection"
+      }
+    ],
+    "headerControls": [
+      {
+        "tag": "BUTTON",
+        "text": "",
+        "aria": "Open the course menu",
+        "href": null
+      },
+      {
+        "tag": "A",
+        "text": "Well-Kept Secrets",
+        "aria": "Well-Kept Secrets — home",
+        "href": "#/"
+      },
+      {
+        "tag": "BUTTON",
+        "text": "Learn",
+        "aria": null,
+        "href": null
+      },
+      {
+        "tag": "BUTTON",
+        "text": "Challenges",
+        "aria": null,
+        "href": null
+      },
+      {
+        "tag": "BUTTON",
+        "text": "Sandbox",
+        "aria": null,
+        "href": null
+      },
+      {
+        "tag": "BUTTON",
+        "text": "Case Files",
+        "aria": null,
+        "href": null
+      },
+      {
+        "tag": "BUTTON",
+        "text": "Search lessons & concepts… Ctrl K",
+        "aria": "Search the course",
+        "href": null
+      },
+      {
+        "tag": "BUTTON",
+        "text": "EN",
+        "aria": "Language: English",
+        "href": null
+      },
+      {
+        "tag": "BUTTON",
+        "text": "EnglishEnglish",
+        "aria": null,
+        "href": null
+      },
+      {
+        "tag": "BUTTON",
+        "text": "ES EspañolSpanish",
+        "aria": null,
+        "href": null
+      },
+      {
+        "tag": "BUTTON",
+        "text": "PT PortuguêsPortuguese",
+        "aria": null,
+        "href": null
+      },
+      {
+        "tag": "BUTTON",
+        "text": "FR FrançaisFrench",
+        "aria": null,
+        "href": null
+      },
+      {
+        "tag": "BUTTON",
+        "text": "IT ItalianoItalian",
+        "aria": null,
+        "href": null
+      },
+      {
+        "tag": "BUTTON",
+        "text": "DE DeutschGerman",
+        "aria": null,
+        "href": null
+      },
+      {
+        "tag": "BUTTON",
+        "text": "NL NederlandsDutch",
+        "aria": null,
+        "href": null
+      },
+      {
+        "tag": "BUTTON",
+        "text": "PL PolskiPolish",
+        "aria": null,
+        "href": null
+      },
+      {
+        "tag": "BUTTON",
+        "text": "TR TürkçeTurkish",
+        "aria": null,
+        "href": null
+      },
+      {
+        "tag": "BUTTON",
+        "text": "ID Bahasa IndonesiaIndonesian",
+        "aria": null,
+        "href": null
+      },
+      {
+        "tag": "BUTTON",
+        "text": "VI Tiếng ViệtVietnamese",
+        "aria": null,
+        "href": null
+      },
+      {
+        "tag": "BUTTON",
+        "text": "EL ΕλληνικάGreek",
+        "aria": null,
+        "href": null
+      },
+      {
+        "tag": "BUTTON",
+        "text": "UA УкраїнськаUkrainian",
+        "aria": null,
+        "href": null
+      },
+      {
+        "tag": "BUTTON",
+        "text": "RU РусскийRussian",
+        "aria": null,
+        "href": null
+      },
+      {
+        "tag": "BUTTON",
+        "text": "简 简体中文Chinese (Simplified)",
+        "aria": null,
+        "href": null
+      },
+      {
+        "tag": "BUTTON",
+        "text": "繁 繁體中文Chinese (Traditional)",
+        "aria": null,
+        "href": null
+      },
+      {
+        "tag": "BUTTON",
+        "text": "JA 日本語Japanese",
+        "aria": null,
+        "href": null
+      },
+      {
+        "tag": "BUTTON",
+        "text": "KO 한국어Korean",
+        "aria": null,
+        "href": null
+      },
+      {
+        "tag": "BUTTON",
+        "text": "HI हिन्दीHindi",
+        "aria": null,
+        "href": null
+      },
+      {
+        "tag": "BUTTON",
+        "text": "AR العربيةArabic",
+        "aria": null,
+        "href": null
+      },
+      {
+        "tag": "BUTTON",
+        "text": "HE עבריתHebrew",
+        "aria": null,
+        "href": null
+      },
+      {
+        "tag": "BUTTON",
+        "text": "",
+        "aria": "Switch to dark theme",
+        "href": null
+      },
+      {
+        "tag": "A",
+        "text": "designed by@DilumSanjaya",
+        "aria": null,
+        "href": "https://x.com/DilumSanjaya"
+      },
+      {
+        "tag": "BUTTON",
+        "text": "Learn",
+        "aria": null,
+        "href": null
+      },
+      {
+        "tag": "BUTTON",
+        "text": "Challenges",
+        "aria": null,
+        "href": null
+      },
+      {
+        "tag": "BUTTON",
+        "text": "Sandbox",
+        "aria": null,
+        "href": null
+      },
+      {
+        "tag": "BUTTON",
+        "text": "Case Files",
+        "aria": null,
+        "href": null
+      },
+      {
+        "tag": "BUTTON",
+        "text": "01. The Stakes 0/4",
+        "aria": null,
+        "href": null
+      },
+      {
+        "tag": "A",
+        "text": "What Runs on Cryptography",
+        "aria": null,
+        "href": "#/what-runs-on-crypto/1"
+      },
+      {
+        "tag": "A",
+        "text": "Who’s on the Wire",
+        "aria": null,
+        "href": "#/who-is-on-the-wire/1"
+      },
+      {
+        "tag": "A",
+        "text": "What “Secure” Means",
+        "aria": null,
+        "href": "#/security-goals/1"
+      },
+      {
+        "tag": "A",
+        "text": "The Math the World Bets On",
+        "aria": null,
+        "href": "#/hard-problems/1"
+      },
+      {
+        "tag": "BUTTON",
+        "text": "02. Secret Codes 0/6",
+        "aria": null,
+        "href": null
+      },
+      {
+        "tag": "A",
+        "text": "From Caesar to Enigma",
+        "aria": null,
+        "href": "#/caesar-to-enigma/1"
+      },
+      {
+        "tag": "A",
+        "text": "Keys & Brute Force",
+        "aria": null,
+        "href": "#/keys-brute-force/1"
+      },
+      {
+        "tag": "A",
+        "text": "The ECB Penguin",
+        "aria": null,
+        "href": "#/block-modes/1"
+      },
+      {
+        "tag": "A",
+        "text": "Hash Functions",
+        "aria": null,
+        "href": "#/hashing/1"
+      },
+      {
+        "tag": "A",
+        "text": "Tamper Seals",
+        "aria": null,
+        "href": "#/tamper-seals/1"
+      },
+      {
+        "tag": "A",
+        "text": "Randomness",
+        "aria": null,
+        "href": "#/randomness/1"
+      },
+      {
+        "tag": "BUTTON",
+        "text": "03. Public Keys 0/5",
+        "aria": null,
+        "href": null
+      },
+      {
+        "tag": "A",
+        "text": "Diffie–Hellman Key Exchange",
+        "aria": null,
+        "href": "#/key-exchange/1"
+      },
+      {
+        "tag": "A",
+        "text": "RSA Step by Step",
+        "aria": null,
+        "href": "#/rsa/1"
+      },
+      {
+        "tag": "A",
+        "text": "Why Factoring Is Hard",
+        "aria": null,
+        "href": "#/factoring/1"
+      },
+      {
+        "tag": "A",
+        "text": "Elliptic Curves",
+        "aria": null,
+        "href": "#/elliptic-curves/1"
+      },
+      {
+        "tag": "A",
+        "text": "Digital Signatures",
+        "aria": null,
+        "href": "#/signatures/1"
+      },
+      {
+        "tag": "BUTTON",
+        "text": "04. HTTPS & the Web 0/5",
+        "aria": null,
+        "href": null
+      },
+      {
+        "tag": "A",
+        "text": "HTTP in the Clear",
+        "aria": null,
+        "href": "#/http-in-the-clear/1"
+      },
+      {
+        "tag": "A",
+        "text": "Certificates & Authorities",
+        "aria": null,
+        "href": "#/certificates/1"
+      },
+      {
+        "tag": "A",
+        "text": "The TLS 1.3 Handshake",
+        "aria": null,
+        "href": "#/tls-handshake/1"
+      },
+      {
+        "tag": "A",
+        "text": "Forging the Internet’s Phone Book",
+        "aria": null,
+        "href": "#/dns/1"
+      },
+      {
+        "tag": "A",
+        "text": "SSL Stripping & HSTS",
+        "aria": null,
+        "href": "#/ssl-stripping/1"
+      },
+      {
+        "tag": "BUTTON",
+        "text": "05. Wi-Fi & the Café 0/5",
+        "aria": null,
+        "href": null
+      },
+      {
+        "tag": "A",
+        "text": "Radio Anyone Can Hear",
+        "aria": null,
+        "href": "#/how-wifi-works/1"
+      },
+      {
+        "tag": "A",
+        "text": "WEP: Broken by Design",
+        "aria": null,
+        "href": "#/wep/1"
+      },
+      {
+        "tag": "A",
+        "text": "WPA2 & the 4-Way Handshake",
+        "aria": null,
+        "href": "#/wpa2/1"
+      },
+      {
+        "tag": "A",
+        "text": "Cracking Wi-Fi Passwords",
+        "aria": null,
+        "href": "#/wifi-cracking/1"
+      },
+      {
+        "tag": "A",
+        "text": "The Café Attacker",
+        "aria": null,
+        "href": "#/cafe-mitm/1"
+      },
+      {
+        "tag": "BUTTON",
+        "text": "06. Logins & Identity 0/5",
+        "aria": null,
+        "href": null
+      },
+      {
+        "tag": "A",
+        "text": "Storing & Cracking Passwords",
+        "aria": null,
+        "href": "#/password-storage/1"
+      },
+      {
+        "tag": "A",
+        "text": "Sessions & Cookies",
+        "aria": null,
+        "href": "#/sessions-cookies/1"
+      },
+      {
+        "tag": "A",
+        "text": "Phishing & Two-Factor",
+        "aria": null,
+        "href": "#/phishing-2fa/1"
+      },
+      {
+        "tag": "A",
+        "text": "Passkeys",
+        "aria": null,
+        "href": "#/passkeys/1"
+      },
+      {
+        "tag": "A",
+        "text": "Log in with Google",
+        "aria": null,
+        "href": "#/oauth/1"
+      },
+      {
+        "tag": "BUTTON",
+        "text": "07. Breaking Software 0/5",
+        "aria": null,
+        "href": null
+      },
+      {
+        "tag": "A",
+        "text": "SQL Injection",
+        "aria": null,
+        "href": "#/sql-injection/1"
+      },
+      {
+        "tag": "A",
+        "text": "Cross-Site Scripting",
+        "aria": null,
+        "href": "#/xss/1"
+      },
+      {
+        "tag": "A",
+        "text": "Memory Bugs & Heartbleed",
+        "aria": null,
+        "href": "#/memory-bugs/1"
+      },
+      {
+        "tag": "A",
+        "text": "Zero-Days & Spyware",
+        "aria": null,
+        "href": "#/zero-days/1"
+      },
+      {
+        "tag": "A",
+        "text": "Supply-Chain Attacks",
+        "aria": null,
+        "href": "#/supply-chain/1"
+      },
+      {
+        "tag": "BUTTON",
+        "text": "08. Money 0/5",
+        "aria": null,
+        "href": null
+      },
+      {
+        "tag": "A",
+        "text": "Anatomy of a Card Payment",
+        "aria": null,
+        "href": "#/card-payment/1"
+      },
+      {
+        "tag": "A",
+        "text": "From Stripe to Chip",
+        "aria": null,
+        "href": "#/stripe-to-chip/1"
+      },
+      {
+        "tag": "A",
+        "text": "Tap to Pay & Wallets",
+        "aria": null,
+        "href": "#/contactless/1"
+      },
+      {
+        "tag": "A",
+        "text": "Paying Online",
+        "aria": null,
+        "href": "#/online-payments/1"
+      },
+      {
+        "tag": "A",
+        "text": "Bank Heists",
+        "aria": null,
+        "href": "#/bank-heists/1"
+      },
+      {
+        "tag": "BUTTON",
+        "text": "09. Cryptocurrency 0/7",
+        "aria": null,
+        "href": null
+      },
+      {
+        "tag": "A",
+        "text": "Money Without a Bank",
+        "aria": null,
+        "href": "#/double-spend/1"
+      },
+      {
+        "tag": "A",
+        "text": "Blocks & Proof of Work",
+        "aria": null,
+        "href": "#/blockchain/1"
+      },
+      {
+        "tag": "A",
+        "text": "Keys, Wallets & Seed Phrases",
+        "aria": null,
+        "href": "#/bitcoin-keys/1"
+      },
+      {
+        "tag": "A",
+        "text": "Anatomy of a Bitcoin Transaction",
+        "aria": null,
+        "href": "#/bitcoin-transaction/1"
+      },
+      {
+        "tag": "A",
+        "text": "Smart Contracts & DeFi Hacks",
+        "aria": null,
+        "href": "#/smart-contracts/1"
+      },
+      {
+        "tag": "A",
+        "text": "What Could Break Bitcoin",
+        "aria": null,
+        "href": "#/breaking-bitcoin/1"
+      },
+      {
+        "tag": "A",
+        "text": "Crypto Heists",
+        "aria": null,
+        "href": "#/crypto-heists/1"
+      },
+      {
+        "tag": "BUTTON",
+        "text": "10. Critical Infrastructure 0/7",
+        "aria": null,
+        "href": null
+      },
+      {
+        "tag": "A",
+        "text": "Hijacking the Internet’s Map",
+        "aria": null,
+        "href": "#/bgp/1"
+      },
+      {
+        "tag": "A",
+        "text": "Cables, Satellites & GPS",
+        "aria": null,
+        "href": "#/cables-satellites/1"
+      },
+      {
+        "tag": "A",
+        "text": "Phone Networks & SS7",
+        "aria": null,
+        "href": "#/telecom/1"
+      },
+      {
+        "tag": "A",
+        "text": "Turning Off the Lights",
+        "aria": null,
+        "href": "#/power-grid/1"
+      },
+      {
+        "tag": "A",
+        "text": "Stuxnet",
+        "aria": null,
+        "href": "#/stuxnet/1"
+      },
+      {
+        "tag": "A",
+        "text": "Ransomware Meets the Real World",
+        "aria": null,
+        "href": "#/ransomware/1"
+      },
+      {
+        "tag": "A",
+        "text": "One Bad Update",
+        "aria": null,
+        "href": "#/one-bad-update/1"
+      },
+      {
+        "tag": "BUTTON",
+        "text": "11. The AI Age 0/7",
+        "aria": null,
+        "href": null
+      },
+      {
+        "tag": "A",
+        "text": "Can AI Break Encryption?",
+        "aria": null,
+        "href": "#/ai-vs-encryption/1"
+      },
+      {
+        "tag": "A",
+        "text": "AI Bug Hunters",
+        "aria": null,
+        "href": "#/ai-bug-hunters/1"
+      },
+      {
+        "tag": "A",
+        "text": "Deepfakes & AI Phishing",
+        "aria": null,
+        "href": "#/deepfakes/1"
+      },
+      {
+        "tag": "A",
+        "text": "Prompt Injection",
+        "aria": null,
+        "href": "#/prompt-injection/1"
+      },
+      {
+        "tag": "A",
+        "text": "AI Agents With Keys",
+        "aria": null,
+        "href": "#/ai-agents/1"
+      },
+      {
+        "tag": "A",
+        "text": "Poisoned Models & Data",
+        "aria": null,
+        "href": "#/poisoned-models/1"
+      },
+      {
+        "tag": "A",
+        "text": "Guarding the Models",
+        "aria": null,
+        "href": "#/guarding-models/1"
+      },
+      {
+        "tag": "BUTTON",
+        "text": "12. Quantum Computers 0/9",
+        "aria": null,
+        "href": null
+      },
+      {
+        "tag": "A",
+        "text": "Bits & Qubits",
+        "aria": null,
+        "href": "#/qubits/1"
+      },
+      {
+        "tag": "A",
+        "text": "Interference",
+        "aria": null,
+        "href": "#/interference/1"
+      },
+      {
+        "tag": "A",
+        "text": "Shor’s Algorithm",
+        "aria": null,
+        "href": "#/shor/1"
+      },
+      {
+        "tag": "A",
+        "text": "Grover’s Algorithm",
+        "aria": null,
+        "href": "#/grover/1"
+      },
+      {
+        "tag": "A",
+        "text": "Noise & Error Correction",
+        "aria": null,
+        "href": "#/error-correction/1"
+      },
+      {
+        "tag": "A",
+        "text": "How Big a Machine Breaks RSA?",
+        "aria": null,
+        "href": "#/breaking-rsa-2048/1"
+      },
+      {
+        "tag": "A",
+        "text": "Headlines vs Reality",
+        "aria": null,
+        "href": "#/quantum-headlines/1"
+      },
+      {
+        "tag": "A",
+        "text": "Harvest Now, Decrypt Later",
+        "aria": null,
+        "href": "#/harvest-now/1"
+      },
+      {
+        "tag": "A",
+        "text": "Bitcoin vs Quantum",
+        "aria": null,
+        "href": "#/bitcoin-vs-quantum/1"
+      },
+      {
+        "tag": "BUTTON",
+        "text": "13. Post-Quantum 0/6",
+        "aria": null,
+        "href": null
+      },
+      {
+        "tag": "A",
+        "text": "Lattices",
+        "aria": null,
+        "href": "#/lattices/1"
+      },
+      {
+        "tag": "A",
+        "text": "ML-KEM Step by Step",
+        "aria": null,
+        "href": "#/ml-kem/1"
+      },
+      {
+        "tag": "A",
+        "text": "X25519MLKEM768: Post-Quantum TLS",
+        "aria": null,
+        "href": "#/pq-tls/1"
+      },
+      {
+        "tag": "A",
+        "text": "Post-Quantum Signatures",
+        "aria": null,
+        "href": "#/pq-signatures/1"
+      },
+      {
+        "tag": "A",
+        "text": "Post-Quantum Chat & SSH",
+        "aria": null,
+        "href": "#/pq-messaging/1"
+      },
+      {
+        "tag": "A",
+        "text": "The Great Migration",
+        "aria": null,
+        "href": "#/pq-migration/1"
+      },
+      {
+        "tag": "BUTTON",
+        "text": "14. Whole Systems 0/4",
+        "aria": null,
+        "href": null
+      },
+      {
+        "tag": "A",
+        "text": "End-to-End Encryption",
+        "aria": null,
+        "href": "#/e2e-encryption/1"
+      },
+      {
+        "tag": "A",
+        "text": "VPNs & Tor",
+        "aria": null,
+        "href": "#/vpn-tor/1"
+      },
+      {
+        "tag": "A",
+        "text": "Anatomy of a Breach",
+        "aria": null,
+        "href": "#/anatomy-of-a-breach/1"
+      },
+      {
+        "tag": "A",
+        "text": "What Would Break the World?",
+        "aria": null,
+        "href": "#/what-breaks-the-world/1"
+      }
+    ],
+    "buttons": [
+      {
+        "text": "",
+        "aria": "Open the course menu"
+      },
+      {
+        "text": "Learn",
+        "aria": null
+      },
+      {
+        "text": "Challenges",
+        "aria": null
+      },
+      {
+        "text": "Sandbox",
+        "aria": null
+      },
+      {
+        "text": "Case Files",
+        "aria": null
+      },
+      {
+        "text": "Search lessons & concepts… Ctrl K",
+        "aria": "Search the course"
+      },
+      {
+        "text": "EN",
+        "aria": "Language: English"
+      },
+      {
+        "text": "EnglishEnglish",
+        "aria": null
+      },
+      {
+        "text": "ES EspañolSpanish",
+        "aria": null
+      },
+      {
+        "text": "PT PortuguêsPortuguese",
+        "aria": null
+      },
+      {
+        "text": "FR FrançaisFrench",
+        "aria": null
+      },
+      {
+        "text": "IT ItalianoItalian",
+        "aria": null
+      },
+      {
+        "text": "DE DeutschGerman",
+        "aria": null
+      },
+      {
+        "text": "NL NederlandsDutch",
+        "aria": null
+      },
+      {
+        "text": "PL PolskiPolish",
+        "aria": null
+      },
+      {
+        "text": "TR TürkçeTurkish",
+        "aria": null
+      },
+      {
+        "text": "ID Bahasa IndonesiaIndonesian",
+        "aria": null
+      },
+      {
+        "text": "VI Tiếng ViệtVietnamese",
+        "aria": null
+      },
+      {
+        "text": "EL ΕλληνικάGreek",
+        "aria": null
+      },
+      {
+        "text": "UA УкраїнськаUkrainian",
+        "aria": null
+      },
+      {
+        "text": "RU РусскийRussian",
+        "aria": null
+      },
+      {
+        "text": "简 简体中文Chinese (Simplified)",
+        "aria": null
+      },
+      {
+        "text": "繁 繁體中文Chinese (Traditional)",
+        "aria": null
+      },
+      {
+        "text": "JA 日本語Japanese",
+        "aria": null
+      },
+      {
+        "text": "KO 한국어Korean",
+        "aria": null
+      },
+      {
+        "text": "HI हिन्दीHindi",
+        "aria": null
+      },
+      {
+        "text": "AR العربيةArabic",
+        "aria": null
+      },
+      {
+        "text": "HE עבריתHebrew",
+        "aria": null
+      },
+      {
+        "text": "",
+        "aria": "Switch to dark theme"
+      },
+      {
+        "text": "Learn",
+        "aria": null
+      },
+      {
+        "text": "Challenges",
+        "aria": null
+      },
+      {
+        "text": "Sandbox",
+        "aria": null
+      },
+      {
+        "text": "Case Files",
+        "aria": null
+      },
+      {
+        "text": "",
+        "aria": "Close the course menu"
+      },
+      {
+        "text": "01. The Stakes 0/4",
+        "aria": null
+      },
+      {
+        "text": "02. Secret Codes 0/6",
+        "aria": null
+      },
+      {
+        "text": "03. Public Keys 0/5",
+        "aria": null
+      },
+      {
+        "text": "04. HTTPS & the Web 0/5",
+        "aria": null
+      },
+      {
+        "text": "05. Wi-Fi & the Café 0/5",
+        "aria": null
+      },
+      {
+        "text": "06. Logins & Identity 0/5",
+        "aria": null
+      }
+    ]
+  },
+  "steps_walked_count": 12,
+  "keyboard": {
+    "arrow_right_worked": true,
+    "arrow_left_worked": true,
+    "tab_focus_sample": [
+      {
+        "tag": "A",
+        "text": "Well-Kept Secrets",
+        "aria": "Well-Kept Secrets — home"
+      },
+      {
+        "tag": "BUTTON",
+        "text": "Learn",
+        "aria": null
+      },
+      {
+        "tag": "BUTTON",
+        "text": "Challenges",
+        "aria": null
+      },
+      {
+        "tag": "BUTTON",
+        "text": "Sandbox",
+        "aria": null
+      },
+      {
+        "tag": "BUTTON",
+        "text": "Case Files",
+        "aria": null
+      },
+      {
+        "tag": "BUTTON",
+        "text": "Search lessons & concepts…\n        Ctrl ",
+        "aria": "Search the course"
+      }
+    ]
+  },
+  "steps": [
+    {
+      "step_index": 1
+    },
+    {
+      "step_index": 2,
+      "trigger": "ArrowRight",
+      "hash": "#/security-goals/2",
+      "title": "What “Secure” Means · Well-Kept Secrets",
+      "step_counter_match": "0/4",
+      "headings": [
+        "What “Secure” Means",
+        "1. Secrecy: Eve reads it"
+      ],
+      "changed_panel_label_seen": "WEP: Broken by Design",
+      "body_text_chars": 3487,
+      "has_adversary_terms": true,
+      "svg_count": 169,
+      "main_svg": {
+        "viewBox": "-115.69 -272.74 619.67 342.71",
+        "elements": 249,
+        "paths": 53,
+        "texts": 6,
+        "groups": 52,
+        "animated_nodes": 4,
+        "red_or_alert_strokes": 4
+      },
+      "canvas_count": 0,
+      "active_animations": [
+        {
+          "kind": "CSSTransition",
+          "playState": "running",
+          "duration": 700,
+          "easing": "cubic-bezier(0.65, 0, 0.35, 1)",
+          "iterations": 1,
+          "target": "SPAN"
+        },
+        {
+          "kind": "CSSAnimation",
+          "playState": "running",
+          "duration": 1500,
+          "easing": "linear",
+          "iterations": 1,
+          "target": "DIV"
+        },
+        {
+          "kind": "CSSAnimation",
+          "playState": "running",
+          "duration": 360,
+          "easing": "linear",
+          "iterations": 1,
+          "target": "SPAN"
+        },
+        {
+          "kind": "CSSAnimation",
+          "playState": "running",
+          "duration": 360,
+          "easing": "linear",
+          "iterations": 1,
+          "target": "H2"
+        },
+        {
+          "kind": "CSSAnimation",
+          "playState": "running",
+          "duration": 360,
+          "easing": "linear",
+          "iterations": 1,
+          "target": "DIV"
+        }
+      ],
+      "css_transition_samples": [
+        {
+          "tag": "BUTTON",
+          "cls": "search",
+          "td": "0.15s, 0.15s",
+          "tp": "background, border-color",
+          "te": "ease, ease",
+          "an": "none",
+          "ad": "0s"
+        },
+        {
+          "tag": "BUTTON",
+          "cls": "lang__btn",
+          "td": "0.15s, 0.15s",
+          "tp": "background, border-color",
+          "te": "ease, ease",
+          "an": "none",
+          "ad": "0s"
+        },
+        {
+          "tag": "BUTTON",
+          "cls": "theme-btn",
+          "td": "0.15s, 0.15s",
+          "tp": "background, border-color",
+          "te": "ease, ease",
+          "an": "none",
+          "ad": "0s"
+        }
+      ],
+      "aria_roles": [
+        "menu",
+        "menuitemradio",
+        "img",
+        "status",
+        "dialog",
+        "combobox",
+        "listbox"
+      ],
+      "progress_bars": [],
+      "buttons": [
+        {
+          "text": "",
+          "aria": "Open the course menu",
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "Learn",
+          "aria": null,
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "Challenges",
+          "aria": null,
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "Sandbox",
+          "aria": null,
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "Case Files",
+          "aria": null,
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "Search lessons & concepts… Ctrl K",
+          "aria": "Search the course",
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "EN",
+          "aria": "Language: English",
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "EnglishEnglish",
+          "aria": null,
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "ES EspañolSpanish",
+          "aria": null,
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "PT PortuguêsPortuguese",
+          "aria": null,
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "FR FrançaisFrench",
+          "aria": null,
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "IT ItalianoItalian",
+          "aria": null,
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "DE DeutschGerman",
+          "aria": null,
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "NL NederlandsDutch",
+          "aria": null,
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "PL PolskiPolish",
+          "aria": null,
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "TR TürkçeTurkish",
+          "aria": null,
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "ID Bahasa IndonesiaIndonesian",
+          "aria": null,
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "VI Tiếng ViệtVietnamese",
+          "aria": null,
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "EL ΕλληνικάGreek",
+          "aria": null,
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "UA УкраїнськаUkrainian",
+          "aria": null,
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "RU РусскийRussian",
+          "aria": null,
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "简 简体中文Chinese (Simplified)",
+          "aria": null,
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "繁 繁體中文Chinese (Traditional)",
+          "aria": null,
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "JA 日本語Japanese",
+          "aria": null,
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "KO 한국어Korean",
+          "aria": null,
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "HI हिन्दीHindi",
+          "aria": null,
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "AR العربيةArabic",
+          "aria": null,
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "HE עבריתHebrew",
+          "aria": null,
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "",
+          "aria": "Switch to dark theme",
+          "title": "Dark theme",
+          "disabled": false
+        },
+        {
+          "text": "Learn",
+          "aria": null,
+          "title": null,
+          "disabled": false
+        }
+      ],
+      "local_storage_keys": [
+        {
+          "key": "wks:recent",
+          "length": 168
+        },
+        {
+          "key": "wks:last",
+          "length": 38
+        }
+      ]
+    },
+    {
+      "step_index": 3,
+      "mid_transition_animations": [
+        {
+          "kind": "CSSTransition",
+          "playState": "running",
+          "duration": 400,
+          "easing": "ease",
+          "target": "DIV"
+        },
+        {
+          "kind": "CSSTransition",
+          "playState": "running",
+          "duration": 400,
+          "easing": "ease",
+          "target": "SPAN"
+        },
+        {
+          "kind": "CSSTransition",
+          "playState": "running",
+          "duration": 400,
+          "easing": "ease",
+          "target": "DIV"
+        },
+        {
+          "kind": "CSSTransition",
+          "playState": "running",
+          "duration": 400,
+          "easing": "ease",
+          "target": "SPAN"
+        },
+        {
+          "kind": "CSSTransition",
+          "playState": "running",
+          "duration": 700,
+          "easing": "cubic-bezier(0.65, 0, 0.35, 1)",
+          "target": "SPAN"
+        },
+        {
+          "kind": "CSSTransition",
+          "playState": "running",
+          "duration": 300,
+          "easing": "ease",
+          "target": "SPAN"
+        },
+        {
+          "kind": "CSSTransition",
+          "playState": "running",
+          "duration": 300,
+          "easing": "ease",
+          "target": "SPAN"
+        },
+        {
+          "kind": "CSSTransition",
+          "playState": "running",
+          "duration": 300,
+          "easing": "ease",
+          "target": "SPAN"
+        },
+        {
+          "kind": "CSSTransition",
+          "playState": "running",
+          "duration": 300,
+          "easing": "ease",
+          "target": "SPAN"
+        },
+        {
+          "kind": "CSSAnimation",
+          "playState": "running",
+          "duration": 1500,
+          "easing": "linear",
+          "target": "DIV"
+        },
+        {
+          "kind": "CSSAnimation",
+          "playState": "running",
+          "duration": 420,
+          "easing": "linear",
+          "target": "SPAN"
+        },
+        {
+          "kind": "CSSAnimation",
+          "playState": "running",
+          "duration": 1500,
+          "easing": "linear",
+          "target": "DIV"
+        },
+        {
+          "kind": "CSSAnimation",
+          "playState": "running",
+          "duration": 420,
+          "easing": "linear",
+          "target": "SPAN"
+        },
+        {
+          "kind": "CSSAnimation",
+          "playState": "running",
+          "duration": 360,
+          "easing": "linear",
+          "target": "SPAN"
+        },
+        {
+          "kind": "CSSAnimation",
+          "playState": "running",
+          "duration": 360,
+          "easing": "linear",
+          "target": "H2"
+        },
+        {
+          "kind": "CSSAnimation",
+          "playState": "running",
+          "duration": 360,
+          "easing": "linear",
+          "target": "DIV"
+        },
+        {
+          "kind": "CSSAnimation",
+          "playState": "running",
+          "duration": 360,
+          "easing": "linear",
+          "target": "DIV"
+        },
+        {
+          "kind": "CSSAnimation",
+          "playState": "running",
+          "duration": 150,
+          "easing": "linear",
+          "target": "DIV"
+        }
+      ],
+      "hash": "#/security-goals/3",
+      "title": "What “Secure” Means · Well-Kept Secrets",
+      "step_counter_match": "0/4",
+      "headings": [
+        "What “Secure” Means",
+        "Fix: encrypt it"
+      ],
+      "changed_panel_label_seen": "WEP: Broken by Design",
+      "body_text_chars": 3551,
+      "has_adversary_terms": true,
+      "svg_count": 170,
+      "main_svg": {
+        "viewBox": "-118.92 -276.45 622 344",
+        "elements": 276,
+        "paths": 63,
+        "texts": 10,
+        "groups": 60,
+        "animated_nodes": 5,
+        "red_or_alert_strokes": 5
+      },
+      "canvas_count": 0,
+      "active_animations": [
+        {
+          "kind": "CSSTransition",
+          "playState": "running",
+          "duration": 700,
+          "easing": "cubic-bezier(0.65, 0, 0.35, 1)",
+          "iterations": 1,
+          "target": "SPAN"
+        },
+        {
+          "kind": "CSSAnimation",
+          "playState": "running",
+          "duration": 1500,
+          "easing": "linear",
+          "iterations": 1,
+          "target": "DIV"
+        },
+        {
+          "kind": "CSSAnimation",
+          "playState": "running",
+          "duration": 1500,
+          "easing": "linear",
+          "iterations": 1,
+          "target": "DIV"
+        },
+        {
+          "kind": "CSSAnimation",
+          "playState": "finished",
+          "duration": 360,
+          "easing": "linear",
+          "iterations": 1,
+          "target": "SPAN"
+        },
+        {
+          "kind": "CSSAnimation",
+          "playState": "finished",
+          "duration": 360,
+          "easing": "linear",
+          "iterations": 1,
+          "target": "H2"
+        },
+        {
+          "kind": "CSSAnimation",
+          "playState": "finished",
+          "duration": 360,
+          "easing": "linear",
+          "iterations": 1,
+          "target": "DIV"
+        },
+        {
+          "kind": "CSSAnimation",
+          "playState": "running",
+          "duration": 360,
+          "easing": "linear",
+          "iterations": 1,
+          "target": "DIV"
+        }
+      ],
+      "css_transition_samples": [
+        {
+          "tag": "BUTTON",
+          "cls": "search",
+          "td": "0.15s, 0.15s",
+          "tp": "background, border-color",
+          "te": "ease, ease",
+          "an": "none",
+          "ad": "0s"
+        },
+        {
+          "tag": "BUTTON",
+          "cls": "lang__btn",
+          "td": "0.15s, 0.15s",
+          "tp": "background, border-color",
+          "te": "ease, ease",
+          "an": "none",
+          "ad": "0s"
+        },
+        {
+          "tag": "BUTTON",
+          "cls": "theme-btn",
+          "td": "0.15s, 0.15s",
+          "tp": "background, border-color",
+          "te": "ease, ease",
+          "an": "none",
+          "ad": "0s"
+        }
+      ],
+      "aria_roles": [
+        "menu",
+        "menuitemradio",
+        "img",
+        "status",
+        "dialog",
+        "combobox",
+        "listbox"
+      ],
+      "progress_bars": [],
+      "buttons": [
+        {
+          "text": "",
+          "aria": "Open the course menu",
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "Learn",
+          "aria": null,
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "Challenges",
+          "aria": null,
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "Sandbox",
+          "aria": null,
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "Case Files",
+          "aria": null,
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "Search lessons & concepts… Ctrl K",
+          "aria": "Search the course",
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "EN",
+          "aria": "Language: English",
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "EnglishEnglish",
+          "aria": null,
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "ES EspañolSpanish",
+          "aria": null,
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "PT PortuguêsPortuguese",
+          "aria": null,
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "FR FrançaisFrench",
+          "aria": null,
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "IT ItalianoItalian",
+          "aria": null,
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "DE DeutschGerman",
+          "aria": null,
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "NL NederlandsDutch",
+          "aria": null,
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "PL PolskiPolish",
+          "aria": null,
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "TR TürkçeTurkish",
+          "aria": null,
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "ID Bahasa IndonesiaIndonesian",
+          "aria": null,
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "VI Tiếng ViệtVietnamese",
+          "aria": null,
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "EL ΕλληνικάGreek",
+          "aria": null,
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "UA УкраїнськаUkrainian",
+          "aria": null,
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "RU РусскийRussian",
+          "aria": null,
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "简 简体中文Chinese (Simplified)",
+          "aria": null,
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "繁 繁體中文Chinese (Traditional)",
+          "aria": null,
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "JA 日本語Japanese",
+          "aria": null,
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "KO 한국어Korean",
+          "aria": null,
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "HI हिन्दीHindi",
+          "aria": null,
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "AR العربيةArabic",
+          "aria": null,
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "HE עבריתHebrew",
+          "aria": null,
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "",
+          "aria": "Switch to dark theme",
+          "title": "Dark theme",
+          "disabled": false
+        },
+        {
+          "text": "Learn",
+          "aria": null,
+          "title": null,
+          "disabled": false
+        }
+      ],
+      "local_storage_keys": [
+        {
+          "key": "wks:recent",
+          "length": 168
+        },
+        {
+          "key": "wks:last",
+          "length": 38
+        }
+      ]
+    },
+    {
+      "step_index": 4,
+      "mid_transition_animations": [
+        {
+          "kind": "CSSTransition",
+          "playState": "running",
+          "duration": 400,
+          "easing": "ease",
+          "target": "DIV"
+        },
+        {
+          "kind": "CSSTransition",
+          "playState": "running",
+          "duration": 400,
+          "easing": "ease",
+          "target": "DIV"
+        },
+        {
+          "kind": "CSSTransition",
+          "playState": "running",
+          "duration": 400,
+          "easing": "ease",
+          "target": "DIV"
+        },
+        {
+          "kind": "CSSTransition",
+          "playState": "running",
+          "duration": 400,
+          "easing": "ease",
+          "target": "SPAN"
+        },
+        {
+          "kind": "CSSTransition",
+          "playState": "running",
+          "duration": 250,
+          "easing": "ease",
+          "target": "g"
+        },
+        {
+          "kind": "CSSTransition",
+          "playState": "running",
+          "duration": 250,
+          "easing": "ease",
+          "target": "g"
+        },
+        {
+          "kind": "CSSTransition",
+          "playState": "running",
+          "duration": 700,
+          "easing": "cubic-bezier(0.65, 0, 0.35, 1)",
+          "target": "SPAN"
+        },
+        {
+          "kind": "CSSTransition",
+          "playState": "running",
+          "duration": 300,
+          "easing": "ease",
+          "target": "SPAN"
+        },
+        {
+          "kind": "CSSTransition",
+          "playState": "running",
+          "duration": 300,
+          "easing": "ease",
+          "target": "SPAN"
+        },
+        {
+          "kind": "CSSTransition",
+          "playState": "running",
+          "duration": 300,
+          "easing": "ease",
+          "target": "SPAN"
+        },
+        {
+          "kind": "CSSTransition",
+          "playState": "running",
+          "duration": 300,
+          "easing": "ease",
+          "target": "SPAN"
+        },
+        {
+          "kind": "CSSTransition",
+          "playState": "running",
+          "duration": 300,
+          "easing": "ease",
+          "target": "LI"
+        },
+        {
+          "kind": "CSSTransition",
+          "playState": "running",
+          "duration": 300,
+          "easing": "ease",
+          "target": "SPAN"
+        },
+        {
+          "kind": "CSSTransition",
+          "playState": "running",
+          "duration": 300,
+          "easing": "ease",
+          "target": "SPAN"
+        },
+        {
+          "kind": "CSSTransition",
+          "playState": "running",
+          "duration": 300,
+          "easing": "ease",
+          "target": "SPAN"
+        },
+        {
+          "kind": "CSSTransition",
+          "playState": "running",
+          "duration": 300,
+          "easing": "ease",
+          "target": "SPAN"
+        },
+        {
+          "kind": "CSSTransition",
+          "playState": "running",
+          "duration": 300,
+          "easing": "ease",
+          "target": "SPAN"
+        },
+        {
+          "kind": "CSSTransition",
+          "playState": "running",
+          "duration": 200,
+          "easing": "ease",
+          "target": "svg"
+        },
+        {
+          "kind": "CSSTransition",
+          "playState": "running",
+          "duration": 320,
+          "easing": "cubic-bezier(0.34, 1.56, 0.64, 1)",
+          "target": "svg"
+        },
+        {
+          "kind": "CSSAnimation",
+          "playState": "running",
+          "duration": 1500,
+          "easing": "linear",
+          "target": "DIV"
+        }
+      ],
+      "hash": "#/security-goals/4",
+      "title": "What “Secure” Means · Well-Kept Secrets",
+      "step_counter_match": "0/4",
+      "headings": [
+        "What “Secure” Means",
+        "2. Integrity: Mallory changes it"
+      ],
+      "changed_panel_label_seen": "WEP: Broken by Design",
+      "body_text_chars": 3767,
+      "has_adversary_terms": true,
+      "svg_count": 170,
+      "main_svg": {
+        "viewBox": "-118.92 -276.45 622 344",
+        "elements": 308,
+        "paths": 72,
+        "texts": 8,
+        "groups": 68,
+        "animated_nodes": 6,
+        "red_or_alert_strokes": 6
+      },
+      "canvas_count": 0,
+      "active_animations": [
+        {
+          "kind": "CSSAnimation",
+          "playState": "running",
+          "duration": 1500,
+          "easing": "linear",
+          "iterations": 1,
+          "target": "DIV"
+        },
+        {
+          "kind": "CSSAnimation",
+          "playState": "finished",
+          "duration": 360,
+          "easing": "linear",
+          "iterations": 1,
+          "target": "SPAN"
+        },
+        {
+          "kind": "CSSAnimation",
+          "playState": "finished",
+          "duration": 360,
+          "easing": "linear",
+          "iterations": 1,
+          "target": "H2"
+        },
+        {
+          "kind": "CSSAnimation",
+          "playState": "finished",
+          "duration": 360,
+          "easing": "linear",
+          "iterations": 1,
+          "target": "DIV"
+        },
+        {
+          "kind": "CSSAnimation",
+          "playState": "finished",
+          "duration": 360,
+          "easing": "linear",
+          "iterations": 1,
+          "target": "DIV"
+        },
+        {
+          "kind": "CSSAnimation",
+          "playState": "finished",
+          "duration": 360,
+          "easing": "linear",
+          "iterations": 1,
+          "target": "DIV"
+        }
+      ],
+      "css_transition_samples": [
+        {
+          "tag": "BUTTON",
+          "cls": "search",
+          "td": "0.15s, 0.15s",
+          "tp": "background, border-color",
+          "te": "ease, ease",
+          "an": "none",
+          "ad": "0s"
+        },
+        {
+          "tag": "BUTTON",
+          "cls": "lang__btn",
+          "td": "0.15s, 0.15s",
+          "tp": "background, border-color",
+          "te": "ease, ease",
+          "an": "none",
+          "ad": "0s"
+        },
+        {
+          "tag": "BUTTON",
+          "cls": "theme-btn",
+          "td": "0.15s, 0.15s",
+          "tp": "background, border-color",
+          "te": "ease, ease",
+          "an": "none",
+          "ad": "0s"
+        }
+      ],
+      "aria_roles": [
+        "menu",
+        "menuitemradio",
+        "img",
+        "status",
+        "dialog",
+        "combobox",
+        "listbox"
+      ],
+      "progress_bars": [],
+      "buttons": [
+        {
+          "text": "",
+          "aria": "Open the course menu",
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "Learn",
+          "aria": null,
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "Challenges",
+          "aria": null,
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "Sandbox",
+          "aria": null,
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "Case Files",
+          "aria": null,
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "Search lessons & concepts… Ctrl K",
+          "aria": "Search the course",
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "EN",
+          "aria": "Language: English",
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "EnglishEnglish",
+          "aria": null,
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "ES EspañolSpanish",
+          "aria": null,
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "PT PortuguêsPortuguese",
+          "aria": null,
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "FR FrançaisFrench",
+          "aria": null,
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "IT ItalianoItalian",
+          "aria": null,
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "DE DeutschGerman",
+          "aria": null,
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "NL NederlandsDutch",
+          "aria": null,
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "PL PolskiPolish",
+          "aria": null,
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "TR TürkçeTurkish",
+          "aria": null,
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "ID Bahasa IndonesiaIndonesian",
+          "aria": null,
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "VI Tiếng ViệtVietnamese",
+          "aria": null,
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "EL ΕλληνικάGreek",
+          "aria": null,
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "UA УкраїнськаUkrainian",
+          "aria": null,
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "RU РусскийRussian",
+          "aria": null,
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "简 简体中文Chinese (Simplified)",
+          "aria": null,
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "繁 繁體中文Chinese (Traditional)",
+          "aria": null,
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "JA 日本語Japanese",
+          "aria": null,
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "KO 한국어Korean",
+          "aria": null,
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "HI हिन्दीHindi",
+          "aria": null,
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "AR العربيةArabic",
+          "aria": null,
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "HE עבריתHebrew",
+          "aria": null,
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "",
+          "aria": "Switch to dark theme",
+          "title": "Dark theme",
+          "disabled": false
+        },
+        {
+          "text": "Learn",
+          "aria": null,
+          "title": null,
+          "disabled": false
+        }
+      ],
+      "local_storage_keys": [
+        {
+          "key": "wks:recent",
+          "length": 168
+        },
+        {
+          "key": "wks:last",
+          "length": 38
+        }
+      ]
+    },
+    {
+      "step_index": 5,
+      "mid_transition_animations": [
+        {
+          "kind": "CSSTransition",
+          "playState": "running",
+          "duration": 400,
+          "easing": "ease",
+          "target": "DIV"
+        },
+        {
+          "kind": "CSSTransition",
+          "playState": "running",
+          "duration": 400,
+          "easing": "ease",
+          "target": "SPAN"
+        },
+        {
+          "kind": "CSSTransition",
+          "playState": "running",
+          "duration": 250,
+          "easing": "ease",
+          "target": "g"
+        },
+        {
+          "kind": "CSSTransition",
+          "playState": "running",
+          "duration": 250,
+          "easing": "ease",
+          "target": "g"
+        },
+        {
+          "kind": "CSSTransition",
+          "playState": "running",
+          "duration": 700,
+          "easing": "cubic-bezier(0.65, 0, 0.35, 1)",
+          "target": "SPAN"
+        },
+        {
+          "kind": "CSSTransition",
+          "playState": "running",
+          "duration": 300,
+          "easing": "ease",
+          "target": "SPAN"
+        },
+        {
+          "kind": "CSSTransition",
+          "playState": "running",
+          "duration": 300,
+          "easing": "ease",
+          "target": "SPAN"
+        },
+        {
+          "kind": "CSSTransition",
+          "playState": "running",
+          "duration": 300,
+          "easing": "ease",
+          "target": "SPAN"
+        },
+        {
+          "kind": "CSSTransition",
+          "playState": "running",
+          "duration": 300,
+          "easing": "ease",
+          "target": "SPAN"
+        },
+        {
+          "kind": "CSSAnimation",
+          "playState": "running",
+          "duration": 1500,
+          "easing": "linear",
+          "target": "DIV"
+        },
+        {
+          "kind": "CSSAnimation",
+          "playState": "running",
+          "duration": 420,
+          "easing": "linear",
+          "target": "SPAN"
+        },
+        {
+          "kind": "CSSAnimation",
+          "playState": "running",
+          "duration": 1500,
+          "easing": "linear",
+          "target": "DIV"
+        },
+        {
+          "kind": "CSSAnimation",
+          "playState": "running",
+          "duration": 420,
+          "easing": "linear",
+          "target": "SPAN"
+        },
+        {
+          "kind": "CSSAnimation",
+          "playState": "running",
+          "duration": 1500,
+          "easing": "linear",
+          "target": "path"
+        },
+        {
+          "kind": "CSSAnimation",
+          "playState": "running",
+          "duration": 1500,
+          "easing": "linear",
+          "target": "path"
+        },
+        {
+          "kind": "CSSAnimation",
+          "playState": "running",
+          "duration": 1500,
+          "easing": "linear",
+          "target": "path"
+        },
+        {
+          "kind": "CSSAnimation",
+          "playState": "running",
+          "duration": 360,
+          "easing": "linear",
+          "target": "SPAN"
+        },
+        {
+          "kind": "CSSAnimation",
+          "playState": "running",
+          "duration": 360,
+          "easing": "linear",
+          "target": "H2"
+        },
+        {
+          "kind": "CSSAnimation",
+          "playState": "running",
+          "duration": 360,
+          "easing": "linear",
+          "target": "DIV"
+        },
+        {
+          "kind": "CSSAnimation",
+          "playState": "running",
+          "duration": 360,
+          "easing": "linear",
+          "target": "DIV"
+        }
+      ],
+      "hash": "#/security-goals/5",
+      "title": "What “Secure” Means · Well-Kept Secrets",
+      "step_counter_match": "0/4",
+      "headings": [
+        "What “Secure” Means",
+        "Fix: a tamper seal"
+      ],
+      "changed_panel_label_seen": "WEP: Broken by Design",
+      "body_text_chars": 3753,
+      "has_adversary_terms": true,
+      "svg_count": 170,
+      "main_svg": {
+        "viewBox": "-71.89 -257.9 601.94 332.9",
+        "elements": 324,
+        "paths": 77,
+        "texts": 12,
+        "groups": 74,
+        "animated_nodes": 6,
+        "red_or_alert_strokes": 7
+      },
+      "canvas_count": 0,
+      "active_animations": [
+        {
+          "kind": "CSSAnimation",
+          "playState": "running",
+          "duration": 1500,
+          "easing": "linear",
+          "iterations": 1,
+          "target": "DIV"
+        },
+        {
+          "kind": "CSSAnimation",
+          "playState": "running",
+          "duration": 1500,
+          "easing": "linear",
+          "iterations": 1,
+          "target": "DIV"
+        },
+        {
+          "kind": "CSSAnimation",
+          "playState": "finished",
+          "duration": 360,
+          "easing": "linear",
+          "iterations": 1,
+          "target": "SPAN"
+        },
+        {
+          "kind": "CSSAnimation",
+          "playState": "finished",
+          "duration": 360,
+          "easing": "linear",
+          "iterations": 1,
+          "target": "H2"
+        },
+        {
+          "kind": "CSSAnimation",
+          "playState": "finished",
+          "duration": 360,
+          "easing": "linear",
+          "iterations": 1,
+          "target": "DIV"
+        },
+        {
+          "kind": "CSSAnimation",
+          "playState": "finished",
+          "duration": 360,
+          "easing": "linear",
+          "iterations": 1,
+          "target": "DIV"
+        }
+      ],
+      "css_transition_samples": [
+        {
+          "tag": "BUTTON",
+          "cls": "search",
+          "td": "0.15s, 0.15s",
+          "tp": "background, border-color",
+          "te": "ease, ease",
+          "an": "none",
+          "ad": "0s"
+        },
+        {
+          "tag": "BUTTON",
+          "cls": "lang__btn",
+          "td": "0.15s, 0.15s",
+          "tp": "background, border-color",
+          "te": "ease, ease",
+          "an": "none",
+          "ad": "0s"
+        },
+        {
+          "tag": "BUTTON",
+          "cls": "theme-btn",
+          "td": "0.15s, 0.15s",
+          "tp": "background, border-color",
+          "te": "ease, ease",
+          "an": "none",
+          "ad": "0s"
+        }
+      ],
+      "aria_roles": [
+        "menu",
+        "menuitemradio",
+        "img",
+        "status",
+        "dialog",
+        "combobox",
+        "listbox"
+      ],
+      "progress_bars": [],
+      "buttons": [
+        {
+          "text": "",
+          "aria": "Open the course menu",
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "Learn",
+          "aria": null,
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "Challenges",
+          "aria": null,
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "Sandbox",
+          "aria": null,
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "Case Files",
+          "aria": null,
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "Search lessons & concepts… Ctrl K",
+          "aria": "Search the course",
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "EN",
+          "aria": "Language: English",
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "EnglishEnglish",
+          "aria": null,
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "ES EspañolSpanish",
+          "aria": null,
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "PT PortuguêsPortuguese",
+          "aria": null,
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "FR FrançaisFrench",
+          "aria": null,
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "IT ItalianoItalian",
+          "aria": null,
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "DE DeutschGerman",
+          "aria": null,
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "NL NederlandsDutch",
+          "aria": null,
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "PL PolskiPolish",
+          "aria": null,
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "TR TürkçeTurkish",
+          "aria": null,
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "ID Bahasa IndonesiaIndonesian",
+          "aria": null,
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "VI Tiếng ViệtVietnamese",
+          "aria": null,
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "EL ΕλληνικάGreek",
+          "aria": null,
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "UA УкраїнськаUkrainian",
+          "aria": null,
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "RU РусскийRussian",
+          "aria": null,
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "简 简体中文Chinese (Simplified)",
+          "aria": null,
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "繁 繁體中文Chinese (Traditional)",
+          "aria": null,
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "JA 日本語Japanese",
+          "aria": null,
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "KO 한국어Korean",
+          "aria": null,
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "HI हिन्दीHindi",
+          "aria": null,
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "AR العربيةArabic",
+          "aria": null,
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "HE עבריתHebrew",
+          "aria": null,
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "",
+          "aria": "Switch to dark theme",
+          "title": "Dark theme",
+          "disabled": false
+        },
+        {
+          "text": "Learn",
+          "aria": null,
+          "title": null,
+          "disabled": false
+        }
+      ],
+      "local_storage_keys": [
+        {
+          "key": "wks:recent",
+          "length": 168
+        },
+        {
+          "key": "wks:last",
+          "length": 38
+        }
+      ]
+    },
+    {
+      "step_index": 6,
+      "mid_transition_animations": [
+        {
+          "kind": "CSSTransition",
+          "playState": "running",
+          "duration": 400,
+          "easing": "ease",
+          "target": "DIV"
+        },
+        {
+          "kind": "CSSTransition",
+          "playState": "running",
+          "duration": 400,
+          "easing": "ease",
+          "target": "SPAN"
+        },
+        {
+          "kind": "CSSTransition",
+          "playState": "running",
+          "duration": 700,
+          "easing": "cubic-bezier(0.65, 0, 0.35, 1)",
+          "target": "SPAN"
+        },
+        {
+          "kind": "CSSTransition",
+          "playState": "running",
+          "duration": 300,
+          "easing": "ease",
+          "target": "SPAN"
+        },
+        {
+          "kind": "CSSTransition",
+          "playState": "running",
+          "duration": 300,
+          "easing": "ease",
+          "target": "SPAN"
+        },
+        {
+          "kind": "CSSTransition",
+          "playState": "running",
+          "duration": 300,
+          "easing": "ease",
+          "target": "SPAN"
+        },
+        {
+          "kind": "CSSTransition",
+          "playState": "running",
+          "duration": 300,
+          "easing": "ease",
+          "target": "SPAN"
+        },
+        {
+          "kind": "CSSTransition",
+          "playState": "running",
+          "duration": 300,
+          "easing": "ease",
+          "target": "LI"
+        },
+        {
+          "kind": "CSSTransition",
+          "playState": "running",
+          "duration": 300,
+          "easing": "ease",
+          "target": "SPAN"
+        },
+        {
+          "kind": "CSSTransition",
+          "playState": "running",
+          "duration": 300,
+          "easing": "ease",
+          "target": "SPAN"
+        },
+        {
+          "kind": "CSSTransition",
+          "playState": "running",
+          "duration": 300,
+          "easing": "ease",
+          "target": "SPAN"
+        },
+        {
+          "kind": "CSSTransition",
+          "playState": "running",
+          "duration": 300,
+          "easing": "ease",
+          "target": "SPAN"
+        },
+        {
+          "kind": "CSSTransition",
+          "playState": "running",
+          "duration": 300,
+          "easing": "ease",
+          "target": "SPAN"
+        },
+        {
+          "kind": "CSSTransition",
+          "playState": "running",
+          "duration": 200,
+          "easing": "ease",
+          "target": "svg"
+        },
+        {
+          "kind": "CSSTransition",
+          "playState": "running",
+          "duration": 320,
+          "easing": "cubic-bezier(0.34, 1.56, 0.64, 1)",
+          "target": "svg"
+        },
+        {
+          "kind": "CSSAnimation",
+          "playState": "running",
+          "duration": 1500,
+          "easing": "linear",
+          "target": "DIV"
+        },
+        {
+          "kind": "CSSAnimation",
+          "playState": "running",
+          "duration": 1500,
+          "easing": "linear",
+          "target": "DIV"
+        },
+        {
+          "kind": "CSSAnimation",
+          "playState": "running",
+          "duration": 420,
+          "easing": "linear",
+          "target": "SPAN"
+        },
+        {
+          "kind": "CSSAnimation",
+          "playState": "running",
+          "duration": 360,
+          "easing": "linear",
+          "target": "SPAN"
+        },
+        {
+          "kind": "CSSAnimation",
+          "playState": "running",
+          "duration": 360,
+          "easing": "linear",
+          "target": "H2"
+        }
+      ],
+      "hash": "#/security-goals/6",
+      "title": "What “Secure” Means · Well-Kept Secrets",
+      "step_counter_match": "0/4",
+      "headings": [
+        "What “Secure” Means",
+        "3. Authenticity: who is on the other end?"
+      ],
+      "changed_panel_label_seen": "WEP: Broken by Design",
+      "body_text_chars": 3684,
+      "has_adversary_terms": true,
+      "svg_count": 169,
+      "main_svg": {
+        "viewBox": "-136.24 -248.26 739.18 408.81",
+        "elements": 335,
+        "paths": 87,
+        "texts": 9,
+        "groups": 74,
+        "animated_nodes": 6,
+        "red_or_alert_strokes": 5
+      },
+      "canvas_count": 0,
+      "active_animations": [
+        {
+          "kind": "CSSTransition",
+          "playState": "running",
+          "duration": 700,
+          "easing": "cubic-bezier(0.65, 0, 0.35, 1)",
+          "iterations": 1,
+          "target": "SPAN"
+        },
+        {
+          "kind": "CSSAnimation",
+          "playState": "running",
+          "duration": 1500,
+          "easing": "linear",
+          "iterations": 1,
+          "target": "DIV"
+        },
+        {
+          "kind": "CSSAnimation",
+          "playState": "finished",
+          "duration": 360,
+          "easing": "linear",
+          "iterations": 1,
+          "target": "SPAN"
+        },
+        {
+          "kind": "CSSAnimation",
+          "playState": "finished",
+          "duration": 360,
+          "easing": "linear",
+          "iterations": 1,
+          "target": "H2"
+        },
+        {
+          "kind": "CSSAnimation",
+          "playState": "finished",
+          "duration": 360,
+          "easing": "linear",
+          "iterations": 1,
+          "target": "DIV"
+        },
+        {
+          "kind": "CSSAnimation",
+          "playState": "finished",
+          "duration": 360,
+          "easing": "linear",
+          "iterations": 1,
+          "target": "DIV"
+        }
+      ],
+      "css_transition_samples": [
+        {
+          "tag": "BUTTON",
+          "cls": "search",
+          "td": "0.15s, 0.15s",
+          "tp": "background, border-color",
+          "te": "ease, ease",
+          "an": "none",
+          "ad": "0s"
+        },
+        {
+          "tag": "BUTTON",
+          "cls": "lang__btn",
+          "td": "0.15s, 0.15s",
+          "tp": "background, border-color",
+          "te": "ease, ease",
+          "an": "none",
+          "ad": "0s"
+        },
+        {
+          "tag": "BUTTON",
+          "cls": "theme-btn",
+          "td": "0.15s, 0.15s",
+          "tp": "background, border-color",
+          "te": "ease, ease",
+          "an": "none",
+          "ad": "0s"
+        }
+      ],
+      "aria_roles": [
+        "menu",
+        "menuitemradio",
+        "img",
+        "status",
+        "dialog",
+        "combobox",
+        "listbox"
+      ],
+      "progress_bars": [],
+      "buttons": [
+        {
+          "text": "",
+          "aria": "Open the course menu",
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "Learn",
+          "aria": null,
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "Challenges",
+          "aria": null,
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "Sandbox",
+          "aria": null,
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "Case Files",
+          "aria": null,
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "Search lessons & concepts… Ctrl K",
+          "aria": "Search the course",
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "EN",
+          "aria": "Language: English",
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "EnglishEnglish",
+          "aria": null,
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "ES EspañolSpanish",
+          "aria": null,
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "PT PortuguêsPortuguese",
+          "aria": null,
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "FR FrançaisFrench",
+          "aria": null,
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "IT ItalianoItalian",
+          "aria": null,
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "DE DeutschGerman",
+          "aria": null,
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "NL NederlandsDutch",
+          "aria": null,
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "PL PolskiPolish",
+          "aria": null,
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "TR TürkçeTurkish",
+          "aria": null,
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "ID Bahasa IndonesiaIndonesian",
+          "aria": null,
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "VI Tiếng ViệtVietnamese",
+          "aria": null,
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "EL ΕλληνικάGreek",
+          "aria": null,
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "UA УкраїнськаUkrainian",
+          "aria": null,
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "RU РусскийRussian",
+          "aria": null,
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "简 简体中文Chinese (Simplified)",
+          "aria": null,
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "繁 繁體中文Chinese (Traditional)",
+          "aria": null,
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "JA 日本語Japanese",
+          "aria": null,
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "KO 한국어Korean",
+          "aria": null,
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "HI हिन्दीHindi",
+          "aria": null,
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "AR العربيةArabic",
+          "aria": null,
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "HE עבריתHebrew",
+          "aria": null,
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "",
+          "aria": "Switch to dark theme",
+          "title": "Dark theme",
+          "disabled": false
+        },
+        {
+          "text": "Learn",
+          "aria": null,
+          "title": null,
+          "disabled": false
+        }
+      ],
+      "local_storage_keys": [
+        {
+          "key": "wks:recent",
+          "length": 168
+        },
+        {
+          "key": "wks:last",
+          "length": 38
+        }
+      ]
+    },
+    {
+      "step_index": 7,
+      "mid_transition_animations": [
+        {
+          "kind": "CSSTransition",
+          "playState": "running",
+          "duration": 400,
+          "easing": "ease",
+          "target": "DIV"
+        },
+        {
+          "kind": "CSSTransition",
+          "playState": "running",
+          "duration": 400,
+          "easing": "ease",
+          "target": "SPAN"
+        },
+        {
+          "kind": "CSSTransition",
+          "playState": "running",
+          "duration": 700,
+          "easing": "cubic-bezier(0.65, 0, 0.35, 1)",
+          "target": "SPAN"
+        },
+        {
+          "kind": "CSSTransition",
+          "playState": "running",
+          "duration": 300,
+          "easing": "ease",
+          "target": "SPAN"
+        },
+        {
+          "kind": "CSSTransition",
+          "playState": "running",
+          "duration": 300,
+          "easing": "ease",
+          "target": "SPAN"
+        },
+        {
+          "kind": "CSSTransition",
+          "playState": "running",
+          "duration": 300,
+          "easing": "ease",
+          "target": "SPAN"
+        },
+        {
+          "kind": "CSSTransition",
+          "playState": "running",
+          "duration": 300,
+          "easing": "ease",
+          "target": "SPAN"
+        },
+        {
+          "kind": "CSSAnimation",
+          "playState": "running",
+          "duration": 1500,
+          "easing": "linear",
+          "target": "DIV"
+        },
+        {
+          "kind": "CSSAnimation",
+          "playState": "running",
+          "duration": 420,
+          "easing": "linear",
+          "target": "SPAN"
+        },
+        {
+          "kind": "CSSAnimation",
+          "playState": "running",
+          "duration": 1500,
+          "easing": "linear",
+          "target": "DIV"
+        },
+        {
+          "kind": "CSSAnimation",
+          "playState": "running",
+          "duration": 420,
+          "easing": "linear",
+          "target": "SPAN"
+        },
+        {
+          "kind": "CSSAnimation",
+          "playState": "running",
+          "duration": 360,
+          "easing": "linear",
+          "target": "SPAN"
+        },
+        {
+          "kind": "CSSAnimation",
+          "playState": "running",
+          "duration": 360,
+          "easing": "linear",
+          "target": "H2"
+        },
+        {
+          "kind": "CSSAnimation",
+          "playState": "running",
+          "duration": 360,
+          "easing": "linear",
+          "target": "DIV"
+        },
+        {
+          "kind": "CSSAnimation",
+          "playState": "running",
+          "duration": 360,
+          "easing": "linear",
+          "target": "DIV"
+        },
+        {
+          "kind": "CSSAnimation",
+          "playState": "running",
+          "duration": 150,
+          "easing": "linear",
+          "target": "DIV"
+        }
+      ],
+      "hash": "#/security-goals/7",
+      "title": "What “Secure” Means · Well-Kept Secrets",
+      "step_counter_match": "0/4",
+      "headings": [
+        "What “Secure” Means",
+        "Fix: proof, signed by someone trusted"
+      ],
+      "changed_panel_label_seen": "WEP: Broken by Design",
+      "body_text_chars": 3833,
+      "has_adversary_terms": true,
+      "svg_count": 170,
+      "main_svg": {
+        "viewBox": "-111.73 -313.95 809.54 447.72",
+        "elements": 367,
+        "paths": 93,
+        "texts": 13,
+        "groups": 87,
+        "animated_nodes": 8,
+        "red_or_alert_strokes": 9
+      },
+      "canvas_count": 0,
+      "active_animations": [
+        {
+          "kind": "CSSTransition",
+          "playState": "running",
+          "duration": 700,
+          "easing": "cubic-bezier(0.65, 0, 0.35, 1)",
+          "iterations": 1,
+          "target": "SPAN"
+        },
+        {
+          "kind": "CSSAnimation",
+          "playState": "running",
+          "duration": 1500,
+          "easing": "linear",
+          "iterations": 1,
+          "target": "DIV"
+        },
+        {
+          "kind": "CSSAnimation",
+          "playState": "running",
+          "duration": 1500,
+          "easing": "linear",
+          "iterations": 1,
+          "target": "DIV"
+        },
+        {
+          "kind": "CSSAnimation",
+          "playState": "finished",
+          "duration": 360,
+          "easing": "linear",
+          "iterations": 1,
+          "target": "SPAN"
+        },
+        {
+          "kind": "CSSAnimation",
+          "playState": "finished",
+          "duration": 360,
+          "easing": "linear",
+          "iterations": 1,
+          "target": "H2"
+        },
+        {
+          "kind": "CSSAnimation",
+          "playState": "finished",
+          "duration": 360,
+          "easing": "linear",
+          "iterations": 1,
+          "target": "DIV"
+        },
+        {
+          "kind": "CSSAnimation",
+          "playState": "finished",
+          "duration": 360,
+          "easing": "linear",
+          "iterations": 1,
+          "target": "DIV"
+        }
+      ],
+      "css_transition_samples": [
+        {
+          "tag": "BUTTON",
+          "cls": "search",
+          "td": "0.15s, 0.15s",
+          "tp": "background, border-color",
+          "te": "ease, ease",
+          "an": "none",
+          "ad": "0s"
+        },
+        {
+          "tag": "BUTTON",
+          "cls": "lang__btn",
+          "td": "0.15s, 0.15s",
+          "tp": "background, border-color",
+          "te": "ease, ease",
+          "an": "none",
+          "ad": "0s"
+        },
+        {
+          "tag": "BUTTON",
+          "cls": "theme-btn",
+          "td": "0.15s, 0.15s",
+          "tp": "background, border-color",
+          "te": "ease, ease",
+          "an": "none",
+          "ad": "0s"
+        }
+      ],
+      "aria_roles": [
+        "menu",
+        "menuitemradio",
+        "img",
+        "status",
+        "dialog",
+        "combobox",
+        "listbox"
+      ],
+      "progress_bars": [],
+      "buttons": [
+        {
+          "text": "",
+          "aria": "Open the course menu",
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "Learn",
+          "aria": null,
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "Challenges",
+          "aria": null,
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "Sandbox",
+          "aria": null,
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "Case Files",
+          "aria": null,
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "Search lessons & concepts… Ctrl K",
+          "aria": "Search the course",
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "EN",
+          "aria": "Language: English",
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "EnglishEnglish",
+          "aria": null,
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "ES EspañolSpanish",
+          "aria": null,
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "PT PortuguêsPortuguese",
+          "aria": null,
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "FR FrançaisFrench",
+          "aria": null,
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "IT ItalianoItalian",
+          "aria": null,
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "DE DeutschGerman",
+          "aria": null,
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "NL NederlandsDutch",
+          "aria": null,
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "PL PolskiPolish",
+          "aria": null,
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "TR TürkçeTurkish",
+          "aria": null,
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "ID Bahasa IndonesiaIndonesian",
+          "aria": null,
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "VI Tiếng ViệtVietnamese",
+          "aria": null,
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "EL ΕλληνικάGreek",
+          "aria": null,
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "UA УкраїнськаUkrainian",
+          "aria": null,
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "RU РусскийRussian",
+          "aria": null,
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "简 简体中文Chinese (Simplified)",
+          "aria": null,
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "繁 繁體中文Chinese (Traditional)",
+          "aria": null,
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "JA 日本語Japanese",
+          "aria": null,
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "KO 한국어Korean",
+          "aria": null,
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "HI हिन्दीHindi",
+          "aria": null,
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "AR العربيةArabic",
+          "aria": null,
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "HE עבריתHebrew",
+          "aria": null,
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "",
+          "aria": "Switch to dark theme",
+          "title": "Dark theme",
+          "disabled": false
+        },
+        {
+          "text": "Learn",
+          "aria": null,
+          "title": null,
+          "disabled": false
+        }
+      ],
+      "local_storage_keys": [
+        {
+          "key": "wks:recent",
+          "length": 168
+        },
+        {
+          "key": "wks:last",
+          "length": 38
+        }
+      ]
+    },
+    {
+      "step_index": 8,
+      "mid_transition_animations": [
+        {
+          "kind": "CSSTransition",
+          "playState": "running",
+          "duration": 400,
+          "easing": "ease",
+          "target": "DIV"
+        },
+        {
+          "kind": "CSSTransition",
+          "playState": "running",
+          "duration": 400,
+          "easing": "ease",
+          "target": "SPAN"
+        },
+        {
+          "kind": "CSSTransition",
+          "playState": "running",
+          "duration": 700,
+          "easing": "cubic-bezier(0.65, 0, 0.35, 1)",
+          "target": "SPAN"
+        },
+        {
+          "kind": "CSSTransition",
+          "playState": "running",
+          "duration": 300,
+          "easing": "ease",
+          "target": "SPAN"
+        },
+        {
+          "kind": "CSSTransition",
+          "playState": "running",
+          "duration": 300,
+          "easing": "ease",
+          "target": "SPAN"
+        },
+        {
+          "kind": "CSSTransition",
+          "playState": "running",
+          "duration": 300,
+          "easing": "ease",
+          "target": "SPAN"
+        },
+        {
+          "kind": "CSSTransition",
+          "playState": "running",
+          "duration": 300,
+          "easing": "ease",
+          "target": "SPAN"
+        },
+        {
+          "kind": "CSSTransition",
+          "playState": "running",
+          "duration": 300,
+          "easing": "ease",
+          "target": "LI"
+        },
+        {
+          "kind": "CSSTransition",
+          "playState": "running",
+          "duration": 300,
+          "easing": "ease",
+          "target": "SPAN"
+        },
+        {
+          "kind": "CSSTransition",
+          "playState": "running",
+          "duration": 300,
+          "easing": "ease",
+          "target": "SPAN"
+        },
+        {
+          "kind": "CSSTransition",
+          "playState": "running",
+          "duration": 300,
+          "easing": "ease",
+          "target": "SPAN"
+        },
+        {
+          "kind": "CSSTransition",
+          "playState": "running",
+          "duration": 300,
+          "easing": "ease",
+          "target": "SPAN"
+        },
+        {
+          "kind": "CSSTransition",
+          "playState": "running",
+          "duration": 300,
+          "easing": "ease",
+          "target": "SPAN"
+        },
+        {
+          "kind": "CSSTransition",
+          "playState": "running",
+          "duration": 200,
+          "easing": "ease",
+          "target": "svg"
+        },
+        {
+          "kind": "CSSTransition",
+          "playState": "running",
+          "duration": 320,
+          "easing": "cubic-bezier(0.34, 1.56, 0.64, 1)",
+          "target": "svg"
+        },
+        {
+          "kind": "CSSAnimation",
+          "playState": "running",
+          "duration": 1500,
+          "easing": "linear",
+          "target": "DIV"
+        },
+        {
+          "kind": "CSSAnimation",
+          "playState": "running",
+          "duration": 1500,
+          "easing": "linear",
+          "target": "DIV"
+        },
+        {
+          "kind": "CSSAnimation",
+          "playState": "running",
+          "duration": 420,
+          "easing": "linear",
+          "target": "SPAN"
+        },
+        {
+          "kind": "CSSAnimation",
+          "playState": "running",
+          "duration": 360,
+          "easing": "linear",
+          "target": "SPAN"
+        },
+        {
+          "kind": "CSSAnimation",
+          "playState": "running",
+          "duration": 360,
+          "easing": "linear",
+          "target": "H2"
+        }
+      ],
+      "hash": "#/security-goals/8",
+      "title": "What “Secure” Means · Well-Kept Secrets",
+      "step_counter_match": "0/4",
+      "headings": [
+        "What “Secure” Means",
+        "4. Freshness: the same message, again"
+      ],
+      "changed_panel_label_seen": "WEP: Broken by Design",
+      "body_text_chars": 3880,
+      "has_adversary_terms": true,
+      "svg_count": 170,
+      "main_svg": {
+        "viewBox": "-76.3 -253.49 585.97 324.07",
+        "elements": 312,
+        "paths": 73,
+        "texts": 8,
+        "groups": 70,
+        "animated_nodes": 8,
+        "red_or_alert_strokes": 6
+      },
+      "canvas_count": 0,
+      "active_animations": [
+        {
+          "kind": "CSSAnimation",
+          "playState": "running",
+          "duration": 1500,
+          "easing": "linear",
+          "iterations": 1,
+          "target": "DIV"
+        },
+        {
+          "kind": "CSSAnimation",
+          "playState": "finished",
+          "duration": 360,
+          "easing": "linear",
+          "iterations": 1,
+          "target": "SPAN"
+        },
+        {
+          "kind": "CSSAnimation",
+          "playState": "finished",
+          "duration": 360,
+          "easing": "linear",
+          "iterations": 1,
+          "target": "H2"
+        },
+        {
+          "kind": "CSSAnimation",
+          "playState": "finished",
+          "duration": 360,
+          "easing": "linear",
+          "iterations": 1,
+          "target": "DIV"
+        },
+        {
+          "kind": "CSSAnimation",
+          "playState": "finished",
+          "duration": 360,
+          "easing": "linear",
+          "iterations": 1,
+          "target": "DIV"
+        },
+        {
+          "kind": "CSSAnimation",
+          "playState": "finished",
+          "duration": 360,
+          "easing": "linear",
+          "iterations": 1,
+          "target": "DIV"
+        }
+      ],
+      "css_transition_samples": [
+        {
+          "tag": "BUTTON",
+          "cls": "search",
+          "td": "0.15s, 0.15s",
+          "tp": "background, border-color",
+          "te": "ease, ease",
+          "an": "none",
+          "ad": "0s"
+        },
+        {
+          "tag": "BUTTON",
+          "cls": "lang__btn",
+          "td": "0.15s, 0.15s",
+          "tp": "background, border-color",
+          "te": "ease, ease",
+          "an": "none",
+          "ad": "0s"
+        },
+        {
+          "tag": "BUTTON",
+          "cls": "theme-btn",
+          "td": "0.15s, 0.15s",
+          "tp": "background, border-color",
+          "te": "ease, ease",
+          "an": "none",
+          "ad": "0s"
+        }
+      ],
+      "aria_roles": [
+        "menu",
+        "menuitemradio",
+        "img",
+        "status",
+        "dialog",
+        "combobox",
+        "listbox"
+      ],
+      "progress_bars": [],
+      "buttons": [
+        {
+          "text": "",
+          "aria": "Open the course menu",
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "Learn",
+          "aria": null,
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "Challenges",
+          "aria": null,
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "Sandbox",
+          "aria": null,
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "Case Files",
+          "aria": null,
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "Search lessons & concepts… Ctrl K",
+          "aria": "Search the course",
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "EN",
+          "aria": "Language: English",
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "EnglishEnglish",
+          "aria": null,
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "ES EspañolSpanish",
+          "aria": null,
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "PT PortuguêsPortuguese",
+          "aria": null,
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "FR FrançaisFrench",
+          "aria": null,
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "IT ItalianoItalian",
+          "aria": null,
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "DE DeutschGerman",
+          "aria": null,
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "NL NederlandsDutch",
+          "aria": null,
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "PL PolskiPolish",
+          "aria": null,
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "TR TürkçeTurkish",
+          "aria": null,
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "ID Bahasa IndonesiaIndonesian",
+          "aria": null,
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "VI Tiếng ViệtVietnamese",
+          "aria": null,
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "EL ΕλληνικάGreek",
+          "aria": null,
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "UA УкраїнськаUkrainian",
+          "aria": null,
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "RU РусскийRussian",
+          "aria": null,
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "简 简体中文Chinese (Simplified)",
+          "aria": null,
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "繁 繁體中文Chinese (Traditional)",
+          "aria": null,
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "JA 日本語Japanese",
+          "aria": null,
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "KO 한국어Korean",
+          "aria": null,
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "HI हिन्दीHindi",
+          "aria": null,
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "AR العربيةArabic",
+          "aria": null,
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "HE עבריתHebrew",
+          "aria": null,
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "",
+          "aria": "Switch to dark theme",
+          "title": "Dark theme",
+          "disabled": false
+        },
+        {
+          "text": "Learn",
+          "aria": null,
+          "title": null,
+          "disabled": false
+        }
+      ],
+      "local_storage_keys": [
+        {
+          "key": "wks:recent",
+          "length": 168
+        },
+        {
+          "key": "wks:last",
+          "length": 38
+        }
+      ]
+    },
+    {
+      "step_index": 9,
+      "mid_transition_animations": [
+        {
+          "kind": "CSSTransition",
+          "playState": "running",
+          "duration": 400,
+          "easing": "ease",
+          "target": "DIV"
+        },
+        {
+          "kind": "CSSTransition",
+          "playState": "running",
+          "duration": 400,
+          "easing": "ease",
+          "target": "SPAN"
+        },
+        {
+          "kind": "CSSTransition",
+          "playState": "running",
+          "duration": 700,
+          "easing": "cubic-bezier(0.65, 0, 0.35, 1)",
+          "target": "SPAN"
+        },
+        {
+          "kind": "CSSTransition",
+          "playState": "running",
+          "duration": 300,
+          "easing": "ease",
+          "target": "SPAN"
+        },
+        {
+          "kind": "CSSTransition",
+          "playState": "running",
+          "duration": 300,
+          "easing": "ease",
+          "target": "SPAN"
+        },
+        {
+          "kind": "CSSTransition",
+          "playState": "running",
+          "duration": 300,
+          "easing": "ease",
+          "target": "SPAN"
+        },
+        {
+          "kind": "CSSTransition",
+          "playState": "running",
+          "duration": 300,
+          "easing": "ease",
+          "target": "SPAN"
+        },
+        {
+          "kind": "CSSAnimation",
+          "playState": "running",
+          "duration": 1500,
+          "easing": "linear",
+          "target": "DIV"
+        },
+        {
+          "kind": "CSSAnimation",
+          "playState": "running",
+          "duration": 420,
+          "easing": "linear",
+          "target": "SPAN"
+        },
+        {
+          "kind": "CSSAnimation",
+          "playState": "running",
+          "duration": 1500,
+          "easing": "linear",
+          "target": "DIV"
+        },
+        {
+          "kind": "CSSAnimation",
+          "playState": "running",
+          "duration": 420,
+          "easing": "linear",
+          "target": "SPAN"
+        },
+        {
+          "kind": "CSSAnimation",
+          "playState": "running",
+          "duration": 360,
+          "easing": "linear",
+          "target": "SPAN"
+        },
+        {
+          "kind": "CSSAnimation",
+          "playState": "running",
+          "duration": 360,
+          "easing": "linear",
+          "target": "H2"
+        },
+        {
+          "kind": "CSSAnimation",
+          "playState": "running",
+          "duration": 360,
+          "easing": "linear",
+          "target": "DIV"
+        },
+        {
+          "kind": "CSSAnimation",
+          "playState": "running",
+          "duration": 360,
+          "easing": "linear",
+          "target": "DIV"
+        },
+        {
+          "kind": "CSSAnimation",
+          "playState": "running",
+          "duration": 150,
+          "easing": "linear",
+          "target": "DIV"
+        }
+      ],
+      "hash": "#/security-goals/9",
+      "title": "What “Secure” Means · Well-Kept Secrets",
+      "step_counter_match": "0/4",
+      "headings": [
+        "What “Secure” Means",
+        "Fix: number every message"
+      ],
+      "changed_panel_label_seen": "WEP: Broken by Design",
+      "body_text_chars": 3676,
+      "has_adversary_terms": true,
+      "svg_count": 170,
+      "main_svg": {
+        "viewBox": "-75.04 -257.9 601.94 332.9",
+        "elements": 330,
+        "paths": 78,
+        "texts": 12,
+        "groups": 76,
+        "animated_nodes": 8,
+        "red_or_alert_strokes": 7
+      },
+      "canvas_count": 0,
+      "active_animations": [
+        {
+          "kind": "CSSTransition",
+          "playState": "running",
+          "duration": 700,
+          "easing": "cubic-bezier(0.65, 0, 0.35, 1)",
+          "iterations": 1,
+          "target": "SPAN"
+        },
+        {
+          "kind": "CSSAnimation",
+          "playState": "running",
+          "duration": 1500,
+          "easing": "linear",
+          "iterations": 1,
+          "target": "DIV"
+        },
+        {
+          "kind": "CSSAnimation",
+          "playState": "running",
+          "duration": 1500,
+          "easing": "linear",
+          "iterations": 1,
+          "target": "DIV"
+        },
+        {
+          "kind": "CSSAnimation",
+          "playState": "finished",
+          "duration": 360,
+          "easing": "linear",
+          "iterations": 1,
+          "target": "SPAN"
+        },
+        {
+          "kind": "CSSAnimation",
+          "playState": "finished",
+          "duration": 360,
+          "easing": "linear",
+          "iterations": 1,
+          "target": "H2"
+        },
+        {
+          "kind": "CSSAnimation",
+          "playState": "finished",
+          "duration": 360,
+          "easing": "linear",
+          "iterations": 1,
+          "target": "DIV"
+        },
+        {
+          "kind": "CSSAnimation",
+          "playState": "finished",
+          "duration": 360,
+          "easing": "linear",
+          "iterations": 1,
+          "target": "DIV"
+        }
+      ],
+      "css_transition_samples": [
+        {
+          "tag": "BUTTON",
+          "cls": "search",
+          "td": "0.15s, 0.15s",
+          "tp": "background, border-color",
+          "te": "ease, ease",
+          "an": "none",
+          "ad": "0s"
+        },
+        {
+          "tag": "BUTTON",
+          "cls": "lang__btn",
+          "td": "0.15s, 0.15s",
+          "tp": "background, border-color",
+          "te": "ease, ease",
+          "an": "none",
+          "ad": "0s"
+        },
+        {
+          "tag": "BUTTON",
+          "cls": "theme-btn",
+          "td": "0.15s, 0.15s",
+          "tp": "background, border-color",
+          "te": "ease, ease",
+          "an": "none",
+          "ad": "0s"
+        }
+      ],
+      "aria_roles": [
+        "menu",
+        "menuitemradio",
+        "img",
+        "status",
+        "dialog",
+        "combobox",
+        "listbox"
+      ],
+      "progress_bars": [],
+      "buttons": [
+        {
+          "text": "",
+          "aria": "Open the course menu",
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "Learn",
+          "aria": null,
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "Challenges",
+          "aria": null,
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "Sandbox",
+          "aria": null,
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "Case Files",
+          "aria": null,
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "Search lessons & concepts… Ctrl K",
+          "aria": "Search the course",
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "EN",
+          "aria": "Language: English",
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "EnglishEnglish",
+          "aria": null,
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "ES EspañolSpanish",
+          "aria": null,
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "PT PortuguêsPortuguese",
+          "aria": null,
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "FR FrançaisFrench",
+          "aria": null,
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "IT ItalianoItalian",
+          "aria": null,
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "DE DeutschGerman",
+          "aria": null,
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "NL NederlandsDutch",
+          "aria": null,
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "PL PolskiPolish",
+          "aria": null,
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "TR TürkçeTurkish",
+          "aria": null,
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "ID Bahasa IndonesiaIndonesian",
+          "aria": null,
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "VI Tiếng ViệtVietnamese",
+          "aria": null,
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "EL ΕλληνικάGreek",
+          "aria": null,
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "UA УкраїнськаUkrainian",
+          "aria": null,
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "RU РусскийRussian",
+          "aria": null,
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "简 简体中文Chinese (Simplified)",
+          "aria": null,
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "繁 繁體中文Chinese (Traditional)",
+          "aria": null,
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "JA 日本語Japanese",
+          "aria": null,
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "KO 한국어Korean",
+          "aria": null,
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "HI हिन्दीHindi",
+          "aria": null,
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "AR العربيةArabic",
+          "aria": null,
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "HE עבריתHebrew",
+          "aria": null,
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "",
+          "aria": "Switch to dark theme",
+          "title": "Dark theme",
+          "disabled": false
+        },
+        {
+          "text": "Learn",
+          "aria": null,
+          "title": null,
+          "disabled": false
+        }
+      ],
+      "local_storage_keys": [
+        {
+          "key": "wks:recent",
+          "length": 168
+        },
+        {
+          "key": "wks:last",
+          "length": 38
+        }
+      ]
+    },
+    {
+      "step_index": 10,
+      "mid_transition_animations": [
+        {
+          "kind": "CSSTransition",
+          "playState": "running",
+          "duration": 700,
+          "easing": "cubic-bezier(0.65, 0, 0.35, 1)",
+          "target": "SPAN"
+        },
+        {
+          "kind": "CSSTransition",
+          "playState": "running",
+          "duration": 300,
+          "easing": "ease",
+          "target": "SPAN"
+        },
+        {
+          "kind": "CSSTransition",
+          "playState": "running",
+          "duration": 300,
+          "easing": "ease",
+          "target": "SPAN"
+        },
+        {
+          "kind": "CSSTransition",
+          "playState": "running",
+          "duration": 300,
+          "easing": "ease",
+          "target": "SPAN"
+        },
+        {
+          "kind": "CSSTransition",
+          "playState": "running",
+          "duration": 300,
+          "easing": "ease",
+          "target": "SPAN"
+        },
+        {
+          "kind": "CSSTransition",
+          "playState": "running",
+          "duration": 300,
+          "easing": "ease",
+          "target": "LI"
+        },
+        {
+          "kind": "CSSTransition",
+          "playState": "running",
+          "duration": 300,
+          "easing": "ease",
+          "target": "SPAN"
+        },
+        {
+          "kind": "CSSTransition",
+          "playState": "running",
+          "duration": 300,
+          "easing": "ease",
+          "target": "SPAN"
+        },
+        {
+          "kind": "CSSTransition",
+          "playState": "running",
+          "duration": 300,
+          "easing": "ease",
+          "target": "SPAN"
+        },
+        {
+          "kind": "CSSTransition",
+          "playState": "running",
+          "duration": 300,
+          "easing": "ease",
+          "target": "SPAN"
+        },
+        {
+          "kind": "CSSTransition",
+          "playState": "running",
+          "duration": 300,
+          "easing": "ease",
+          "target": "SPAN"
+        },
+        {
+          "kind": "CSSTransition",
+          "playState": "running",
+          "duration": 200,
+          "easing": "ease",
+          "target": "svg"
+        },
+        {
+          "kind": "CSSTransition",
+          "playState": "running",
+          "duration": 320,
+          "easing": "cubic-bezier(0.34, 1.56, 0.64, 1)",
+          "target": "svg"
+        },
+        {
+          "kind": "CSSAnimation",
+          "playState": "running",
+          "duration": 1500,
+          "easing": "linear",
+          "target": "DIV"
+        },
+        {
+          "kind": "CSSAnimation",
+          "playState": "running",
+          "duration": 1500,
+          "easing": "linear",
+          "target": "DIV"
+        },
+        {
+          "kind": "CSSAnimation",
+          "playState": "running",
+          "duration": 420,
+          "easing": "linear",
+          "target": "SPAN"
+        },
+        {
+          "kind": "CSSAnimation",
+          "playState": "running",
+          "duration": 700,
+          "easing": "linear",
+          "target": "path"
+        },
+        {
+          "kind": "CSSAnimation",
+          "playState": "running",
+          "duration": 700,
+          "easing": "linear",
+          "target": "path"
+        },
+        {
+          "kind": "CSSAnimation",
+          "playState": "running",
+          "duration": 700,
+          "easing": "linear",
+          "target": "path"
+        },
+        {
+          "kind": "CSSAnimation",
+          "playState": "running",
+          "duration": 500,
+          "easing": "linear",
+          "target": "g"
+        }
+      ],
+      "hash": "#/security-goals/10",
+      "title": "What “Secure” Means · Well-Kept Secrets",
+      "step_counter_match": "0/4",
+      "headings": [
+        "What “Secure” Means",
+        "5. Availability: nothing gets through"
+      ],
+      "changed_panel_label_seen": "WEP: Broken by Design",
+      "body_text_chars": 3830,
+      "has_adversary_terms": true,
+      "svg_count": 170,
+      "main_svg": {
+        "viewBox": "-81.26 -280.83 684.85 378.76",
+        "elements": 359,
+        "paths": 100,
+        "texts": 7,
+        "groups": 92,
+        "animated_nodes": 9,
+        "red_or_alert_strokes": 13
+      },
+      "canvas_count": 0,
+      "active_animations": [
+        {
+          "kind": "CSSTransition",
+          "playState": "running",
+          "duration": 700,
+          "easing": "cubic-bezier(0.65, 0, 0.35, 1)",
+          "iterations": 1,
+          "target": "SPAN"
+        },
+        {
+          "kind": "CSSAnimation",
+          "playState": "running",
+          "duration": 1500,
+          "easing": "linear",
+          "iterations": 1,
+          "target": "DIV"
+        },
+        {
+          "kind": "CSSAnimation",
+          "playState": "running",
+          "duration": 700,
+          "easing": "linear",
+          "iterations": null,
+          "target": "path"
+        },
+        {
+          "kind": "CSSAnimation",
+          "playState": "running",
+          "duration": 700,
+          "easing": "linear",
+          "iterations": null,
+          "target": "path"
+        },
+        {
+          "kind": "CSSAnimation",
+          "playState": "running",
+          "duration": 700,
+          "easing": "linear",
+          "iterations": null,
+          "target": "path"
+        },
+        {
+          "kind": "CSSAnimation",
+          "playState": "finished",
+          "duration": 360,
+          "easing": "linear",
+          "iterations": 1,
+          "target": "SPAN"
+        },
+        {
+          "kind": "CSSAnimation",
+          "playState": "finished",
+          "duration": 360,
+          "easing": "linear",
+          "iterations": 1,
+          "target": "H2"
+        },
+        {
+          "kind": "CSSAnimation",
+          "playState": "finished",
+          "duration": 360,
+          "easing": "linear",
+          "iterations": 1,
+          "target": "DIV"
+        },
+        {
+          "kind": "CSSAnimation",
+          "playState": "finished",
+          "duration": 360,
+          "easing": "linear",
+          "iterations": 1,
+          "target": "DIV"
+        },
+        {
+          "kind": "CSSAnimation",
+          "playState": "finished",
+          "duration": 360,
+          "easing": "linear",
+          "iterations": 1,
+          "target": "DIV"
+        }
+      ],
+      "css_transition_samples": [
+        {
+          "tag": "BUTTON",
+          "cls": "search",
+          "td": "0.15s, 0.15s",
+          "tp": "background, border-color",
+          "te": "ease, ease",
+          "an": "none",
+          "ad": "0s"
+        },
+        {
+          "tag": "BUTTON",
+          "cls": "lang__btn",
+          "td": "0.15s, 0.15s",
+          "tp": "background, border-color",
+          "te": "ease, ease",
+          "an": "none",
+          "ad": "0s"
+        },
+        {
+          "tag": "BUTTON",
+          "cls": "theme-btn",
+          "td": "0.15s, 0.15s",
+          "tp": "background, border-color",
+          "te": "ease, ease",
+          "an": "none",
+          "ad": "0s"
+        }
+      ],
+      "aria_roles": [
+        "menu",
+        "menuitemradio",
+        "img",
+        "status",
+        "dialog",
+        "combobox",
+        "listbox"
+      ],
+      "progress_bars": [],
+      "buttons": [
+        {
+          "text": "",
+          "aria": "Open the course menu",
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "Learn",
+          "aria": null,
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "Challenges",
+          "aria": null,
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "Sandbox",
+          "aria": null,
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "Case Files",
+          "aria": null,
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "Search lessons & concepts… Ctrl K",
+          "aria": "Search the course",
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "EN",
+          "aria": "Language: English",
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "EnglishEnglish",
+          "aria": null,
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "ES EspañolSpanish",
+          "aria": null,
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "PT PortuguêsPortuguese",
+          "aria": null,
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "FR FrançaisFrench",
+          "aria": null,
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "IT ItalianoItalian",
+          "aria": null,
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "DE DeutschGerman",
+          "aria": null,
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "NL NederlandsDutch",
+          "aria": null,
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "PL PolskiPolish",
+          "aria": null,
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "TR TürkçeTurkish",
+          "aria": null,
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "ID Bahasa IndonesiaIndonesian",
+          "aria": null,
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "VI Tiếng ViệtVietnamese",
+          "aria": null,
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "EL ΕλληνικάGreek",
+          "aria": null,
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "UA УкраїнськаUkrainian",
+          "aria": null,
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "RU РусскийRussian",
+          "aria": null,
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "简 简体中文Chinese (Simplified)",
+          "aria": null,
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "繁 繁體中文Chinese (Traditional)",
+          "aria": null,
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "JA 日本語Japanese",
+          "aria": null,
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "KO 한국어Korean",
+          "aria": null,
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "HI हिन्दीHindi",
+          "aria": null,
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "AR العربيةArabic",
+          "aria": null,
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "HE עבריתHebrew",
+          "aria": null,
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "",
+          "aria": "Switch to dark theme",
+          "title": "Dark theme",
+          "disabled": false
+        },
+        {
+          "text": "Learn",
+          "aria": null,
+          "title": null,
+          "disabled": false
+        }
+      ],
+      "local_storage_keys": [
+        {
+          "key": "wks:recent",
+          "length": 168
+        },
+        {
+          "key": "wks:last",
+          "length": 38
+        }
+      ]
+    },
+    {
+      "step_index": 11,
+      "mid_transition_animations": [
+        {
+          "kind": "CSSTransition",
+          "playState": "running",
+          "duration": 400,
+          "easing": "ease",
+          "target": "DIV"
+        },
+        {
+          "kind": "CSSTransition",
+          "playState": "running",
+          "duration": 400,
+          "easing": "ease",
+          "target": "SPAN"
+        },
+        {
+          "kind": "CSSTransition",
+          "playState": "running",
+          "duration": 700,
+          "easing": "cubic-bezier(0.65, 0, 0.35, 1)",
+          "target": "SPAN"
+        },
+        {
+          "kind": "CSSTransition",
+          "playState": "running",
+          "duration": 300,
+          "easing": "ease",
+          "target": "SPAN"
+        },
+        {
+          "kind": "CSSTransition",
+          "playState": "running",
+          "duration": 300,
+          "easing": "ease",
+          "target": "SPAN"
+        },
+        {
+          "kind": "CSSTransition",
+          "playState": "running",
+          "duration": 300,
+          "easing": "ease",
+          "target": "SPAN"
+        },
+        {
+          "kind": "CSSTransition",
+          "playState": "running",
+          "duration": 300,
+          "easing": "ease",
+          "target": "SPAN"
+        },
+        {
+          "kind": "CSSAnimation",
+          "playState": "running",
+          "duration": 1500,
+          "easing": "linear",
+          "target": "DIV"
+        },
+        {
+          "kind": "CSSAnimation",
+          "playState": "running",
+          "duration": 420,
+          "easing": "linear",
+          "target": "SPAN"
+        },
+        {
+          "kind": "CSSAnimation",
+          "playState": "running",
+          "duration": 1500,
+          "easing": "linear",
+          "target": "DIV"
+        },
+        {
+          "kind": "CSSAnimation",
+          "playState": "running",
+          "duration": 700,
+          "easing": "linear",
+          "target": "path"
+        },
+        {
+          "kind": "CSSAnimation",
+          "playState": "running",
+          "duration": 700,
+          "easing": "linear",
+          "target": "path"
+        },
+        {
+          "kind": "CSSAnimation",
+          "playState": "running",
+          "duration": 700,
+          "easing": "linear",
+          "target": "path"
+        },
+        {
+          "kind": "CSSAnimation",
+          "playState": "running",
+          "duration": 360,
+          "easing": "linear",
+          "target": "SPAN"
+        },
+        {
+          "kind": "CSSAnimation",
+          "playState": "running",
+          "duration": 360,
+          "easing": "linear",
+          "target": "H2"
+        },
+        {
+          "kind": "CSSAnimation",
+          "playState": "running",
+          "duration": 360,
+          "easing": "linear",
+          "target": "DIV"
+        },
+        {
+          "kind": "CSSAnimation",
+          "playState": "running",
+          "duration": 360,
+          "easing": "linear",
+          "target": "DIV"
+        },
+        {
+          "kind": "CSSAnimation",
+          "playState": "running",
+          "duration": 360,
+          "easing": "linear",
+          "target": "DIV"
+        },
+        {
+          "kind": "CSSAnimation",
+          "playState": "running",
+          "duration": 150,
+          "easing": "linear",
+          "target": "DIV"
+        }
+      ],
+      "hash": "#/security-goals/11",
+      "title": "What “Secure” Means · Well-Kept Secrets",
+      "step_counter_match": "0/4",
+      "headings": [
+        "What “Secure” Means",
+        "Fix: spare capacity and filters"
+      ],
+      "changed_panel_label_seen": "WEP: Broken by Design",
+      "body_text_chars": 3793,
+      "has_adversary_terms": true,
+      "svg_count": 171,
+      "main_svg": {
+        "viewBox": "-81.73 -322.57 691.11 382.22",
+        "elements": 371,
+        "paths": 104,
+        "texts": 10,
+        "groups": 96,
+        "animated_nodes": 9,
+        "red_or_alert_strokes": 14
+      },
+      "canvas_count": 0,
+      "active_animations": [
+        {
+          "kind": "CSSAnimation",
+          "playState": "running",
+          "duration": 1500,
+          "easing": "linear",
+          "iterations": 1,
+          "target": "DIV"
+        },
+        {
+          "kind": "CSSAnimation",
+          "playState": "running",
+          "duration": 700,
+          "easing": "linear",
+          "iterations": null,
+          "target": "path"
+        },
+        {
+          "kind": "CSSAnimation",
+          "playState": "running",
+          "duration": 700,
+          "easing": "linear",
+          "iterations": null,
+          "target": "path"
+        },
+        {
+          "kind": "CSSAnimation",
+          "playState": "running",
+          "duration": 700,
+          "easing": "linear",
+          "iterations": null,
+          "target": "path"
+        },
+        {
+          "kind": "CSSAnimation",
+          "playState": "finished",
+          "duration": 360,
+          "easing": "linear",
+          "iterations": 1,
+          "target": "SPAN"
+        },
+        {
+          "kind": "CSSAnimation",
+          "playState": "finished",
+          "duration": 360,
+          "easing": "linear",
+          "iterations": 1,
+          "target": "H2"
+        },
+        {
+          "kind": "CSSAnimation",
+          "playState": "finished",
+          "duration": 360,
+          "easing": "linear",
+          "iterations": 1,
+          "target": "DIV"
+        },
+        {
+          "kind": "CSSAnimation",
+          "playState": "finished",
+          "duration": 360,
+          "easing": "linear",
+          "iterations": 1,
+          "target": "DIV"
+        },
+        {
+          "kind": "CSSAnimation",
+          "playState": "finished",
+          "duration": 360,
+          "easing": "linear",
+          "iterations": 1,
+          "target": "DIV"
+        }
+      ],
+      "css_transition_samples": [
+        {
+          "tag": "BUTTON",
+          "cls": "search",
+          "td": "0.15s, 0.15s",
+          "tp": "background, border-color",
+          "te": "ease, ease",
+          "an": "none",
+          "ad": "0s"
+        },
+        {
+          "tag": "BUTTON",
+          "cls": "lang__btn",
+          "td": "0.15s, 0.15s",
+          "tp": "background, border-color",
+          "te": "ease, ease",
+          "an": "none",
+          "ad": "0s"
+        },
+        {
+          "tag": "BUTTON",
+          "cls": "theme-btn",
+          "td": "0.15s, 0.15s",
+          "tp": "background, border-color",
+          "te": "ease, ease",
+          "an": "none",
+          "ad": "0s"
+        }
+      ],
+      "aria_roles": [
+        "menu",
+        "menuitemradio",
+        "img",
+        "status",
+        "dialog",
+        "combobox",
+        "listbox"
+      ],
+      "progress_bars": [],
+      "buttons": [
+        {
+          "text": "",
+          "aria": "Open the course menu",
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "Learn",
+          "aria": null,
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "Challenges",
+          "aria": null,
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "Sandbox",
+          "aria": null,
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "Case Files",
+          "aria": null,
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "Search lessons & concepts… Ctrl K",
+          "aria": "Search the course",
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "EN",
+          "aria": "Language: English",
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "EnglishEnglish",
+          "aria": null,
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "ES EspañolSpanish",
+          "aria": null,
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "PT PortuguêsPortuguese",
+          "aria": null,
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "FR FrançaisFrench",
+          "aria": null,
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "IT ItalianoItalian",
+          "aria": null,
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "DE DeutschGerman",
+          "aria": null,
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "NL NederlandsDutch",
+          "aria": null,
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "PL PolskiPolish",
+          "aria": null,
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "TR TürkçeTurkish",
+          "aria": null,
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "ID Bahasa IndonesiaIndonesian",
+          "aria": null,
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "VI Tiếng ViệtVietnamese",
+          "aria": null,
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "EL ΕλληνικάGreek",
+          "aria": null,
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "UA УкраїнськаUkrainian",
+          "aria": null,
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "RU РусскийRussian",
+          "aria": null,
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "简 简体中文Chinese (Simplified)",
+          "aria": null,
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "繁 繁體中文Chinese (Traditional)",
+          "aria": null,
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "JA 日本語Japanese",
+          "aria": null,
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "KO 한국어Korean",
+          "aria": null,
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "HI हिन्दीHindi",
+          "aria": null,
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "AR العربيةArabic",
+          "aria": null,
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "HE עבריתHebrew",
+          "aria": null,
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "",
+          "aria": "Switch to dark theme",
+          "title": "Dark theme",
+          "disabled": false
+        },
+        {
+          "text": "Learn",
+          "aria": null,
+          "title": null,
+          "disabled": false
+        }
+      ],
+      "local_storage_keys": [
+        {
+          "key": "wks:recent",
+          "length": 169
+        },
+        {
+          "key": "wks:last",
+          "length": 39
+        }
+      ]
+    },
+    {
+      "step_index": 12,
+      "mid_transition_animations": [
+        {
+          "kind": "CSSTransition",
+          "playState": "running",
+          "duration": 300,
+          "easing": "ease",
+          "target": "SPAN"
+        },
+        {
+          "kind": "CSSTransition",
+          "playState": "running",
+          "duration": 700,
+          "easing": "cubic-bezier(0.65, 0, 0.35, 1)",
+          "target": "SPAN"
+        },
+        {
+          "kind": "CSSTransition",
+          "playState": "running",
+          "duration": 300,
+          "easing": "ease",
+          "target": "SPAN"
+        },
+        {
+          "kind": "CSSTransition",
+          "playState": "running",
+          "duration": 300,
+          "easing": "ease",
+          "target": "SPAN"
+        },
+        {
+          "kind": "CSSTransition",
+          "playState": "running",
+          "duration": 300,
+          "easing": "ease",
+          "target": "SPAN"
+        },
+        {
+          "kind": "CSSTransition",
+          "playState": "running",
+          "duration": 300,
+          "easing": "ease",
+          "target": "SPAN"
+        },
+        {
+          "kind": "CSSAnimation",
+          "playState": "running",
+          "duration": 1500,
+          "easing": "linear",
+          "target": "DIV"
+        },
+        {
+          "kind": "CSSAnimation",
+          "playState": "running",
+          "duration": 700,
+          "easing": "linear",
+          "target": "path"
+        },
+        {
+          "kind": "CSSAnimation",
+          "playState": "running",
+          "duration": 700,
+          "easing": "linear",
+          "target": "path"
+        },
+        {
+          "kind": "CSSAnimation",
+          "playState": "running",
+          "duration": 700,
+          "easing": "linear",
+          "target": "path"
+        },
+        {
+          "kind": "CSSAnimation",
+          "playState": "running",
+          "duration": 360,
+          "easing": "linear",
+          "target": "SPAN"
+        },
+        {
+          "kind": "CSSAnimation",
+          "playState": "running",
+          "duration": 360,
+          "easing": "linear",
+          "target": "H2"
+        },
+        {
+          "kind": "CSSAnimation",
+          "playState": "running",
+          "duration": 360,
+          "easing": "linear",
+          "target": "DIV"
+        },
+        {
+          "kind": "CSSAnimation",
+          "playState": "running",
+          "duration": 150,
+          "easing": "linear",
+          "target": "DIV"
+        }
+      ],
+      "hash": "#/security-goals/12",
+      "title": "What “Secure” Means · Well-Kept Secrets",
+      "step_counter_match": "1/4",
+      "headings": [
+        "What “Secure” Means",
+        "Recap: five goals"
+      ],
+      "changed_panel_label_seen": "WEP: Broken by Design",
+      "body_text_chars": 3753,
+      "has_adversary_terms": true,
+      "svg_count": 170,
+      "main_svg": {
+        "viewBox": "-78.16 -368.45 776.72 429.57",
+        "elements": 394,
+        "paths": 121,
+        "texts": 17,
+        "groups": 91,
+        "animated_nodes": 6,
+        "red_or_alert_strokes": 11
+      },
+      "canvas_count": 0,
+      "active_animations": [
+        {
+          "kind": "CSSAnimation",
+          "playState": "finished",
+          "duration": 360,
+          "easing": "linear",
+          "iterations": 1,
+          "target": "SPAN"
+        },
+        {
+          "kind": "CSSAnimation",
+          "playState": "finished",
+          "duration": 360,
+          "easing": "linear",
+          "iterations": 1,
+          "target": "H2"
+        },
+        {
+          "kind": "CSSAnimation",
+          "playState": "finished",
+          "duration": 360,
+          "easing": "linear",
+          "iterations": 1,
+          "target": "DIV"
+        }
+      ],
+      "css_transition_samples": [
+        {
+          "tag": "BUTTON",
+          "cls": "search",
+          "td": "0.15s, 0.15s",
+          "tp": "background, border-color",
+          "te": "ease, ease",
+          "an": "none",
+          "ad": "0s"
+        },
+        {
+          "tag": "BUTTON",
+          "cls": "lang__btn",
+          "td": "0.15s, 0.15s",
+          "tp": "background, border-color",
+          "te": "ease, ease",
+          "an": "none",
+          "ad": "0s"
+        },
+        {
+          "tag": "BUTTON",
+          "cls": "theme-btn",
+          "td": "0.15s, 0.15s",
+          "tp": "background, border-color",
+          "te": "ease, ease",
+          "an": "none",
+          "ad": "0s"
+        }
+      ],
+      "aria_roles": [
+        "menu",
+        "menuitemradio",
+        "img",
+        "status",
+        "dialog",
+        "combobox",
+        "listbox"
+      ],
+      "progress_bars": [],
+      "buttons": [
+        {
+          "text": "",
+          "aria": "Open the course menu",
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "Learn",
+          "aria": null,
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "Challenges",
+          "aria": null,
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "Sandbox",
+          "aria": null,
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "Case Files",
+          "aria": null,
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "Search lessons & concepts… Ctrl K",
+          "aria": "Search the course",
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "EN",
+          "aria": "Language: English",
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "EnglishEnglish",
+          "aria": null,
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "ES EspañolSpanish",
+          "aria": null,
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "PT PortuguêsPortuguese",
+          "aria": null,
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "FR FrançaisFrench",
+          "aria": null,
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "IT ItalianoItalian",
+          "aria": null,
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "DE DeutschGerman",
+          "aria": null,
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "NL NederlandsDutch",
+          "aria": null,
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "PL PolskiPolish",
+          "aria": null,
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "TR TürkçeTurkish",
+          "aria": null,
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "ID Bahasa IndonesiaIndonesian",
+          "aria": null,
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "VI Tiếng ViệtVietnamese",
+          "aria": null,
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "EL ΕλληνικάGreek",
+          "aria": null,
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "UA УкраїнськаUkrainian",
+          "aria": null,
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "RU РусскийRussian",
+          "aria": null,
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "简 简体中文Chinese (Simplified)",
+          "aria": null,
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "繁 繁體中文Chinese (Traditional)",
+          "aria": null,
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "JA 日本語Japanese",
+          "aria": null,
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "KO 한국어Korean",
+          "aria": null,
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "HI हिन्दीHindi",
+          "aria": null,
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "AR العربيةArabic",
+          "aria": null,
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "HE עבריתHebrew",
+          "aria": null,
+          "title": null,
+          "disabled": false
+        },
+        {
+          "text": "",
+          "aria": "Switch to dark theme",
+          "title": "Dark theme",
+          "disabled": false
+        },
+        {
+          "text": "Learn",
+          "aria": null,
+          "title": null,
+          "disabled": false
+        }
+      ],
+      "local_storage_keys": [
+        {
+          "key": "wks:recent",
+          "length": 169
+        },
+        {
+          "key": "wks:done",
+          "length": 18
+        },
+        {
+          "key": "wks:last",
+          "length": 39
+        }
+      ]
+    }
+  ],
+  "reduced_motion": {
+    "prefers_reduced_motion_matches": true,
+    "active_animations_count": 2,
+    "css_transitions": []
+  },
+  "tech_signatures_verified": {
+    "react": false,
+    "vue": false,
+    "svelte": false,
+    "preact": false,
+    "vite_modulepreload": true,
+    "gsap": false,
+    "scrolltrigger": false,
+    "lenis": false,
+    "three_js": false,
+    "framer_motion": false,
+    "d3": false,
+    "waapi_animate": true,
+    "requestAnimationFrame": true,
+    "prefers_reduced_motion_css": true,
+    "fonts_google": false,
+    "font_families_seen": [
+      "JetBrains Mono",
+      "var(--font)"
+    ]
+  },
+  "bundles_loaded": [
+    {
+      "url": "https://well-kept-secrets.vercel.app/assets/index-6jFTgAKq.css",
+      "type": "stylesheet",
+      "bytes": 58100
+    },
+    {
+      "url": "https://well-kept-secrets.vercel.app/assets/index-BOXfxVzk.js",
+      "type": "script",
+      "bytes": 1512055
+    }
+  ],
+  "network_summary": {
+    "total_requests": 5,
+    "third_party_hosts": [
+      "well-kept-secrets.vercel.app"
+    ],
+    "hosting_headers": {
+      "url": "https://well-kept-secrets.vercel.app/",
+      "status": 200,
+      "resource_type": "document",
+      "content_type": "text/html; charset=utf-8",
+      "content_length": null,
+      "server": "Vercel",
+      "x_vercel_cache": "HIT"
+    }
+  },
+  "video": {
+    "path": "wks-lesson-walkthrough.webm",
+    "bytes": 415718,
+    "duration_cap_s": 12,
+    "codec": "vp9"
+  },
+  "console_errors": [],
+  "page_errors": []
+}

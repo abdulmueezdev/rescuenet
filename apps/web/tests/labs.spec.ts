@@ -32,8 +32,9 @@ async function start(page: Page) {
   page.on('console', (e) => {
     if (e.type() === 'error') errors.push(e.text())
   })
+  const origin = new URL(page.url()).origin
   page.on('request', (r) => {
-    if (!r.url().startsWith('http://127.0.0.1:4173/')) errors.push(r.url())
+    if (new URL(r.url()).origin !== origin) errors.push(r.url())
   })
   return errors
 }
@@ -51,6 +52,7 @@ test('M05 explorer inspects, filters and invalidates route playback on failover 
   await expect(page.locator('[data-link]')).toHaveCount(34)
   await capture(page, '01-network', '.explorer')
   await button(page, 'Inspect HRouter').click()
+  await page.getByText('Saved interfaces and cables').click()
   await expect(page.getByText('GigabitEthernet0/0.10')).toBeVisible()
   await capture(page, '02-inspector', '.explorer')
   await page.getByLabel('Department filter').selectOption('Hospital')
@@ -326,5 +328,117 @@ test('M05 moving primary and backup paths keep the overlay read by the trace', a
   await button(page, 'Next').click()
   await travel('link-33')
   await other.close()
+  expect(errors).toEqual([])
+})
+
+test('M06-UX overview fits both axes and supports keyboard focus and device inspection', async ({
+  page,
+}) => {
+  const errors = await start(page)
+  await page.goto('/network')
+  const map = page.locator('.explorer .diagram-scroll')
+  await expect(map.locator('.equipment')).toHaveCount(36)
+  await expect(map.locator('[data-link]')).toHaveCount(34)
+  await page.evaluate(() => document.fonts.ready)
+  for (const [width, height] of [
+    [1366, 768],
+    [1280, 800],
+    [1440, 900],
+    [1920, 1080],
+    [768, 1024],
+    [360, 800],
+  ]) {
+    await page.setViewportSize({ width, height })
+    await expect
+      .poll(
+        () =>
+          map.evaluate((el) => {
+            const rect = el.getBoundingClientRect()
+            return [
+              document.documentElement.scrollWidth <= innerWidth,
+              el.scrollHeight <= el.clientHeight + 1 && el.scrollWidth <= el.clientWidth + 1,
+              rect.top >= 0 && rect.bottom <= innerHeight + 1,
+              [...el.querySelectorAll('.equipment,[data-link]')].every((node) => {
+                const r = node.getBoundingClientRect()
+                return (
+                  r.top >= rect.top - 1 &&
+                  r.bottom <= rect.bottom + 1 &&
+                  r.left >= rect.left - 1 &&
+                  r.right <= rect.right + 1
+                )
+              }),
+            ]
+          }),
+        { message: `Map fit at ${width} × ${height}` },
+      )
+      .toEqual([true, true, true, true])
+  }
+  await page.addStyleTag({ content: 'html {font-size:125%}' })
+  await audit(page)
+  await button(page, 'Focus map').focus()
+  await page.keyboard.press('Enter')
+  await button(page, 'Hide inspector').click()
+  await button(page, 'Inspect HRouter').focus()
+  await page.keyboard.press('Enter')
+  await expect(page.getByLabel('Inspect a device')).toHaveValue('HRouter')
+  await page.keyboard.press('Escape')
+  await expect(button(page, 'Focus map')).toBeFocused()
+  expect(errors).toEqual([])
+})
+
+test('M06-UX moving packet and cable progress pause, resize and replay without writes', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  const errors = await start(page)
+  await page.goto('/network')
+  await button(page, 'Trace modeled route').click()
+  const panel = player(page)
+  const marker = panel.locator('[data-marker="packet"]')
+  const cable = panel.locator('[data-progress]').first()
+  const position = () => marker.evaluate((node) => getComputedStyle(node).transform)
+  const offset = () => cable.evaluate((node) => parseFloat(getComputedStyle(node).strokeDashoffset))
+  await expect(button(page, 'Play')).toBeInViewport()
+  await panel.getByLabel('Speed').selectOption('0.5')
+  await button(page, 'Play').click()
+  await expect.poll(offset).toBeLessThan(0.94)
+  const from = await position()
+  await expect.poll(position).not.toBe(from)
+  await button(page, 'Pause').click()
+  const stopped = await position()
+  const fraction = await offset()
+  expect(fraction).toBeGreaterThan(0)
+  await page.waitForTimeout(220)
+  expect(await position()).toEqual(stopped)
+  await page.setViewportSize({ width: 768, height: 1024 })
+  await panel.getByLabel('Speed').selectOption('2')
+  await expect.poll(offset).toBeCloseTo(fraction, 2)
+  await button(page, 'Play').click()
+  await expect.poll(offset).toBeLessThan(fraction)
+  await button(page, 'Show entire network').click()
+  await expect(panel.locator('[data-link]')).toHaveCount(34)
+  await button(page, 'Replay').click()
+  await expect.poll(() => marker.evaluate((node) => node.getAnimations()[0]?.playbackRate)).toBe(2)
+  // Headless Chromium keeps background tabs visible, so inject only the visibility signal.
+  await page.evaluate(() => {
+    Object.defineProperty(document, 'hidden', { configurable: true, value: true })
+    document.dispatchEvent(new Event('visibilitychange'))
+  })
+  await expect(button(page, 'Play')).toBeVisible()
+  await page.evaluate(() => {
+    Reflect.deleteProperty(document, 'hidden')
+    document.dispatchEvent(new Event('visibilitychange'))
+  })
+  await button(page, 'Play').click()
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await expect(panel).toContainText('Reduced motion')
+  await expect.poll(() => marker.evaluate((node) => node.getAnimations().length)).toBe(0)
+  await button(page, 'Next').click()
+  await expect(panel).toContainText('Step 2')
+  await page.getByLabel('Destination endpoint').selectOption('PRouter')
+  await expect(button(page, 'Play')).toBeDisabled()
+  expect(
+    await page.evaluate(async () => (await (await fetch('/api/v1/session')).json()).data.version),
+  ).toBe(0)
   expect(errors).toEqual([])
 })

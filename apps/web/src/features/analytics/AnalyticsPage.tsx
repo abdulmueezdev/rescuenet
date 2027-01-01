@@ -10,6 +10,7 @@ import {
   getAnalytics,
 } from '../../lib/api'
 import { formatRate, formatSimTime, formatUtc, utcDateRange } from '../../lib/format'
+import { buildAnalyticsCsv } from './csv'
 import { DepartmentStatusList } from '../departments/DepartmentStatusList'
 import { SessionBar } from '../session/SessionBar'
 import { sKey, useSession } from '../session/SessionContext'
@@ -69,9 +70,23 @@ function AnalyticsWorkspace() {
 
   const data = analyticsQuery.data
 
+  function downloadCsv() {
+    if (!data) return
+    const blob = new Blob([buildAnalyticsCsv(data)], { type: 'text/csv;charset=utf-8' })
+    const url = URL.createObjectURL(blob)
+    const link = document.createElement('a')
+    link.href = url
+    link.download = 'rescuenet-analytics.csv'
+    link.click()
+    URL.revokeObjectURL(url)
+  }
+
   return (
     <div className="wrap analytics-workspace stack-lg tabular-nums">
-      <section className="panel stack-sm analytics-filter-panel" aria-labelledby="analytics-filters-heading">
+      <section
+        className="panel stack-sm analytics-filter-panel"
+        aria-labelledby="analytics-filters-heading"
+      >
         <div>
           <h2 id="analytics-filters-heading">Cohort filters (UTC)</h2>
           <p className="meta-line">
@@ -139,6 +154,9 @@ function AnalyticsWorkspace() {
             </button>
             <button type="button" className="btn-sm" onClick={clearFilters}>
               Clear filters
+            </button>
+            <button type="button" className="btn-sm" disabled={!data} onClick={downloadCsv}>
+              Download analytics CSV
             </button>
           </div>
 
@@ -377,8 +395,8 @@ export function AnalyticsPage() {
       <section className="intro wrap analytics-intro">
         <h1 className="text-balance">Analytics</h1>
         <p className="text-pretty">
-          Inspect persisted PostgreSQL incident metrics, delivery denominators, and current
-          department reachability.
+          Compare successful deliveries with all attempts, including retries. Check reachability to
+          see which departments can receive messages now.
         </p>
         <SessionBar />
       </section>

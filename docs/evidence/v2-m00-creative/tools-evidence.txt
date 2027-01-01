@@ -1,0 +1,159 @@
+=== TOOL VERSIONS ===
+date: 2027-01-01T13:45:19Z
+which graphify: /home/alucard/.local/bin/graphify
+graphify 0.9.123
+which skillspector: NOT INSTALLED
+
+=== GRAPHIFY PRE-EDIT UPDATE ===
+Updating code graph in . (no LLM needed)...
+[graphify watch] 9 file(s) not classified (no supported extension or shebang), skipped: .env.example, .git, .gitignore, .node-version, .python-version, alembic.ini (+3 more)
+  AST cache: 0/142 files served from cache (0%); 142 to extract
+  AST extraction: 100/142 uncached files (70%) [3 workers]
+  AST extraction: 142/142 uncached files (100%) [3 workers]
+  warning: 1 .sql file(s) contributed nothing to the graph because a dependency is missing: tree_sitter_sql not installed. Install it with: pip install "graphifyy[sql]" (#1745)
+  warning: 1 .yml file(s) contributed nothing to the graph because a dependency is missing: pyyaml not installed; install with `pip install pyyaml`. (#1745)
+  warning: 5 code file(s) yielded no symbols (0.00 MB) — a data file, or source this extractor models no symbols for: apps/api/app.py, apps/api/migrations/env.py, apps/web/playwright.database.config.ts, apps/web/src/lib/api/index.ts, apps/web/vite.config.ts
+[graphify watch] Rebuilt (no clustering): 1142 nodes, 3018 edges
+[graphify watch] graph.json updated in graphify-out
+Code graph updated. For doc/paper/image changes run /graphify --update in your AI assistant.
+Tip: set GEMINI_API_KEY or GOOGLE_API_KEY to use Gemini for semantic extraction.
+
+=== GRAPHIFY SENSITIVE FILE CHECK ===
+nodes=1142 edges=3018 sensitive_node_files=0
+
+=== GRAPHIFY PRE-EDIT QUERY: HomePage Explorer Diagram IncidentNetworkView Player Labs ===
+Graph: graphify-out/graph.json (1142 nodes) | Traversal: BFS depth=2 | Start: ['HomePage()', 'IncidentNetworkView()', 'Diagram()', 'Explorer()', 'Player()', 'Labs()'] | 178 nodes found
+
+[!] TRUNCATED: showing 24 of 178 nodes (~800-token budget). The answer may be among the 154 cut nodes — raise the token budget to 5202 to get all 178 (CLI: --budget 5202, MCP: token_budget=5202) or narrow the query (e.g. context_filter=['call'], or get_node for a specific symbol).
+
+NODE HomePage() [src=apps/web/src/features/home/HomePage.tsx loc=L5 community=]
+NODE IncidentNetworkView() [src=apps/web/src/features/incidents/IncidentNetworkView.tsx loc=L202 community=]
+NODE Diagram() [src=apps/web/src/features/network/Diagram.tsx loc=L174 community=]
+NODE Explorer() [src=apps/web/src/features/network/Explorer.tsx loc=L7 community=]
+NODE Player() [src=apps/web/src/features/labs/Player.tsx loc=L8 community=]
+NODE Labs() [src=apps/web/src/features/labs/Labs.tsx loc=L111 community=]
+NODE HomePage.tsx [src=apps/web/src/features/home/HomePage.tsx loc=L1 community=]
+NODE IncidentNetworkView.tsx [src=apps/web/src/features/incidents/IncidentNetworkView.tsx loc=L1 community=]
+NODE communicationsFor() [src=apps/web/src/features/incidents/IncidentNetworkView.tsx loc=L112 community=]
+NODE downloadSessionReport() [src=apps/web/src/features/incidents/IncidentNetworkView.tsx loc=L348 community=]
+NODE objectValue() [src=apps/web/src/features/incidents/IncidentNetworkView.tsx loc=L54 community=]
+NODE allSessionEvents() [src=apps/web/src/features/incidents/IncidentNetworkView.tsx loc=L64 community=]
+NODE allSessionIncidents() [src=apps/web/src/features/incidents/IncidentNetworkView.tsx loc=L75 community=]
+NODE downloadReport() [src=apps/web/src/features/incidents/IncidentNetworkView.tsx loc=L330 community=]
+NODE advancePlayAll() [src=apps/web/src/features/incidents/IncidentNetworkView.tsx loc=L312 community=]
+NODE selectIncident() [src=apps/web/src/features/incidents/IncidentNetworkView.tsx loc=L304 community=]
+NODE presentationKeys() [src=apps/web/src/features/incidents/IncidentNetworkView.tsx loc=L395 community=]
+NODE replaySelected() [src=apps/web/src/features/incidents/IncidentNetworkView.tsx loc=L324 community=]
+NODE communicationRows() [src=apps/web/src/features/incidents/IncidentNetworkView.tsx loc=L171 community=]
+NODE reportDocument() [src=apps/web/src/features/incidents/IncidentNetworkView.tsx loc=L187 community=]
+NODE sessionReportDocument() [src=apps/web/src/features/incidents/IncidentNetworkView.tsx loc=L195 community=]
+NODE fallbackDelivery() [src=apps/web/src/features/incidents/IncidentNetworkView.tsx loc=L86 community=]
+NODE Diagram.tsx [src=apps/web/src/features/network/Diagram.tsx loc=L1 community=]
+NODE pan() [src=apps/web/src/features/network/Diagram.tsx loc=L259 community=]
+... (truncated — 154 more nodes cut by ~800-token budget. Narrow with context_filter=['call'] or use get_node for a specific symbol)
+
+=== GRAPHIFY EXPLAIN: Player ===
+Node: Player()
+  ID:        apps_web_src_features_labs_player_player
+  Source:    apps/web/src/features/labs/Player.tsx L8
+  Type:      code
+  Community: 
+  Degree:    24
+
+Connections (24):
+  <-- IncidentNetworkView.tsx [imports] [EXTRACTED] apps/web/src/features/incidents/IncidentNetworkView.tsx:L34
+  <-- Labs.tsx [imports] [EXTRACTED] apps/web/src/features/labs/Labs.tsx:L18
+  --> useSession() [calls] [EXTRACTED] apps/web/src/features/labs/Player.tsx:L31
+  <-- IncidentNetworkView() [calls] [EXTRACTED] apps/web/src/features/incidents/IncidentNetworkView.tsx:L499
+  <-- RouteTracePanel.tsx [imports] [EXTRACTED] apps/web/src/features/network/RouteTracePanel.tsx:L16
+  <-- Player.tsx [contains] [EXTRACTED] apps/web/src/features/labs/Player.tsx:L8
+  <-- RouteTracePanel() [calls] [EXTRACTED] apps/web/src/features/network/RouteTracePanel.tsx:L274
+  --> Diagram() [calls] [EXTRACTED] apps/web/src/features/labs/Player.tsx:L301
+  <-- Workbench() [calls] [EXTRACTED] apps/web/src/features/labs/Labs.tsx:L286
+  --> useFocusView() [calls] [EXTRACTED] apps/web/src/features/labs/Player.tsx:L35
+  --> move() [calls] [EXTRACTED] apps/web/src/features/labs/Player.tsx:L89
+  <-- 7. Antigravity takeover verification · M05-D · 15 December 2026 [references] [INFERRED 0.95] docs/CREATIVE_SKILL_REGISTRY.md:L96
+  --> replay() [contains] [EXTRACTED] apps/web/src/features/labs/Player.tsx:L94
+  --> replay() [calls] [EXTRACTED] apps/web/src/features/labs/Player.tsx:L212
+  --> toggle() [contains] [EXTRACTED] apps/web/src/features/labs/Player.tsx:L101
+  --> toggle() [calls] [EXTRACTED] apps/web/src/features/labs/Player.tsx:L213
+  --> jump() [contains] [EXTRACTED] apps/web/src/features/labs/Player.tsx:L86
+  --> jump() [calls] [EXTRACTED] apps/web/src/features/labs/Player.tsx:L210
+  --> revealStage() [contains] [EXTRACTED] apps/web/src/features/labs/Player.tsx:L91
+  <-- M05-D Stage 6 · shared lab player · based on `2aeaf80` [references] [INFERRED 0.95] AImemory.md:L151
+  ... and 4 more (--all lists all 24)
+  Grouped by file:
+    --> apps/web/src/features/labs/Player.tsx: 2 connections
+    <-- docs/DESIGN_ADAPTATION.md: 1 connection
+    <-- docs/M05-DESKTOP-REVIEW.md: 1 connection
+
+=== GRAPHIFY EXPLAIN: IncidentNetworkView ===
+Node: IncidentNetworkView()
+  ID:        apps_web_src_features_incidents_incidentnetworkview_incidentnetworkview
+  Source:    apps/web/src/features/incidents/IncidentNetworkView.tsx L202
+  Type:      code
+  Community: 
+  Degree:    32
+
+Connections (32):
+  <-- IncidentNetworkView.tsx [contains] [EXTRACTED] apps/web/src/features/incidents/IncidentNetworkView.tsx:L202
+  <-- IncidentDetailPage.tsx [imports] [EXTRACTED] apps/web/src/features/incidents/IncidentDetailPage.tsx:L40
+  <-- CommandCenterPage.tsx [imports] [EXTRACTED] apps/web/src/features/incidents/CommandCenterPage.tsx:L37
+  <-- IncidentDetailWorkspace() [calls] [EXTRACTED] apps/web/src/features/incidents/IncidentDetailPage.tsx:L589
+  --> describeApiError() [calls] [EXTRACTED] apps/web/src/features/incidents/IncidentNetworkView.tsx:L368
+  --> useSession() [calls] [EXTRACTED] apps/web/src/features/incidents/IncidentNetworkView.tsx:L203
+  --> labelFor() [calls] [EXTRACTED] apps/web/src/features/incidents/IncidentNetworkView.tsx:L379
+  --> Player() [calls] [EXTRACTED] apps/web/src/features/incidents/IncidentNetworkView.tsx:L499
+  <-- CommandWorkspace() [calls] [EXTRACTED] apps/web/src/features/incidents/CommandCenterPage.tsx:L188
+  --> StateNotice() [calls] [EXTRACTED] apps/web/src/features/incidents/IncidentNetworkView.tsx:L388
+  --> formatSimTime() [calls] [EXTRACTED] apps/web/src/features/incidents/IncidentNetworkView.tsx:L475
+  --> Diagram() [calls] [EXTRACTED] apps/web/src/features/incidents/IncidentNetworkView.tsx:L452
+  --> formatUtc() [calls] [EXTRACTED] apps/web/src/features/incidents/IncidentNetworkView.tsx:L494
+  --> sKey() [calls] [EXTRACTED] apps/web/src/features/incidents/IncidentNetworkView.tsx:L219
+  --> getTopologyState() [calls] [EXTRACTED] apps/web/src/features/incidents/IncidentNetworkView.tsx:L235
+  --> topology() [calls] [EXTRACTED] apps/web/src/features/incidents/IncidentNetworkView.tsx:L231
+  --> listDepartments() [calls] [EXTRACTED] apps/web/src/features/incidents/IncidentNetworkView.tsx:L240
+  --> shortId() [calls] [EXTRACTED] apps/web/src/features/incidents/IncidentNetworkView.tsx:L343
+  --> getIncident() [calls] [EXTRACTED] apps/web/src/features/incidents/IncidentNetworkView.tsx:L226
+  --> downloadSessionReport() [contains] [EXTRACTED] apps/web/src/features/incidents/IncidentNetworkView.tsx:L348
+  ... and 12 more (--all lists all 32)
+  Grouped by file:
+    --> apps/web/src/features/incidents/IncidentNetworkView.tsx: 12 connections
+
+=== GRAPHIFY EXPLAIN: Diagram ===
+Node: Diagram()
+  ID:        apps_web_src_features_network_diagram_diagram
+  Source:    apps/web/src/features/network/Diagram.tsx L174
+  Type:      code
+  Community: 
+  Degree:    15
+
+Connections (15):
+  <-- IncidentNetworkView.tsx [imports] [EXTRACTED] apps/web/src/features/incidents/IncidentNetworkView.tsx:L32
+  <-- IncidentNetworkView() [calls] [EXTRACTED] apps/web/src/features/incidents/IncidentNetworkView.tsx:L452
+  <-- Player() [calls] [EXTRACTED] apps/web/src/features/labs/Player.tsx:L301
+  <-- Diagram.tsx [contains] [EXTRACTED] apps/web/src/features/network/Diagram.tsx:L174
+  <-- Player.tsx [imports] [EXTRACTED] apps/web/src/features/labs/Player.tsx:L4
+  <-- Explorer.tsx [imports] [EXTRACTED] apps/web/src/features/network/Explorer.tsx:L4
+  --> Hardware() [calls] [EXTRACTED] apps/web/src/features/network/Diagram.tsx:L506
+  <-- Explorer() [calls] [EXTRACTED] apps/web/src/features/network/Explorer.tsx:L72
+  <-- 7. Antigravity takeover verification · M05-D · 15 December 2026 [references] [INFERRED 0.95] docs/CREATIVE_SKILL_REGISTRY.md:L96
+  <-- M05-D Stage 6 · shared lab player · based on `2aeaf80` [references] [INFERRED 0.95] AImemory.md:L151
+  --> pan() [contains] [EXTRACTED] apps/web/src/features/network/Diagram.tsx:L259
+  --> pan() [calls] [EXTRACTED] apps/web/src/features/network/Diagram.tsx:L573
+  --> lessonLayout() [calls] [EXTRACTED] apps/web/src/features/network/Diagram.tsx:L224
+  --> Marker() [calls] [EXTRACTED] apps/web/src/features/network/Diagram.tsx:L549
+  --> fit() [contains] [EXTRACTED] apps/web/src/features/network/Diagram.tsx:L255
+
+=== GRAPHIFY POST-EDIT REFRESH ===
+Updating code graph in . (no LLM needed)...
+[graphify watch] 10 file(s) not classified (no supported extension or shebang), skipped: .env.example, .git, .gitignore, .node-version, .python-version, alembic.ini (+4 more)
+[graphify watch] Incremental: re-extracting 14 of 318 scanned files that changed since the last build.
+  AST cache: 0/6 files served from cache (0%); 6 to extract
+  warning: 1 .sql file(s) contributed nothing to the graph because a dependency is missing: tree_sitter_sql not installed. Install it with: pip install "graphifyy[sql]" (#1745)
+  warning: 1 .yml file(s) contributed nothing to the graph because a dependency is missing: pyyaml not installed; install with `pip install pyyaml`. (#1745)
+[graphify watch] Rebuilt (no clustering): 1158 nodes, 3036 edges
+[graphify watch] graph.json updated in graphify-out
+Code graph updated. For doc/paper/image changes run /graphify --update in your AI assistant.
+Tip: set GEMINI_API_KEY or GOOGLE_API_KEY to use Gemini for semantic extraction.
+post_edit_nodes=1158 post_edit_edges=3036 sensitive_node_files=0

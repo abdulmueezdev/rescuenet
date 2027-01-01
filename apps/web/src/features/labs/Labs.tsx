@@ -22,12 +22,18 @@ const labs: {
   id: string
   title: string
   question: string
+  experiment: string
+  takeaway: string
   color: string
   icon: Device['type']
   choices: Record<string, string>
 }[] = [
   {
     id: 'vlan',
+    experiment:
+      'Compare staff to operations with staff to staff. Watch where the switch adds a VLAN tag.',
+    takeaway:
+      'A VLAN groups devices into a local network. Crossing into another VLAN needs a router.',
     title: 'VLAN switching',
     question: 'When does a frame need a router?',
     color: '#e9ccff',
@@ -36,6 +42,10 @@ const labs: {
   },
   {
     id: 'dhcp',
+    experiment:
+      'Follow HStaff1 through Discover → Offer → Request → Acknowledge. Then choose a PC with DHCP off.',
+    takeaway:
+      'A client asks for an address before it has one. The server confirms the lease in the last reply.',
     title: 'DHCP DORA',
     question: 'How does a PC get its first address?',
     color: '#55db9c',
@@ -44,6 +54,10 @@ const labs: {
   },
   {
     id: 'dns-http',
+    experiment:
+      'Load the example website. Find the DNS answer, then watch the connection and HTTP request. Compare TCP DNS.',
+    takeaway:
+      'DNS finds the server address. HTTP asks that server for content. Access rules can treat their ports differently.',
     title: 'DNS & HTTP',
     question: 'What happens before the first GET?',
     color: '#4da2ff',
@@ -52,6 +66,10 @@ const labs: {
   },
   {
     id: 'ftp-email',
+    experiment:
+      'Compare operations and staff FTP, then choose SMTP & POP3. Check which service accepts each connection.',
+    takeaway:
+      'FTP separates commands and file data. SMTP sends mail and POP3 retrieves it. Each connection has its own access check.',
     title: 'FTP & email',
     question: 'Who can open a file connection?',
     color: '#ffd731',
@@ -65,6 +83,10 @@ const labs: {
   },
   {
     id: 'ospf',
+    experiment:
+      'Disable the selected uplink and recalculate. Compare the backup cost, disable the backup, then restore both links.',
+    takeaway:
+      'Dijkstra settles the cheapest known router. Relaxing an edge means lowering a tentative cost if the new path is cheaper. A backup can win when the preferred path disappears.',
     title: 'OSPF & failover',
     question: 'Which route wins after an uplink fails?',
     color: '#fb4903',
@@ -73,6 +95,10 @@ const labs: {
   },
   {
     id: 'nat-acl',
+    experiment:
+      'Compare the two original addresses and translated ports. Then choose Staff ACL and Operations ACL and read the matched rule.',
+    takeaway:
+      'PAT uses ports to return replies to the right client behind a shared address. An access control list (ACL) decides which traffic passes.',
     title: 'NAT, PAT & ACL',
     question: 'How can two clients share an address?',
     color: '#dceeff',
@@ -112,8 +138,8 @@ export function Labs() {
     <section className="intro wrap">
       <h1>Protocol labs</h1>
       <p>
-        Follow a frame, compare access rules or take down a link. Each lesson runs on your isolated
-        copy of the saved network.
+        Start with VLAN switching to follow a frame. Choose any lesson, then use Next to see why
+        each step happens.
       </p>
       <ol className="lab-index">
         {labs.map((item, i) => (
@@ -244,9 +270,7 @@ function Workbench({ lab }: { lab: Lab }) {
           </select>
         </div>
         <p>
-          {lab.id === 'ospf'
-            ? 'Disable the site uplink in the link controls, recalculate, then disable its backup. Restore both to compare costs.'
-            : 'Step through the model. Replay changes only the diagram.'}
+          <strong>Press Play or use Next.</strong> {lab.experiment}
         </p>
       </div>
       {loading && <p role="status">Calculating packet paths…</p>}
@@ -275,6 +299,9 @@ function Workbench({ lab }: { lab: Lab }) {
           priorityLabel={ospfRoute?.label}
         />
       )}
+      <p className="takeaway">
+        <strong>Remember</strong> · {lab.takeaway}
+      </p>
       <SessionBar />
     </div>
   )

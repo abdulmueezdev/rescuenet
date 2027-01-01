@@ -114,8 +114,8 @@ export function ReportIncidentDialog({
       <form onSubmit={(e) => void submitForm(e)} className="stack-md" noValidate>
         <StateNotice
           kind="info"
-          title="Classroom simulation input notice"
-          message="Enter fictional training parameters only. Do not include real patient details, phone numbers, or real emergency addresses."
+          title="Practice report only"
+          message="Use fictional details only. Leave out real names, phone numbers and addresses. The model scores the report and selects departments when you submit."
         />
 
         {errorList.length > 0 && (

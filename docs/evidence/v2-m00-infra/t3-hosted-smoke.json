@@ -1,0 +1,229 @@
+{
+  "audit_date": "2027-01-01",
+  "task": "V2-M00-B",
+  "origin": "https://rescuenet-web-git-feat-m06-c792e6-abdulmueezs-projects-99b2e67f.vercel.app",
+  "share_token_stripped_from_url": true,
+  "vercel_jwt_cookie_set": true,
+  "endpoint_checks_authenticated_browser": {
+    "/api/v1/health": {
+      "http_status": 200,
+      "summary": {
+        "status": "ok"
+      }
+    },
+    "/api/v1/ready": {
+      "http_status": 200,
+      "summary": {
+        "status": "ready"
+      }
+    },
+    "/api/v1/topology": {
+      "http_status": 200,
+      "summary": {
+        "nodes": 36,
+        "links": 34,
+        "runtime_verified": null
+      }
+    },
+    "/api/other": {
+      "http_status": 404,
+      "summary": {
+        "body_type": "text/plain; charset=utf-8"
+      }
+    }
+  },
+  "incident_journey": {
+    "incident_path": "/incidents/9ab42f0a-c631-4837-bf85-58f12a4329a9",
+    "type": "medical",
+    "site": "hospital",
+    "affected_count": 4,
+    "description": "V2-M00-B hosted smoke audit",
+    "created_status_visible": "Classified",
+    "cancelled_status_visible": "Cancelled",
+    "persisted_after_reload": true
+  },
+  "api_responses": [
+    {
+      "method": "GET",
+      "path": "/api/v1/health",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/topology",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/health",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/ready",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/topology",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/other",
+      "status": 404
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/session",
+      "status": 401
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/health",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/session",
+      "status": 401
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/sessions",
+      "status": 201
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/topology/state",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/events",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/analytics",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/incidents",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/departments",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/incidents",
+      "status": 201
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/events",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/analytics",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/session",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/incidents",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/departments",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/topology/state",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/topology/state",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/incidents/9ab42f0a-c631-4837-bf85-58f12a4329a9",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/departments",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/incidents/9ab42f0a-c631-4837-bf85-58f12a4329a9/transition",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/incidents/9ab42f0a-c631-4837-bf85-58f12a4329a9",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/session",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/departments",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/topology/state",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/health",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/session",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/topology/state",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/incidents/9ab42f0a-c631-4837-bf85-58f12a4329a9",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/departments",
+      "status": 200
+    }
+  ],
+  "console_errors": [
+    "Failed to load resource: the server responded with a status of 404 ()",
+    "Failed to load resource: the server responded with a status of 401 ()",
+    "Failed to load resource: the server responded with a status of 401 ()"
+  ],
+  "page_errors": [],
+  "redaction": "Share URL token, cookies, and query strings stripped before saving."
+}
