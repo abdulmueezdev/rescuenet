@@ -1,0 +1,182 @@
+=== V2-M02-PREP TOOLING EVIDENCE ===
+Base origin/main: ada4a3355a653a69ae36ecaf017c25cdbd87823d
+Date: 2027-01-01T19:37:13Z
+
+=== M00 SKILLS SHA256 ===
+skill-inspector/SKILL.md: OK
+chisle/SKILL.md: OK
+antislop/SKILL.md: OK
+antislop-code/SKILL.md: OK
+antislop-copywriting/SKILL.md: OK
+antislop-human/SKILL.md: OK
+antislop-layoutmobile/SKILL.md: OK
+antislop-ui/SKILL.md: OK
+baseline-ui/SKILL.md: OK
+fixing-accessibility/SKILL.md: OK
+fixing-metadata/SKILL.md: OK
+fixing-motion-performance/SKILL.md: OK
+create-design-md/SKILL.md: OK
+improve-ui/SKILL.md: OK
+reticle/SKILL.md: OK
+
+=== V2-M00 CREATIVE SKILLS SHA256 (PRE-EDIT) ===
+teardown/SKILL.md: OK
+teardown/LICENSE: OK
+anatomy/SKILL.md: OK
+anatomy/LICENSE: OK
+seecode/SKILL.md: OK
+seecode/LICENSE: OK
+anima/SKILL.md: OK
+anima/LICENSE: OK
+
+=== PONYTAIL SHA256 ===
+9badd22a32e19cb884e46dfa8d3aae82bb81dfa5484105b8b4f0262df823a509  /home/alucard/Documents/Antigraivty_Data/.agents/skills/ponytail/SKILL.md
+
+=== HOME ~/.impeccable PRE-INSTALL CHECK ===
+ABSENT
+
+=== SKILLSPECTOR AVAILABILITY ===
+NOT INSTALLED (manual static + semantic review fallback)
+
+=== GRAPHIFY PRE-EDIT ===
+graphify 0.9.123
+Updating code graph in . (no LLM needed)...
+  AST cache: 0/104 files served from cache (0%); 104 to extract
+  AST extraction: 100/104 uncached files (96%) [2 workers]
+  AST extraction: 104/104 uncached files (100%) [2 workers]
+  warning: 1 code file(s) yielded no symbols (0.00 MB) — a data file, or source this extractor models no symbols for: web_src/lib/api/index.ts
+[graphify watch] Rebuilt (no clustering): 825 nodes, 2296 edges
+[graphify watch] graph.json updated in graphify-out
+Code graph updated. For doc/paper/image changes run /graphify --update in your AI assistant.
+Tip: set GEMINI_API_KEY or GOOGLE_API_KEY to use Gemini for semantic extraction.
+--- QUERY: Player Labs Diagram Explorer NetworkPage ---
+Graph: graphify-out/graph.json (825 nodes) | Traversal: BFS depth=2 | Start: ['Player()', 'NetworkPage()', 'Explorer()', 'Diagram()', 'Labs()'] | 143 nodes found
+
+[!] TRUNCATED: showing 75 of 143 nodes (~2000-token budget). The answer may be among the 68 cut nodes — raise the token budget to 3908 to get all 143 (CLI: --budget 3908, MCP: token_budget=3908) or narrow the query (e.g. context_filter=['call'], or get_node for a specific symbol).
+
+NODE Player() [src=web_src/features/labs/Player.tsx loc=L8 community=]
+NODE NetworkPage() [src=web_src/features/network/NetworkPage.tsx loc=L99 community=]
+NODE Explorer() [src=web_src/features/network/Explorer.tsx loc=L7 community=]
+NODE Diagram() [src=web_src/features/network/Diagram.tsx loc=L174 community=]
+NODE Labs() [src=web_src/features/labs/Labs.tsx loc=L111 community=]
+NODE Player.tsx [src=web_src/features/labs/Player.tsx loc=L1 community=]
+NODE replay() [src=web_src/features/labs/Player.tsx loc=L94 community=]
+NODE toggle() [src=web_src/features/labs/Player.tsx loc=L101 community=]
+NODE jump() [src=web_src/features/labs/Player.tsx loc=L86 community=]
+NODE revealStage() [src=web_src/features/labs/Player.tsx loc=L91 community=]
+NODE suspend() [src=web_src/features/labs/Player.tsx loc=L157 community=]
+NODE NetworkPage.tsx [src=web_src/features/network/NetworkPage.tsx loc=L1 community=]
+NODE OperationalNetworkSection() [src=web_src/features/network/NetworkPage.tsx loc=L14 community=]
+NODE Explorer.tsx [src=web_src/features/network/Explorer.tsx loc=L1 community=]
+NODE Diagram.tsx [src=web_src/features/network/Diagram.tsx loc=L1 community=]
+NODE pan() [src=web_src/features/network/Diagram.tsx loc=L259 community=]
+NODE lessonLayout() [src=web_src/features/network/Diagram.tsx loc=L32 community=]
+NODE Marker() [src=web_src/features/network/Diagram.tsx loc=L101 community=]
+NODE fit() [src=web_src/features/network/Diagram.tsx loc=L255 community=]
+NODE grid [src=web_src/features/network/Diagram.tsx loc=L8 community=]
+NODE groups [src=web_src/features/network/Diagram.tsx loc=L19 community=]
+NODE Layout [src=web_src/features/network/Diagram.tsx loc=L7 community=]
+NODE Point [src=web_src/features/network/Diagram.tsx loc=L6 community=]
+NODE labs [src=web_src/features/labs/Labs.tsx loc=L21 community=]
+NODE Labs.tsx [src=web_src/features/labs/Labs.tsx loc=L1 community=]
+NODE Workbench() [src=web_src/features/labs/Labs.tsx loc=L182 community=]
+NODE retry() [src=web_src/features/labs/Labs.tsx loc=L235 community=]
+NODE Lab [src=web_src/features/labs/Labs.tsx loc=L109 community=]
+NODE move() [src=web_src/features/labs/model.ts loc=L227 community=]
+NODE model.ts [src=web_src/features/labs/model.ts loc=L1 community=]
+NODE historical() [src=web_src/features/labs/model.ts loc=L230 community=]
+NODE Walkthrough [src=web_src/features/labs/model.ts loc=L23 community=]
+NODE Lesson [src=web_src/features/labs/model.ts loc=L37 community=]
+NODE routeWalkthrough() [src=web_src/features/labs/model.ts loc=L42 community=]
+NODE Step [src=web_src/features/labs/model.ts loc=L3 community=]
+NODE model.test.ts [src=web_src/features/labs/model.test.ts loc=L1 community=]
+NODE IncidentNetworkView.tsx [src=web_src/features/incidents/IncidentNetworkView.tsx loc=L1 community=]
+NODE IncidentNetworkView() [src=web_src/features/incidents/IncidentNetworkView.tsx loc=L215 community=]
+NODE useSession() [src=web_src/features/session/SessionContext.tsx loc=L398 community=]
+NODE RouteTracePanel.tsx [src=web_src/features/network/RouteTracePanel.tsx loc=L1 community=]
+NODE App.tsx [src=web_src/app/App.tsx loc=L1 community=]
+NODE RouteTracePanel() [src=web_src/features/network/RouteTracePanel.tsx loc=L31 community=]
+NODE usePageMeta() [src=web_src/app/usePageMeta.ts loc=L3 community=]
+NODE SessionGate() [src=web_src/features/session/SessionGate.tsx loc=L6 community=]
+NODE App() [src=web_src/app/App.tsx loc=L12 community=]
+NODE DepartmentInventory() [src=web_src/features/departments/DepartmentInventory.tsx loc=L5 community=]
+NODE Hardware() [src=web_src/features/network/Hardware.tsx loc=L3 community=]
+NODE NotFoundPage() [src=web_src/app/NotFoundPage.tsx loc=L4 community=]
+NODE 7. Antigravity takeover verification · M05-D · 15 December 2026 [src=docs/CREATIVE_SKILL_REGISTRY.md loc=L94 community=]
+NODE useFocusView() [src=web_src/features/network/useFocusView.ts loc=L3 community=]
+NODE M05-D desktop refinements [src=docs/DESIGN_ADAPTATION.md loc=L90 community=]
+NODE Stage-by-stage verification summary [src=docs/M05-DESKTOP-REVIEW.md loc=L22 community=]
+NODE (e) `PATTERN → RESCUENET` Mapping Table [src=docs/V2_M00_CREATIVE_AUDIT.md loc=L98 community=]
+NODE IncidentDetailPage.tsx [src=web_src/features/incidents/IncidentDetailPage.tsx loc=L1 community=]
+NODE CommandCenterPage.tsx [src=web_src/features/incidents/CommandCenterPage.tsx loc=L1 community=]
+NODE index.ts [src=web_src/lib/api/index.ts loc=L1 community=]
+--- EXPLAIN: Player ---
+Node: Player()
+  ID:        web_src_features_labs_player_player
+  Source:    web_src/features/labs/Player.tsx L8
+  Type:      code
+  Community:
+  Degree:    24
+
+Connections (24):
+  <-- IncidentNetworkView.tsx [imports] [EXTRACTED] web_src/features/incidents/IncidentNetworkView.tsx:L35
+  <-- Labs.tsx [imports] [EXTRACTED] web_src/features/labs/Labs.tsx:L18
+  <-- IncidentNetworkView() [calls] [EXTRACTED] web_src/features/incidents/IncidentNetworkView.tsx:L518
+  --> useSession() [calls] [EXTRACTED] web_src/features/labs/Player.tsx:L31
+  <-- RouteTracePanel.tsx [imports] [EXTRACTED] web_src/features/network/RouteTracePanel.tsx:L16
+  <-- RouteTracePanel() [calls] [EXTRACTED] web_src/features/network/RouteTracePanel.tsx:L274
+  <-- Player.tsx [contains] [EXTRACTED] web_src/features/labs/Player.tsx:L8
+  --> Diagram() [calls] [EXTRACTED] web_src/features/labs/Player.tsx:L301
+  <-- Workbench() [calls] [EXTRACTED] web_src/features/labs/Labs.tsx:L286
+  --> useFocusView() [calls] [EXTRACTED] web_src/features/labs/Player.tsx:L35
+  --> move() [calls] [EXTRACTED] web_src/features/labs/Player.tsx:L89
+  <-- 7. Antigravity takeover verification · M05-D · 15 December 2026 [references] [INFERRED 0.95] docs/CREATIVE_SKILL_REGISTRY.md:L96
+  --> replay() [contains] [EXTRACTED] web_src/features/labs/Player.tsx:L94
+  --> replay() [calls] [EXTRACTED] web_src/features/labs/Player.tsx:L212
+  --> toggle() [contains] [EXTRACTED] web_src/features/labs/Player.tsx:L101
+  --> toggle() [calls] [EXTRACTED] web_src/features/labs/Player.tsx:L213
+  --> jump() [contains] [EXTRACTED] web_src/features/labs/Player.tsx:L86
+  --> jump() [calls] [EXTRACTED] web_src/features/labs/Player.tsx:L210
+  --> revealStage() [contains] [EXTRACTED] web_src/features/labs/Player.tsx:L91
+  --> suspend() [contains] [EXTRACTED] web_src/features/labs/Player.tsx:L157
+  ... and 4 more (--all lists all 24)
+  Grouped by file:
+    <-- docs/DESIGN_ADAPTATION.md: 1 connection
+    <-- docs/M05-DESKTOP-REVIEW.md: 1 connection
+    <-- docs/V2_M00_CREATIVE_AUDIT.md: 1 connection
+    --> web_src/features/labs/Player.tsx: 1 connection
+--- EXPLAIN: Diagram ---
+Node: Diagram()
+  ID:        web_src_features_network_diagram_diagram
+  Source:    web_src/features/network/Diagram.tsx L174
+  Type:      code
+  Community:
+  Degree:    14
+
+Connections (14):
+  <-- IncidentNetworkView.tsx [imports] [EXTRACTED] web_src/features/incidents/IncidentNetworkView.tsx:L33
+  <-- IncidentNetworkView() [calls] [EXTRACTED] web_src/features/incidents/IncidentNetworkView.tsx:L465
+  <-- Player() [calls] [EXTRACTED] web_src/features/labs/Player.tsx:L301
+  <-- Diagram.tsx [contains] [EXTRACTED] web_src/features/network/Diagram.tsx:L174
+  <-- Player.tsx [imports] [EXTRACTED] web_src/features/labs/Player.tsx:L4
+  <-- Explorer.tsx [imports] [EXTRACTED] web_src/features/network/Explorer.tsx:L4
+  --> Hardware() [calls] [EXTRACTED] web_src/features/network/Diagram.tsx:L506
+  <-- Explorer() [calls] [EXTRACTED] web_src/features/network/Explorer.tsx:L72
+  <-- 7. Antigravity takeover verification · M05-D · 15 December 2026 [references] [INFERRED 0.95] docs/CREATIVE_SKILL_REGISTRY.md:L96
+  --> pan() [contains] [EXTRACTED] web_src/features/network/Diagram.tsx:L259
+  --> pan() [calls] [EXTRACTED] web_src/features/network/Diagram.tsx:L573
+  --> lessonLayout() [calls] [EXTRACTED] web_src/features/network/Diagram.tsx:L224
+  --> Marker() [calls] [EXTRACTED] web_src/features/network/Diagram.tsx:L549
+  --> fit() [contains] [EXTRACTED] web_src/features/network/Diagram.tsx:L255
+--- SENSITIVE CHECK ---
+sensitive_in_manifest: 0
+
+=== GRAPHIFY POST-EDIT ===
+Updating code graph in . (no LLM needed)...
+[graphify watch] Incremental: re-extracting 2 of 105 scanned files that changed since the last build.
+  AST cache: 0/2 files served from cache (0%); 2 to extract
+[graphify watch] Rebuilt (no clustering): 845 nodes, 2316 edges
+[graphify watch] graph.json updated in graphify-out
+Code graph updated. For doc/paper/image changes run /graphify --update in your AI assistant.
+Tip: set GEMINI_API_KEY or GOOGLE_API_KEY to use Gemini for semantic extraction.
+sensitive_in_manifest: 0
