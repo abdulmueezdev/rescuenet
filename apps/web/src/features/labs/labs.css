@@ -741,13 +741,18 @@
 .incident-network-controls label,
 .incident-communication-picker label {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 5px;
-  min-width: min(100%, 340px);
+  min-width: 0;
+  width: min(100%, 420px);
+  max-width: 100%;
   font-weight: 800;
 }
 .incident-network-controls select,
 .incident-communication-picker select {
   min-height: 44px;
+  width: 100%;
+  min-width: 0;
   max-width: 100%;
   border: 2px solid;
   padding: 8px 10px;

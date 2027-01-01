@@ -145,7 +145,7 @@ test('Journeys A, F, G, I and reset: complete visible emergency lifecycle, isola
 
   // Dispatch notifications -> 4 delivered, 0 units allocated yet
   await page.getByRole('button', { name: 'Send emergency notifications' }).click()
-  await expect(page.getByText('What changed')).toBeVisible()
+  await expect(page.locator('.state-success').getByText('What changed')).toBeVisible()
   await expect(page.getByText('Attempts: 1 / 5')).toHaveCount(4)
 
   // Acknowledge all 4 delivered notifications
@@ -401,7 +401,7 @@ test('Journeys B, C, D: network failover cost 101 via link-33, return-path ack e
   await expect(page.getByText('link-33 disabled at topology revision 2.')).toBeVisible()
 
   await page.goto(firstIncidentUrl)
-  await expect(page.getByText(/historical delivered evidence remains preserved/)).toBeVisible()
+  await expect(page.getByText(/Earlier delivered evidence is kept/)).toBeVisible()
   await expect(page.locator('.incident-controls')).toContainText('Restore the return route from Hospital')
   await expect(page.locator('.incident-network-next')).toContainText('Restore the return route')
   await expect(page.locator('.incident-communication-summary')).toContainText('Path · Backup')
@@ -522,6 +522,11 @@ test('Journey E: competing resource demands produce insufficient_capacity shorta
   // Cancel first incident to release 2 fire engines, then allocate remaining 1 on second incident
   await page.goto(firstFireUrl)
   await page.getByRole('button', { name: 'Cancel incident' }).click()
+  const cancelDialog = page.getByRole('alertdialog', { name: 'Cancel incident' })
+  await expect(cancelDialog).toBeVisible()
+  await expect(cancelDialog).toContainText('releases all')
+  await cancelDialog.getByRole('button', { name: 'Confirm cancellation' }).click()
+  await expect(cancelDialog).toBeHidden()
   await expect(
     page.getByText('All active allocated resource units were released once.'),
   ).toBeVisible()

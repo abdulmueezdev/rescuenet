@@ -9,16 +9,14 @@ export function TermChip({ term, label }: { term: GlossaryTermKey; label?: strin
   const open = hoverOpen || focusOpen || pinnedOpen
 
   return (
-    <span
-      className="term-chip-wrap"
-      onMouseEnter={() => setHoverOpen(true)}
-      onMouseLeave={() => setHoverOpen(false)}
-    >
+    <span className="term-chip-wrap">
       <button
         type="button"
         className="term-chip"
         aria-describedby={open ? tipId : undefined}
         aria-expanded={open}
+        onMouseEnter={() => setHoverOpen(true)}
+        onMouseLeave={() => setHoverOpen(false)}
         onFocus={() => setFocusOpen(true)}
         onBlur={() => {
           setFocusOpen(false)
@@ -53,11 +51,11 @@ export function TermChipRow({
   label?: string
 }) {
   return (
-    <div className="term-chip-row" aria-label={label}>
+    <fieldset className="term-chip-row" aria-label={label}>
       <span className="term-chip-row-label">Key terms</span>
       {terms.map((term) => (
         <TermChip key={term} term={term} />
       ))}
-    </div>
+    </fieldset>
   )
 }

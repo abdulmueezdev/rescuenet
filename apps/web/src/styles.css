@@ -367,6 +367,17 @@ h3 {
   padding-block: 4px;
 }
 
+.fact-disclosure {
+  font-size: 0.84rem;
+}
+
+.fact-disclosure summary {
+  font-weight: 700;
+  min-height: 44px;
+  padding-block: 8px;
+  display: list-item;
+}
+
 .inventory-list {
   margin-top: 40px;
   max-width: 54rem;
@@ -1504,9 +1515,9 @@ h3 {
   *,
   *::before,
   *::after {
-    animation: none !important;
-    transition: none !important;
-    scroll-behavior: auto !important;
+    animation: none;
+    transition: none;
+    scroll-behavior: auto;
   }
 }
 
@@ -1739,8 +1750,8 @@ h3 {
   width: auto;
   margin-top: 0;
   max-width: 72ch;
-  font-size: 1rem;
-  line-height: 1.4;
+  font-size: 1.02rem;
+  line-height: 1.42;
 }
 
 .next-action-bar {
@@ -1773,6 +1784,11 @@ h3 {
   flex-wrap: wrap;
   align-items: center;
   gap: 6px 8px;
+  border: 0;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+  max-width: 100%;
 }
 
 .term-chip-row-label {
@@ -1841,17 +1857,6 @@ h3 {
   display: none;
 }
 
-.fact-disclosure {
-  font-size: 0.84rem;
-}
-
-.fact-disclosure > summary {
-  font-weight: 700;
-  min-height: 44px;
-  padding-block: 8px;
-  display: list-item;
-}
-
 .command-workspace {
   padding-block: 16px 32px;
 }
@@ -1900,10 +1905,18 @@ h3 {
   }
   .next-action-card {
     padding: 14px;
+    min-width: 0;
+    max-width: 100%;
+  }
+  .next-action-card .status-badge {
+    white-space: normal;
+    max-width: 100%;
   }
   .next-action-primary,
   .next-action-primary > .pill {
     width: 100%;
+    max-width: 100%;
+    min-width: 0;
   }
 }
 
@@ -1921,11 +1934,6 @@ h3 {
   overflow-wrap: anywhere;
 }
 
-.next-message {
-  font-size: 1.04rem;
-  line-height: 1.45;
-  max-width: 66ch;
-}
 .notif-grid > :only-child {
   grid-column: 1 / -1;
 }

@@ -5,6 +5,7 @@ export function ModalDialog({
   title,
   role = 'dialog',
   closeOnBackdrop = true,
+  closeOnEscape = closeOnBackdrop,
   onClose,
   children,
 }: {
@@ -12,6 +13,7 @@ export function ModalDialog({
   title: string
   role?: 'dialog' | 'alertdialog'
   closeOnBackdrop?: boolean
+  closeOnEscape?: boolean
   onClose: () => void
   children: ReactNode
 }) {
@@ -42,7 +44,7 @@ export function ModalDialog({
         triggerRef.current?.focus()
       }}
       onCancel={(event) => {
-        if (!closeOnBackdrop) {
+        if (!closeOnEscape) {
           event.preventDefault()
           return
         }
@@ -54,7 +56,7 @@ export function ModalDialog({
         }
       }}
       onKeyDown={(event) => {
-        if (event.key === 'Escape' && closeOnBackdrop) {
+        if (event.key === 'Escape' && closeOnEscape) {
           onClose()
         }
       }}

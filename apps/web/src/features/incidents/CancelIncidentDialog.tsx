@@ -20,6 +20,7 @@ export function CancelIncidentDialog({
       role="alertdialog"
       title="Cancel incident"
       closeOnBackdrop={false}
+      closeOnEscape={!busy}
       onClose={() => {
         if (!busy) onClose()
       }}

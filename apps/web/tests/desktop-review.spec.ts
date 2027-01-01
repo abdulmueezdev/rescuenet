@@ -135,7 +135,11 @@ test('desktop review captures every main page at laptop scale', async ({ page },
   await capture(page, info, '03-incident-classified')
   await assertAxe(page)
   await page.getByRole('button', { name: 'Send emergency notifications' }).click()
-  await expect(page.getByText('What changed')).toBeVisible()
+  await expect(page.locator('.state-success').getByText('What changed')).toBeVisible()
+  const evidenceToggles = page.locator('.notif-card details > summary')
+  for (let i = 0; i < (await evidenceToggles.count()); i++) {
+    await evidenceToggles.nth(i).click()
+  }
   await expect(
     page.getByText(/Historical delivery trace \(Attempt 1, topology rev 0\)/),
   ).toHaveCount(4)
