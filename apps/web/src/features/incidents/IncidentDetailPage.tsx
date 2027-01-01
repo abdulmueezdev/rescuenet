@@ -37,6 +37,7 @@ import { SessionGate } from '../session/SessionGate'
 import { EventTimeline } from './EventTimeline'
 import { NotificationCard } from './NotificationCard'
 import { ResourceAllocationTable } from './ResourceAllocationTable'
+import { deliveryRecovery } from './deliveryRecovery'
 import { IncidentNetworkView } from './IncidentNetworkView'
 
 const LIFECYCLE_STAGES = [
@@ -187,16 +188,19 @@ function IncidentDetailWorkspace({ incidentId }: { incidentId: string }) {
     : incident.notifications.reduce((sum, n) => sum + outstanding(n), 0)
 
   const initial = incident.status === 'classified' || hasPending
-  const waiting = incident.notifications.filter((n) => n.status !== 'acknowledged')
+  const waiting = incident.notifications.filter((n) => n.status === 'delivered')
   const name = (n: Notification) => labelFor(DEPARTMENT_NAMES, n.department_id)
   const reachable = (n: Notification) =>
     deptMap.get(n.department_id)?.reachability !== 'modeled_unreachable'
-  const delivered = waiting.find((n) => n.status === 'delivered' && reachable(n))
-  const failed = waiting.find((n) => n.status === 'blocked' || n.status === 'unreachable')
+  const delivered = waiting.find(reachable)
+  const failed = incident.notifications.find((n) => n.status === 'blocked' || n.status === 'unreachable')
   const needed = incident.notifications.filter(
     (n) => n.status === 'acknowledged' && outstanding(n) > 0,
   )
-  const offline = [...waiting, ...needed].filter((n) => !reachable(n))
+  const offline = incident.notifications.filter(
+    (n) => (n.status !== 'acknowledged' || outstanding(n) > 0) && !reachable(n),
+  )
+  const recovery = deliveryRecovery(incident.notifications, departments)
   const short = needed.filter((n) => {
     const dept = deptMap.get(n.department_id)
     return dept && reachable(n) && dept.available < outstanding(n)
@@ -465,9 +469,9 @@ function IncidentDetailWorkspace({ incidentId }: { incidentId: string }) {
                       ? 'Units are responding. Resolve when the exercise ends to release them.'
                       : canRespond
                         ? 'Every department confirmed receipt and all units are reserved. Send the units out.'
-                        : waiting.length
+                        : recovery ?? (waiting.length
                           ? `Waiting for ${waiting.map(name).join(', ')}. Confirm each reply, then allocate units.`
-                          : `All departments confirmed receipt. Reserve the remaining ${totalOutstanding} units before marking them responding.`}
+                          : `All departments confirmed receipt. Reserve the remaining ${totalOutstanding} units before marking them responding.`)}
               </p>
             </div>
             <button
@@ -495,14 +499,6 @@ function IncidentDetailWorkspace({ incidentId }: { incidentId: string }) {
                   and return here to continue.
                 </p>
               )}
-              {failed && (
-                <p>
-                  {name(failed)} delivery {failed.status}.{' '}
-                  {failed.attempt_count >= 5
-                    ? 'All five attempts were used. Cancel this incident to close it.'
-                    : 'Check the route, then retry delivery in Department notifications below.'}
-                </p>
-              )}
               {short.length > 0 && (
                 <p>
                   Too few free units at {short.map(name).join(', ')}.{' '}
@@ -513,7 +509,7 @@ function IncidentDetailWorkspace({ incidentId }: { incidentId: string }) {
                 </p>
               )}
               <div className="flex flex-wrap gap-3">
-                {!delivered && failed && reachable(failed) && failed.attempt_count < 5 && (
+                {failed && deptMap.get(failed.department_id)?.reachability === 'modeled_reachable' && failed.attempt_count < 5 && (
                   <button
                     type="button"
                     className="pill primary"

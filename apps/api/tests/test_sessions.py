@@ -247,7 +247,9 @@ def test_session_security(app, start, owner):
     )
 
 
-def test_secure_creation_and_replay(app):
+@pytest.mark.parametrize("cookie_name", ["rescuenet", "rescuenet_acceptance"])
+def test_secure_creation_and_replay(app, cookie_name):
+    app.config["DEMO_COOKIE_NAME"] = cookie_name
     app.config.update(
         COOKIE_SECURE=True, ALLOWED_ORIGINS=("https://example.test", ORIGIN)
     )
@@ -258,7 +260,8 @@ def test_secure_creation_and_replay(app):
     url = "https://example.test/api/v1/sessions"
     opts = headers(origin="https://example.test")
     response = client.post(url, json={}, headers=opts)
-    assert "Secure" in response.headers["Set-Cookie"]
+    cookie = client.get_cookie(cookie_name, domain="example.test", path=BASE)
+    assert cookie and cookie.secure and cookie.http_only and cookie.same_site == "Lax"
     assert client.post(url, json={}, headers=opts).json["data"] == response.json["data"]
     assert client.post(url, json={"seed": 1}, headers=opts).status_code == 409
 
