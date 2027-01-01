@@ -1,4 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
+import 'lenis/dist/lenis.css'
 import { useCallback, useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router'
 import { usePageMeta } from '../../app/usePageMeta'
@@ -17,6 +18,7 @@ import { Hardware } from '../network/Hardware'
 import { LinkControls } from '../network/LinkControls'
 import { Player } from './Player'
 import { historical, type Lesson } from './model'
+import { useDesktopSmoothScroll } from './useDesktopSmoothScroll'
 
 const labs: {
   id: string
@@ -111,6 +113,7 @@ type Lab = (typeof labs)[number]
 export function Labs() {
   const { lesson } = useParams()
   const lab = labs.find((l) => l.id === lesson)
+  useDesktopSmoothScroll(Boolean(lab))
   usePageMeta(
     lab?.title ?? 'Protocol labs',
     lab?.question ?? 'Explore six educational network simulations with step-by-step packet traces.',
@@ -283,14 +286,16 @@ function Workbench({ lab }: { lab: Lab }) {
         </p>
       )}
       {snapshot.data && response && (
-        <Player
-          key={run}
-          trace={response}
-          parameters={response.scenario}
-          snapshot={snapshot.data}
-          historical={previous}
-          recalculate={() => void retry()}
-        />
+        <div id="lab-player" className="lab-player-anchor">
+          <Player
+            key={run}
+            trace={response}
+            parameters={response.scenario}
+            snapshot={snapshot.data}
+            historical={previous}
+            recalculate={() => void retry()}
+          />
+        </div>
       )}
       {lab.id === 'ospf' && state && (
         <LinkControls
