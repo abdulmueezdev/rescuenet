@@ -1,4 +1,3 @@
-import { useSession } from '../session/SessionContext'
 import { DepartmentIcon } from '../../components/DepartmentIcon'
 import { StatusBadge, toneForStatus } from '../../components/StatusBadge'
 import type { Department, IncidentStatus, Notification } from '../../lib/api'
@@ -10,6 +9,7 @@ import {
   formatUtc,
   labelFor,
 } from '../../lib/format'
+import { useSession } from '../session/SessionContext'
 
 export function NotificationCard({
   notification,
@@ -66,7 +66,6 @@ export function NotificationCard({
           <div className="min-w-0">
             <h3>{deptName}</h3>
             <p className="meta-line">
-              Required:{' '}
               {requiredEntries
                 .map(([kind, units]) => `${units} ${labelFor(RESOURCE_LABELS, kind)}`)
                 .join(', ')}{' '}
@@ -111,10 +110,10 @@ export function NotificationCard({
       {trace && (
         <div className="trace-box stack-sm">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <strong>
-              Historical delivery trace (Attempt {trace.attempt_number}, topology rev{' '}
-              {trace.topology_revision})
-            </strong>
+            <p className="route-direction">
+              Forward · {trace.origin} {trace.outcome === 'delivered' ? '→' : '×'}{' '}
+              {trace.destination}
+            </p>
             <div className="flex flex-wrap gap-2">
               {trace.uses_backup && <StatusBadge label="Backup path" tone="warn" glyph="route" />}
               <StatusBadge
@@ -124,18 +123,15 @@ export function NotificationCard({
               />
             </div>
           </div>
-          <p className="route-direction">
-            Forward · {trace.origin} {trace.outcome === 'delivered' ? '→' : '×'} {trace.destination}{' '}
-            · {trace.route_cost === null ? 'No route' : `Cost ${trace.route_cost}`}
-            {trace.outcome !== 'delivered' && <span> · {trace.reason.replaceAll('_', ' ')}</span>}
-          </p>
-          <details>
+          <details className="fact-disclosure">
             <summary>Delivery evidence</summary>
-            <p className="meta-line">{trace.reason}</p>
             <p className="meta-line">
-              {trace.origin} to {trace.destination} via {trace.proxy_protocol.toUpperCase()}{' '}
-              reachability proxy · Path class: {trace.path_class} · Route cost:{' '}
-              {trace.route_cost !== null ? trace.route_cost : 'Unreachable'} (observed{' '}
+              Historical delivery trace (Attempt {trace.attempt_number}, topology rev{' '}
+              {trace.topology_revision})
+            </p>
+            <p className="meta-line">
+              {trace.proxy_protocol.toUpperCase()} proxy · Path class: {trace.path_class} · Route
+              cost: {trace.route_cost !== null ? trace.route_cost : 'Unreachable'} (observed{' '}
               {trace.cost_breakdown.observed_config_cost}, illustrative{' '}
               {trace.cost_breakdown.illustrative_model_cost})
             </p>
@@ -177,23 +173,22 @@ export function NotificationCard({
       {ackTrace && (
         <div className="trace-box stack-sm">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <strong>
-              Historical acknowledgment return path (topology rev {ackTrace.topology_revision})
-            </strong>
+            <p className="route-direction">
+              Reply · {ackTrace.origin} → {ackTrace.destination}
+            </p>
             {ackTrace.uses_backup && (
               <StatusBadge label="Return backup path" tone="warn" glyph="route" />
             )}
           </div>
-          <p className="route-direction">
-            Reply · {ackTrace.origin} → {ackTrace.destination} · Cost {ackTrace.route_cost}
-          </p>
-          <details>
+          <details className="fact-disclosure">
             <summary>Return evidence</summary>
             <p className="meta-line">
+              Historical acknowledgment return path (topology rev {ackTrace.topology_revision})
+            </p>
+            <p className="meta-line">
               Session {session?.id.slice(0, 8)} · {ackTrace.proxy_protocol.toUpperCase()} · Delivery
-              snapshot {trace?.model_provenance.snapshot_sha256.slice(0, 10) ?? 'unavailable'} ·{' '}
-              {ackTrace.origin} to {ackTrace.destination} · Cost {ackTrace.route_cost} ·{' '}
-              {ackTrace.logical_path.join(' -> ')}
+              snapshot {trace?.model_provenance.snapshot_sha256.slice(0, 10) ?? 'unavailable'} ·
+              Cost {ackTrace.route_cost} · {ackTrace.logical_path.join(' -> ')}
             </p>
             <div className="link-chip-row">
               <strong>Return links:</strong>
@@ -219,8 +214,7 @@ export function NotificationCard({
         (notification.status === 'delivered' || notification.status === 'acknowledged') &&
         currentDepartment.reachability === 'modeled_unreachable' && (
           <p className="field-error">
-            Current session topology shows {deptName} is unreachable right now, while historical{' '}
-            {notification.status} evidence remains preserved.
+            {deptName} is unreachable right now. Earlier {notification.status} evidence is kept.
           </p>
         )}
     </article>
