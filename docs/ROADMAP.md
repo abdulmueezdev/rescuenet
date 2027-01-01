@@ -9,8 +9,8 @@ Plan sequentially by dependencies, not arbitrary calendar promises. CTO owns dec
 | [M02-A](../tasks/M02-A-EMERGENCY-ENGINE.md) | Member 4 · PostgreSQL, migrations, session isolation, deterministic classification, generation, pending notifications, events and idempotency | Approved M00, real PostgreSQL and contract tests |
 | [M02-B](../tasks/M02-B-RESOURCE-LIFECYCLE.md) | Member 4 · Incident lifecycle, transactional allocation, explicit shortages, cancellation, release, reset safety and bounded clock | Approved and merged (`PR #3`, `d19a389`); [evidence](M02-B.md) and [CTO-15 repair](../tasks/M02-B-R1-CTO-CORRECTION.md). |
 | [M03-A](../tasks/M03-A-NETWORK-SIMULATION.md) | Member 4 · routing model, physical/logical graphs, Dijkstra traces, session-scoped topology overlays, failover and modeled ACL decisions ([CTO repair](../tasks/M03-A-R1-CTO-CORRECTION.md)) | Approved & merged (`PR #4`, `a2d9a4f`); resolves CTO-06, CTO-14, CTO-16..22 & establishes [Creative Registry](CREATIVE_SKILL_REGISTRY.md). |
-| [M03-B](../tasks/M03-B-NETWORK-DISPATCH.md) | Member 4 · notification delivery, bounded retries (max 5), return-path acks, reachability-gated allocation, migration `0003` and session-scoped analytics | Open on `feat/m03-b-network-dispatch` for CTO review; [M03-B evidence](M03-B.md); M04 gated on M03-B approval. |
-| M04 | Member 5: design system, dashboard, report & dispatch workflow, real backend integration, incident detail and analytics | M02/M03; live UI proof |
+| [M03-B](../tasks/M03-B-NETWORK-DISPATCH.md) | Member 4 · notification delivery, bounded retries (max 5), return-path acks, reachability-gated allocation, migration `0003` and session-scoped analytics | Approved & merged (`PR #5`, `16239f9`); [M03-B evidence](M03-B.md). |
+| [M04](../tasks/M04-COMMAND-CENTER.md) | Member 5 · modular design adaptation, command center, report & dispatch workflows, `/network` overlays, `/analytics` and real-UI Playwright/axe verification | Open on `feat/m04-command-center` for CTO review; [M04 evidence](M04.md); M05 gated on M04 approval. |
 | M05 | Members 4–5: network explorer, six protocol labs, original animation and readable mobile controls | M03/M04; model outputs drive animation; all P0 lessons |
 | M06 | Full-system test, security, accessibility, performance, native evidence reconciliation; Vercel staging/production after approval | M01–M05; P0 acceptance matrix, no false live claims |
 | M07 | submission package: clean `.pkt`, report, architecture diagrams, demo/viva, final tagged release and backup | M06, owner acceptance |
@@ -30,7 +30,7 @@ Visual excellence must not postpone network and backend correctness. Optional is
 
 | Finding | Definition and milestone |
 |---|---|
-| CTO-05 | Modularize growing frontend feature code during M04. |
+| CTO-05 | Resolved in M04 (`feat/m04-command-center`): refactored `main.tsx` into `app/`, `components/`, `lib/api/`, and feature modules with typed 21-operation client and session-scoped TanStack Query keys. |
 | CTO-06 | Resolved in M03-A (`feat/m03-a-network-simulation`): `GET /topology` preserves `saved_packet_tracer_snapshot`; `GET /topology/state` and `POST /network/trace` expose snapshot provenance, model provenance and `topology_revision`. |
 | CTO-07 | Verify paired frontend, API and database Vercel deployment during M06. |
 | CTO-09 | M02-B canonical, bounded idempotency route identity; migrate without losing M02-A receipts. |
@@ -47,3 +47,5 @@ Visual excellence must not postpone network and backend correctness. Optional is
 | CTO-20 | Resolved in M03-A-R1 (`feat/m03-a-network-simulation`): `SERVER-ACCESS` matches explicit normalized `(transport_protocol, dst_ip, destination_port)` tuples and operations subnets while keeping `PT-07` modes labeled. |
 | CTO-21 | Resolved in M03-A-R1 (`feat/m03-a-network-simulation`): Layer 2 switches reject routed IP trace requests (`422`); `ISP <-> Internet` uses `link-32` (`static_default`) without hairpinning; `27x26` pairs verified. |
 | CTO-22 | Resolved in M03-A-R1 (`feat/m03-a-network-simulation`): unified `model_provenance` across `/topology/state`, `/network/trace`, OpenAPI and docs. |
+| CTO-23 | Resolved in M04 (`feat/m04-command-center`): aligned `apps/api/rescuenet/analytics.py` strict RFC 3339 UTC timestamp validation (`UTC_RFC3339_RE`) with `apps/api/openapi.json` (`1.3.1`), parameter schema checks, and regression tests. |
+| CTO-24 | Resolved in M04 (`feat/m04-command-center`): upgraded `apps/web/tests/database.spec.ts` to test real visible UI Journeys A–J with axe WCAG 2.2 AA and 13 seeded screenshots against disposable PostgreSQL + Flask. |
