@@ -12,6 +12,46 @@ RESCUENET_PORT=4180 "./scripts/run_local.sh" start --rebuild
 
 Check **Build V2-M00.5-R1** in the top banner. Stop an existing launcher on another port with `"./scripts/run_local.sh" stop` before starting again. The launcher preserves its database volume; development and acceptance use separate cookies in the same browser.
 
+### Launcher recovery
+
+Docker keeps the same local database across checkouts. Each OS user now has one credential file per container, shared by all checkouts using the same state directory. Find its path without displaying passwords.
+
+```sh
+container="${RESCUENET_DB_CONTAINER:-rescuenet-local-db}"
+dir="${XDG_STATE_HOME:-$HOME/.local/state}/rescuenet-local/$container"
+printf '%s\n' "$dir/db.env"
+```
+
+The launcher uses that file first. If absent, it copies the current checkout's `.rescuenet-local/db.env` and preserves the original. Only a new container with neither file gets fresh credentials. Logs and server PIDs stay in each checkout. Stopping the launcher also stops the shared database, so coordinate with anyone using it.
+
+1. **Missing credentials for an existing container** — Check the container name and state directory. Run the updated launcher from a checkout with the working legacy file first, then retry the new checkout. If restoring a trusted backup, use directory mode `700` and file mode `600`.
+2. **Credentials do not match** — A stale shared file takes precedence. Stop local clients. Preserve the stale file under a unique private backup name before restoring a known working file. Never delete the container or volume. If the container is missing but its volume survived, restore the matching file before starting.
+3. **Manual password sync, local administrator only** — If no working copy remains, set `umask 077`, run `mkdir -p "$dir"` and `chmod 700 "$dir"`, then use a trusted private editor to prepare `"$dir/db.env"` with three different random passwords (48 hex characters each). Replace the placeholders below. Keep a protected backup of any previous file. Never paste passwords into commands, logs or tickets.
+
+   ```text
+   RESCUENET_DB_ADMIN_PASSWORD=<admin-password>
+   RESCUENET_DB_MIGRATE_PASSWORD=<migration-password>
+   RESCUENET_DB_RUNTIME_PASSWORD=<runtime-password>
+   ```
+
+   Run `chmod 600 "$dir/db.env"`. Open the existing local container's administrator console. Start the container first if stopped.
+
+   ```sh
+   docker start "$container"
+   docker exec -it "$container" psql -X -U postgres -d "${RESCUENET_DB_NAME:-rescuenet_local}"
+   ```
+
+   At the psql prompt, run each command separately. Enter the corresponding value twice at the hidden prompts, in file order. This manually changes the three database passwords. If administrator access fails, ask the database owner for help. Keep authentication enabled.
+
+   ```text
+   \password postgres
+   \password rescuenet_migrate
+   \password rescuenet_runtime
+   \q
+   ```
+
+4. Run `RESCUENET_PORT=4180 ./scripts/run_local.sh start` and then `RESCUENET_PORT=4180 ./scripts/run_local.sh status`. Expect health and readiness HTTP 200. Check that previous incidents remain available in the original browser session.
+
 ## Start from Home (3-click flow)
 
 On **Home**, you can step through or skip the **Quick tour** (saved client-side in `localStorage`, separate from simulation state; use **Replay quick tour** to reopen it). Below the tour sit three guided paths with steps, estimated minutes, and level:

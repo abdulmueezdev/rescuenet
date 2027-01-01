@@ -3,7 +3,6 @@ set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 STATE_DIR="$ROOT/.rescuenet-local"
-ENV_FILE="$STATE_DIR/db.env"
 PID_FILE="$STATE_DIR/server.pid"
 LOG_FILE="$STATE_DIR/server.log"
 
@@ -13,6 +12,11 @@ DB_NAME="${RESCUENET_DB_NAME:-rescuenet_local}"
 DB_CONTAINER="${RESCUENET_DB_CONTAINER:-rescuenet-local-db}"
 DB_VOLUME="${RESCUENET_DB_VOLUME:-rescuenet-local-pgdata}"
 BASE_URL="http://127.0.0.1:${PORT}"
+
+if [[ ! "$DB_CONTAINER" =~ ^[a-zA-Z0-9][a-zA-Z0-9_.-]*$ ]]; then
+  echo "Invalid local database container name." >&2
+  exit 1
+fi
 
 ACTION="${1:-start}"
 REBUILD="${2:-}"
@@ -53,7 +57,7 @@ stop_server() {
   fi
   rm -f "$PID_FILE"
   if command -v docker >/dev/null 2>&1; then
-    if docker ps --format '{{.Names}}' | grep -qx "$DB_CONTAINER"; then
+    if docker ps --format '{{.Names}}' | grep -Fxq -- "$DB_CONTAINER"; then
       docker stop "$DB_CONTAINER" >/dev/null
       echo "Stopped local PostgreSQL container '$DB_CONTAINER' (data preserved in volume '$DB_VOLUME')."
     fi
@@ -106,27 +110,54 @@ ensure_database() {
   fi
 
   require_cmd docker
-  if [ ! -f "$ENV_FILE" ]; then
-    umask 077
-    python3 - <<PY >"$ENV_FILE"
+  local containers db_dir env_file temp key value
+  containers="$(docker ps -a --format '{{.Names}}')"
+  db_dir="${XDG_STATE_HOME:-$HOME/.local/state}/rescuenet-local/$DB_CONTAINER"
+  env_file="$db_dir/db.env"
+  umask 077
+  mkdir -p "$db_dir"
+  chmod 700 "$db_dir"
+  if [ ! -f "$env_file" ]; then
+    if [ ! -f "$STATE_DIR/db.env" ] && grep -Fxq -- "$DB_CONTAINER" <<<"$containers"; then
+      echo "Credentials for existing container '$DB_CONTAINER' not found on this machine. See docs/USER_GUIDE.md — Launcher recovery." >&2
+      exit 1
+    fi
+    temp="$(mktemp "$db_dir/.db.env.XXXXXX")"
+    if [ -f "$STATE_DIR/db.env" ]; then
+      cp "$STATE_DIR/db.env" "$temp"
+    else
+      python3 - <<'PY' >"$temp"
 import secrets
-print(f"RESCUENET_DB_ADMIN_PASSWORD={secrets.token_hex(24)}")
-print(f"RESCUENET_DB_MIGRATE_PASSWORD={secrets.token_hex(24)}")
-print(f"RESCUENET_DB_RUNTIME_PASSWORD={secrets.token_hex(24)}")
+for role in ("ADMIN", "MIGRATE", "RUNTIME"):
+    print(f"RESCUENET_DB_{role}_PASSWORD={secrets.token_hex(24)}")
 PY
-    chmod 600 "$ENV_FILE"
+    fi
+    # Publish atomically without replacing another checkout's credentials.
+    ln "$temp" "$env_file" || test -f "$env_file"
+    rm -f "$temp"
   fi
+  chmod 600 "$env_file"
 
-  # shellcheck disable=SC1090
-  source "$ENV_FILE"
+  # Treat legacy assignments as data, never as shell commands.
+  local RESCUENET_DB_ADMIN_PASSWORD="" RESCUENET_DB_MIGRATE_PASSWORD="" RESCUENET_DB_RUNTIME_PASSWORD=""
+  while IFS='=' read -r key value || [ -n "$key" ]; do
+    case "$key" in
+      RESCUENET_DB_ADMIN_PASSWORD|RESCUENET_DB_MIGRATE_PASSWORD|RESCUENET_DB_RUNTIME_PASSWORD)
+        printf -v "$key" '%s' "$value" ;;
+    esac
+  done < "$env_file"
+  if [[ -z "$RESCUENET_DB_ADMIN_PASSWORD" || -z "$RESCUENET_DB_MIGRATE_PASSWORD" || -z "$RESCUENET_DB_RUNTIME_PASSWORD" ]]; then
+    echo "Incomplete database credentials. See docs/USER_GUIDE.md — Launcher recovery." >&2
+    exit 1
+  fi
 
   local pg_image="postgres:16-alpine"
   if docker image inspect "postgres@sha256:f2f98726820d0342055351c6e9d36e705f5bfffb3dd53ff556325114b08afb6d" >/dev/null 2>&1; then
     pg_image="postgres@sha256:f2f98726820d0342055351c6e9d36e705f5bfffb3dd53ff556325114b08afb6d"
   fi
 
-  if docker ps -a --format '{{.Names}}' | grep -qx "$DB_CONTAINER"; then
-    if ! docker ps --format '{{.Names}}' | grep -qx "$DB_CONTAINER"; then
+  if grep -Fxq -- "$DB_CONTAINER" <<<"$containers"; then
+    if ! docker ps --format '{{.Names}}' | grep -Fxq -- "$DB_CONTAINER"; then
       echo "Starting existing PostgreSQL container '$DB_CONTAINER' ..."
       docker start "$DB_CONTAINER" >/dev/null
     fi
