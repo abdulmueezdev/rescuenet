@@ -29,6 +29,7 @@ import {
   labelFor,
   shortId,
 } from '../../lib/format'
+import { deliveryRecovery } from './deliveryRecovery'
 import { Diagram } from '../network/Diagram'
 import { sKey, useSession } from '../session/SessionContext'
 import { Player } from '../labs/Player'
@@ -49,6 +50,16 @@ const statusLabel: Record<string, string> = {
   acknowledged: 'Acknowledged',
   blocked: 'Blocked',
   unreachable: 'Unreachable',
+}
+
+function pathLabel(path: unknown) {
+  switch (path) {
+    case 'primary': return 'Primary'
+    case 'backup': return 'Backup'
+    case 'local': return 'Local'
+    case 'none': return 'No path'
+    default: return 'Unavailable'
+  }
 }
 
 function objectValue(value: unknown): Record<string, unknown> | null {
@@ -102,7 +113,9 @@ function fallbackDelivery(event: EventItem, payload: Record<string, unknown>): R
     physical_nodes: stringList(payload.physical_nodes),
     physical_links: links,
     route_cost: typeof payload.route_cost === 'number' ? payload.route_cost : null,
-    path_class: payload.path_class === 'primary' || payload.path_class === 'backup' || payload.path_class === 'local' ? payload.path_class : 'none',
+    path_class: payload.path_class === 'primary' || payload.path_class === 'backup' || payload.path_class === 'local'
+      ? payload.path_class
+      : payload.path_class === 'none' || status === 'unreachable' ? 'none' : undefined,
     uses_backup: payload.uses_backup === true,
     simulated_s: event.simulated_s,
     recorded_at: event.created_at,
@@ -180,7 +193,7 @@ function communicationRows(events: EventItem[], incidents: IncidentDetail[]): st
       (ack ? notification?.ack_trace ?? null : notification?.path_trace?.attempt_number === attempt ? notification.path_trace : null) ??
       payload
     const trace = objectValue(traceValue) ?? {}
-    return [`<tr><td>${ack ? 'Acknowledgment' : 'Notification'}</td><td>${escapeHtml(payload.department_id ?? notification?.department_id ?? trace.department_id ?? 'Unavailable')}</td><td>${escapeHtml(trace.origin ?? 'Unavailable')} → ${escapeHtml(trace.destination ?? 'Unavailable')}</td><td>${escapeHtml(stringList(trace.logical_path).join(' → ') || 'Unavailable')}</td><td>${escapeHtml(stringList(trace.physical_links).join(' → ') || 'No recorded links')}</td><td>${escapeHtml(trace.path_class ?? 'Unavailable')}${trace.uses_backup ? ' · backup' : ''}</td><td>${escapeHtml(trace.route_cost ?? 'Unavailable')}</td><td>${escapeHtml(trace.outcome ?? (ack ? 'Acknowledged' : payload.outcome ?? 'Unavailable'))}</td><td>Rev ${escapeHtml(trace.topology_revision ?? payload.topology_revision ?? 'Unavailable')}</td><td>Sim ${escapeHtml(trace.simulated_s ?? event.simulated_s)} · ${escapeHtml(trace.recorded_at ?? event.created_at)}</td></tr>`]
+    return [`<tr><td>${ack ? 'Acknowledgment' : 'Notification'}</td><td>${escapeHtml(payload.department_id ?? notification?.department_id ?? trace.department_id ?? 'Unavailable')}</td><td>${escapeHtml(trace.origin ?? 'Unavailable')} → ${escapeHtml(trace.destination ?? 'Unavailable')}</td><td>${escapeHtml(stringList(trace.logical_path).join(' → ') || 'Unavailable')}</td><td>${escapeHtml(stringList(trace.physical_links).join(' → ') || 'No recorded links')}</td><td>${pathLabel(trace.path_class)}</td><td>${escapeHtml(trace.route_cost ?? 'Unavailable')}</td><td>${escapeHtml(trace.outcome ?? (ack ? 'Acknowledged' : payload.outcome ?? 'Unavailable'))}</td><td>Rev ${escapeHtml(trace.topology_revision ?? payload.topology_revision ?? 'Unavailable')}</td><td>Sim ${escapeHtml(trace.simulated_s ?? event.simulated_s)} · ${escapeHtml(trace.recorded_at ?? event.created_at)}</td></tr>`]
   }).join('')
 }
 
@@ -369,12 +382,13 @@ export function IncidentNetworkView({ incidentId, playbackRequest = 0 }: { incid
     }
   }
 
+  const recovery = incident && deliveryRecovery(incident.notifications, departments)
   const activeNext = !incident ? 'Loading current incident state.' : incident.status === 'resolved' || incident.status === 'cancelled'
     ? `Completed. ${incident.allocations.filter((allocation) => allocation.status === 'released').reduce((sum, allocation) => sum + allocation.units, 0)} resource units released.`
     : incident.notifications.some((item) => item.status === 'pending')
       ? 'Next: send emergency notifications. Classification selected the departments shown on the map.'
-      : incident.notifications.some((item) => item.status === 'blocked' || item.status === 'unreachable')
-        ? 'Next: restore a modeled route in Network Explorer, then retry the failed delivery.'
+      : recovery
+        ? recovery
         : incident.notifications.some((item) => item.status === 'delivered')
           ? `Next: acknowledge ${labelFor(DEPARTMENT_NAMES, incident.notifications.find((item) => item.status === 'delivered')?.department_id ?? '')}. Delivery and the return acknowledgment are separate communications.`
           : incident.notifications.some((item) => item.status !== 'acknowledged')
@@ -481,7 +495,7 @@ export function IncidentNetworkView({ incidentId, playbackRequest = 0 }: { incid
                       <span><strong>From</strong> · {selectedCommunication.trace.trace.origin}</span>
                       <span><strong>To</strong> · {selectedCommunication.trace.trace.destination}</span>
                       <span><strong>Outcome</strong> · {statusLabel[selectedCommunication.status] ?? selectedCommunication.status}</span>
-                      <span><strong>Path</strong> · {selectedCommunication.trace.trace.uses_backup ? 'Backup' : 'Primary or local'}</span>
+                      <span><strong>Path</strong> · {pathLabel(selectedCommunication.trace.trace.path_class)}</span>
                       <span><strong>Modeled routing cost</strong> · {selectedCommunication.trace.trace.route_cost ?? 'Unavailable'} · not elapsed time</span>
                     </div>
                     <details className="incident-communication-details">

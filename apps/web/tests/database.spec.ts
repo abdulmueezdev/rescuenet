@@ -47,8 +47,8 @@ async function assertAccessibleAndFits(page: Page) {
   expect(result.violations.map((v) => [v.id, v.nodes.map((n) => n.target)])).toEqual([])
 }
 
-async function startUiSession(page: Page, seed?: string) {
-  await page.goto('/command')
+async function startUiSession(page: Page, seed?: string, origin = '') {
+  await page.goto(`${origin}/command`)
   await expect(page.getByRole('status', { name: 'API health' })).toHaveText('API online')
   if (seed !== undefined) {
     await page.getByLabel(/Optional scenario seed/).fill(seed)
@@ -56,6 +56,30 @@ async function startUiSession(page: Page, seed?: string) {
   await page.getByRole('button', { name: 'Start demo session' }).click()
   await expect(page.getByRole('button', { name: 'Report emergency' }).first()).toBeVisible()
 }
+
+async function verifyR1(page: Page, name: string) {
+  await assertAccessibleAndFits(page)
+  await page.mouse.move(0, 0)
+  await page.screenshot({ path: test.info().outputPath(`${name}.png`), fullPage: true })
+}
+
+test('V2-M00.5-R1 dev and launcher retain independent sessions in one profile', async ({ page, context }) => {
+  const acceptance = await context.newPage()
+  await startUiSession(page, '101')
+  await startUiSession(acceptance, '202', 'http://127.0.0.1:4181')
+  const names = (await context.cookies()).map((cookie) => cookie.name)
+  expect(names.sort()).toEqual(['rescuenet', 'rescuenet_acceptance'])
+  for (const [tab, seconds] of [[page, 5], [acceptance, 15]] as const) {
+    await tab.getByRole('button', { name: `+${seconds}s`, exact: true }).click()
+    await expect(tab.getByText(`Simulated time: ${seconds}s`)).toBeVisible()
+  }
+  for (const [tab, seconds, name] of [[page, 5, '01-dev'], [acceptance, 15, '02-acceptance']] as const) {
+    await tab.reload()
+    await expect(tab.getByText(`Simulated time: ${seconds}s`)).toBeVisible()
+    await expect(tab.getByText(/Build V2-M00\.5-R1/)).toBeVisible()
+    await verifyR1(tab, name)
+  }
+})
 
 test('Journeys A, F, G, I and reset: complete visible emergency lifecycle, isolation, analytics, and reset', async ({
   page,
@@ -187,6 +211,7 @@ test('Journeys A, F, G, I and reset: complete visible emergency lifecycle, isola
   await expect(page.getByText('15s', { exact: true }).first()).toBeVisible()
   await expect(page.getByText('Included: 1 · Excluded unresponded: 0')).toBeVisible()
   await capture(page, '10-analytics.png')
+  await verifyR1(page, '08-analytics')
 
   // Filter empty cohort -> Unavailable rather than 0
   await page.getByLabel('Incident type').selectOption('medical')
@@ -306,6 +331,7 @@ test('M06-UX-R1 6A: incident topology, recorded forward and return playback, pre
   await expect(commandNetwork.locator('.incident-network-overview button')).toHaveCount(2)
   await commandNetwork.locator('#network-incident-select').selectOption(firstIncidentId)
   await expect(commandNetwork.locator('#communication-select')).toContainText('Acknowledgment from Hospital')
+  await verifyR1(page, '09-html')
   const sessionDownloadPromise = page.waitForEvent('download')
   await commandNetwork.getByRole('button', { name: 'Download session report' }).click()
   const sessionDownload = await sessionDownloadPromise
@@ -363,6 +389,7 @@ test('Journeys B, C, D: network failover cost 101 via link-33, return-path ack e
   await expect(page.getByText(/Route cost: 101/)).toBeVisible()
   await expect(page.locator('.incident-communication-summary')).toContainText('Modeled routing cost · 101 · not elapsed time')
   await expect(page.locator('.incident-communication-summary')).toContainText('Path · Backup')
+  await verifyR1(page, '03-backup')
   await capture(page, '06-delivered-backup-path.png')
 
   // Journey D: break return path (disable link-33) -> ack fails clearly while preserving delivery -> restore -> ack succeeds
@@ -375,6 +402,10 @@ test('Journeys B, C, D: network failover cost 101 via link-33, return-path ack e
 
   await page.goto(firstIncidentUrl)
   await expect(page.getByText(/historical delivered evidence remains preserved/)).toBeVisible()
+  await expect(page.locator('.incident-controls')).toContainText('Restore the return route from Hospital')
+  await expect(page.locator('.incident-network-next')).toContainText('Restore the return route')
+  await expect(page.locator('.incident-communication-summary')).toContainText('Path · Backup')
+  await verifyR1(page, '07-return-offline')
   await page.getByRole('button', { name: 'Acknowledge Hospital' }).click()
   await expect(page.getByText('Acknowledge Hospital rejected')).toBeVisible()
   await expect(page.getByText('Delivered', { exact: true })).toBeVisible()
@@ -408,6 +439,14 @@ test('Journeys B, C, D: network failover cost 101 via link-33, return-path ack e
   await expect(page.getByText('Attempts: 1 / 5')).toBeVisible()
   await expect(page.getByRole('button', { name: 'Retry Hospital delivery' })).toBeEnabled()
   await expect(page.locator('.incident-communication-summary')).toContainText('Outcome · Unreachable')
+  const summary = page.locator('.incident-communication-summary')
+  const guide = page.locator('.incident-controls')
+  await expect(summary).toContainText('Path · No path')
+  await expect(guide).not.toContainText('Waiting for Hospital')
+  await expect(guide).toContainText('Restore the route to Hospital in Network, then retry delivery.')
+  await expect(page.locator('.incident-network-next')).toContainText('Restore the route')
+  await expect(page.getByRole('button', { name: 'Confirm receipt from Hospital' })).toHaveCount(0)
+  await verifyR1(page, '04-no-path')
   await capture(page, '07-unreachable-retry-controls.png')
 
   await page
@@ -420,9 +459,28 @@ test('Journeys B, C, D: network failover cost 101 via link-33, return-path ack e
   await expect(page.getByText('link-33 restored at topology revision 6.')).toBeVisible()
 
   await page.goto(secondIncidentUrl)
+  await expect(guide).toContainText('Retry delivery to Hospital. The route is available now.')
+  await expect(summary).toContainText('Path · No path')
   await page.getByRole('button', { name: 'Retry Hospital delivery' }).click()
   await expect(page.getByText('Attempts: 2 / 5')).toBeVisible()
   await expect(page.getByText('Delivered', { exact: true })).toBeVisible()
+  await expect(summary).toContainText('Path · Primary')
+  await expect(guide).toContainText('Waiting for Hospital')
+  await verifyR1(page, '05-recovered')
+  await page.getByRole('button', { name: 'Acknowledge Hospital' }).click()
+  const player = page.locator('.incident-communication .player')
+  await expect(player).toContainText('Return acknowledgment')
+  await expect(player.locator('.decision')).toHaveText('Forwarding at hop')
+  await verifyR1(page, '06-return')
+  await page.locator('#communication-select').selectOption({ index: 0 })
+  await expect(summary).toContainText('Path · No path')
+  const [download] = await Promise.all([
+    page.waitForEvent('download'),
+    page.getByRole('button', { name: 'Download incident report' }).click(),
+  ])
+  const html = await readDownload(download)
+  expect(html).toContain('<td>No path</td>')
+  expect(html).toContain('<td>Primary</td>')
 })
 
 test('Journey E: competing resource demands produce insufficient_capacity shortage and recover on cancellation', async ({
@@ -468,6 +526,7 @@ test('Journey E: competing resource demands produce insufficient_capacity shorta
     page.getByText('All active allocated resource units were released once.'),
   ).toBeVisible()
 
+  await verifyR1(page, '10-cancelled')
   await page.goto(secondFireUrl)
   await page.getByRole('button', { name: 'Allocate required resources' }).click()
   await expect(page.getByText('Allocated 1 fire engine to Fire.')).toBeVisible()

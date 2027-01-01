@@ -430,7 +430,9 @@ export function Player({
         <aside className="insight">
           <div aria-live="polite" aria-atomic="true">
             <span className={`decision ${failed ? 'halt' : ''}`}>
-              {step.decision.replaceAll('_', ' ')}
+              {recordedCommunication && step.decision === 'forward'
+                ? 'Forwarding at hop'
+                : step.decision.replaceAll('_', ' ')}
             </span>
             <h2>{step.title}</h2>
             <p>{step.explanation}</p>

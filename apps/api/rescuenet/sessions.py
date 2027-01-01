@@ -19,7 +19,6 @@ from .domain import MAX_SEED, POOLS
 from .network_model import evaluate_departments
 
 api = Blueprint("api", __name__, url_prefix="/api/v1")
-COOKIE = "rescuenet"
 SESSION_LIMIT = 1000
 SESSION_CREATION_WINDOW_LIMIT = 60
 CLEANUP_BATCH_LIMIT = 100
@@ -187,7 +186,7 @@ def seed_value(value):
 
 
 def extract_cookie_token(*, optional=False):
-    token = request.cookies.get(COOKIE, "")
+    token = request.cookies.get(current_app.config["DEMO_COOKIE_NAME"], "")
     if re.fullmatch(r"[A-Za-z0-9_-]{43}", token):
         return token
     if optional:
@@ -357,7 +356,7 @@ def start():
                     409, "session_exists", "Use the current session or reset it."
                 )
             return success(
-                {**cached[0], "csrf_token": csrf(request.cookies[COOKIE])}
+                {**cached[0], "csrf_token": csrf(extract_cookie_token())}
             ), cached[1]
         # Bound anonymous issuance across workers without collecting client addresses.
         run(conn, "SELECT pg_advisory_xact_lock(8472401)")
@@ -395,7 +394,7 @@ def start():
         remember(conn, row, key, digest, 201, data)
     response = success({**data, "csrf_token": csrf(token)})
     response.set_cookie(
-        COOKIE,
+        current_app.config["DEMO_COOKIE_NAME"],
         token,
         max_age=ttl,
         secure=current_app.config["COOKIE_SECURE"],
@@ -487,7 +486,7 @@ def scoped(fn=None, *, emergency=None, read_only=False):
 @api.get("/session")
 @scoped
 def current(conn, session):
-    return {**session_data(session), "csrf_token": csrf(request.cookies[COOKIE])}
+    return {**session_data(session), "csrf_token": csrf(extract_cookie_token())}
 
 
 @api.post("/session/reset")
