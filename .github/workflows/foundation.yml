@@ -1,7 +1,7 @@
 name: RescueNet checks
 on:
   pull_request:
-    branches: [main, feat/m04-command-center]
+    branches: [main, feat/m04-command-center, feat/m05-interactive-network-labs]
   push:
     branches: [main]
 

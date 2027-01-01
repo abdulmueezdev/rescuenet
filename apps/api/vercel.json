@@ -1,0 +1,10 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "fluid": true,
+  "functions": {
+    "app.py": {
+      "maxDuration": 15,
+      "excludeFiles": "{tests/**,migrations/**,requirements-dev.txt,requirements-migrate.txt,alembic.ini}"
+    }
+  }
+}

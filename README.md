@@ -1,6 +1,6 @@
 # RescueNet | Engineering workspace
 
-**Status** M03-B merged. [M04](docs/M04.md) repairs and [M05 interactive network labs](docs/M05.md) await review in separate branches. Native connectivity and deployment remain unverified.
+**Status** M03-B merged. [M04](docs/M04.md), [M05](docs/M05.md), and [M06-A Vercel/Supabase preview verification](docs/M06.md) await ordered CTO review (`PR #6 -> PR #7 -> PR #8`). Native Packet Tracer connectivity remains deferred (`M01`), and public production promotion stays gated behind `M06-B`.
 **Purpose:** University Computer Networks project, synthetic emergency response simulator and interactive networking lab. Not a real emergency service.
 
 Start with this file, `AGENTS.md`, `AImemory.md`, and [the issue register](docs/CTO_ISSUES.md). All requirements marked P0 must pass before final submission. The user owns the repository and release; CTO defines requirements and reviews; Codex writes and tests code. The five assigned workstreams are all in scope, not five independent products.
@@ -15,7 +15,7 @@ Start with this file, `AGENTS.md`, `AImemory.md`, and [the issue register](docs/
 | [Simulation](docs/SIMULATION_SPEC.md) | Deterministic dispatch, route and protocol teaching models |
 | [Data & API](docs/API_AND_DATA.md) | Database schema, endpoint contracts, authorization |
 | [Test plan](docs/TEST_PLAN.md) | Requirements-to-tests mapping and pass/fail evidence |
-| [Deployment](docs/DEPLOYMENT.md) | Local dev, CI, Vercel, Neon, release gates |
+| [Deployment](docs/DEPLOYMENT.md) | Local dev, CI, Vercel, PostgreSQL, release gates |
 | [Roadmap](docs/ROADMAP.md) | Phases, owner, dependencies, deliverables |
 | [Research](docs/RESEARCH.md) | Reference tools and adoption decisions |
 | [Demo](docs/DEMO_AND_VIVA.md) | End-to-end presentation and examiner questions |
@@ -37,7 +37,7 @@ python -m flask --app app run --no-reload
 
 In a second terminal, run `cd apps/web && npm run dev -- --host 127.0.0.1 --strictPort`. Open [the web app](http://127.0.0.1:5173/) or [Flask health](http://127.0.0.1:5000/api/v1/health). Vite proxies `/api` to Flask. The network inventory loads the saved snapshot without a database. API online means the process responded to a health request. It says nothing about database or device connectivity.
 
-The landing page and inventory work without a database. Readiness requires the saved snapshot and a successful PostgreSQL `SELECT 1`. It returns 503 without them. See the [M02-A setup, limits and verification record](docs/M02-A.md), [OpenAPI contract](apps/api/openapi.json) and [longer-term design](docs/API_AND_DATA.md).
+The landing page and inventory work without a database. Readiness requires the saved snapshot, a successful PostgreSQL `SELECT 1`, and expected Alembic schema revision `0004`. It returns 503 without them. See [M02-A](docs/M02-A.md), [Deployment & Vercel readiness](docs/DEPLOYMENT.md), [OpenAPI contract](apps/api/openapi.json) and [longer-term design](docs/API_AND_DATA.md).
 
 ## Verify
 

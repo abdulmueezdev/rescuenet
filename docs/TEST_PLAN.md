@@ -24,7 +24,7 @@ Baseline date 2026-12-15. Native tests remain pending. See milestone records for
 | UI-U03 | each lab step previous/next, pause/replay, terminal result matches trace, reduced motion static | [M05](M05.md) · labs.spec.ts, model.test.ts and test_labs.py |
 | UI-U04 | `/analytics` SQL-backed cohort UI (`BarChart` + tables), validated UTC date/type/status filters, explicit denominators & `"Unavailable"` handling (`Journey I`) + `CTO-23` RFC 3339 checks | Verified in DB Playwright `Journey I` + `112 API tests` |
 | UI-U05 | mobile `360px` / `768px` / `1440px`, 200-char wrapping, responsive tables, keyboard dialogs, focus restoration, reduced motion, zero horizontal overflow, axe WCAG 2.2 AA (`Journey J`) | Foundation Playwright (`5`) + DB Playwright (`5`) + **13 inspected screenshots** (`docs/evidence/m04/`) |
-| OPS-D01 | frontend preview → API readiness → new session → persist incident across reload/restart; exact origin/secret scope | preview URL + smoke output |
+| OPS-D01 | M06-A readiness & preview acceptance: schema check `0004` (`CTO-11`), bounded cleanup + pre-DB protection + Supavisor `:6543` (`CTO-13`/`CTO-37`), clock/reset concurrency guard (`CTO-39`), and hosted Vercel web↔API↔Supabase (`jnpvopzpqlyatrmzzpjx`) verification (`CTO-07`) | **161 API pytest** + `test_postgres.py` (`15` DB Playwright including `database.spec.ts` refresh guard, `00530d8`, CI `49571940982`) + **25-step live hosted Playwright & 9 Axe WCAG 2.2 AA audits** (`docs/evidence/m06/01..17.png`, `get_runtime_errors` empty, Data API `401`, `get_advisors(security)` = `0`) |
 | OPS-D02 | all P0 passed, docs and PR SHA match, fresh setup, viva scenario complete | PR/CI evidence and release checklist |
 
 ## Minimum CI jobs

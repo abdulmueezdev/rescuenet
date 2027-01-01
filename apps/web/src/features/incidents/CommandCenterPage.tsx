@@ -44,7 +44,7 @@ const SCENARIO_LIST: readonly { key: ScenarioName; note: string }[] = [
 
 function CommandWorkspace() {
   const navigate = useNavigate()
-  const { session, command, handleAuthError, invalidateSessionData } = useSession()
+  const { session, command, commandBusy, handleAuthError, invalidateSessionData } = useSession()
   const [statusFilter, setStatusFilter] = useState<IncidentStatus | ''>('')
   const [severityFilter, setSeverityFilter] = useState<Severity | ''>('')
   const [reportOpen, setReportOpen] = useState(false)
@@ -202,7 +202,7 @@ function CommandWorkspace() {
               key={item.key}
               type="button"
               className="scenario-btn"
-              disabled={busyScenario !== null}
+              disabled={busyScenario !== null || commandBusy}
               onClick={() => void handleGenerate(item.key)}
             >
               <strong>
