@@ -1,0 +1,38 @@
+{
+  "audit_date": "2027-01-01",
+  "task": "V2-M00-B",
+  "provider": "GitHub Actions",
+  "repository": "abdulmueezdev/rescuenet",
+  "target_head": "08c01a5802a4111dfce388bd1067fd6f8fc48ef1",
+  "target_branch": "feat/m06-ux-acceptance",
+  "ci_run_43": {
+    "number": 43,
+    "database_id": 49616572410,
+    "workflow": "RescueNet checks",
+    "event": "pull_request",
+    "title": "M06-UX | Guide incident response and animate the fitted network explorer",
+    "status": "completed",
+    "conclusion": "success",
+    "created_at": "2026-12-15T18:34:41Z",
+    "updated_at": "2026-12-15T18:38:05Z",
+    "elapsed": "3m24s",
+    "job_id": 152800047040,
+    "job_name": "integration",
+    "url": "https://github.com/abdulmueezdev/rescuenet/actions/runs/49616572410",
+    "steps_all_success": [
+      "Check tracked files and snapshot packaging",
+      "API dependencies and lint",
+      "Web checks and build",
+      "Browser checks against Flask",
+      "Isolated PostgreSQL service, migrations, contract and browser persistence"
+    ]
+  },
+  "newer_runs_exist": false,
+  "open_pr_stack": [
+    { "number": 6, "head": "feat/m04-command-center", "base": "main", "sha": "7889dc58444b0f776d1e06b6e40af6ab4cf1fea6", "draft": false },
+    { "number": 7, "head": "feat/m05-interactive-network-labs", "base": "feat/m04-command-center", "sha": "6f35fc992af958789cc556168c8d50896fafec87", "draft": true },
+    { "number": 8, "head": "feat/m06-deployment-readiness", "base": "feat/m05-interactive-network-labs", "sha": "9ff457d67696539378d013eaf229b2efe7d783ae", "draft": true },
+    { "number": 9, "head": "feat/m06-ux-acceptance", "base": "feat/m06-deployment-readiness", "sha": "08c01a5802a4111dfce388bd1067fd6f8fc48ef1", "draft": true }
+  ],
+  "workflow_trigger_note": ".github/workflows/foundation.yml triggers on pull_request targeting [main, feat/m04-command-center, feat/m05-interactive-network-labs, feat/m06-deployment-readiness] and push to [main]; PRs targeting feat/m06-ux-acceptance do not trigger CI automatically."
+}

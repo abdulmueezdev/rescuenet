@@ -11,6 +11,18 @@ export function browserConfig(database: boolean) {
     timeout: database ? 90_000 : 30_000,
     use: { baseURL, reducedMotion: 'reduce' },
     webServer: [
+      ...(database ? [{
+        command: 'test -n "$RESCUENET_TEST_URL" && DATABASE_URL="$RESCUENET_TEST_URL" python scripts/serve_local.py',
+        cwd: '../..',
+        url: 'http://127.0.0.1:4181/api/v1/ready',
+        env: {
+          RESCUENET_HOST: '127.0.0.1',
+          RESCUENET_PORT: '4181',
+          ALLOWED_ORIGINS: 'http://127.0.0.1:4181',
+          COOKIE_SECURE: 'false',
+        },
+        reuseExistingServer: false,
+      }] : []),
       {
         command:
           (database

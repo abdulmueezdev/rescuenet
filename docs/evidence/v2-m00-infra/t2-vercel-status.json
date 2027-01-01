@@ -1,0 +1,132 @@
+{
+  "audit_date": "2027-01-01",
+  "task": "V2-M00-B",
+  "provider": "Vercel",
+  "team": {
+    "name": "Abdulmueez's projects",
+    "slug": "abdulmueezs-projects-99b2e67f",
+    "id": "team_LgCJejwjgAp6pl4UGbyqx3ub",
+    "plan": "hobby",
+    "cost_usd": 0
+  },
+  "marketplace_integrations": {
+    "account_view": [],
+    "project_view": []
+  },
+  "projects": [
+    {
+      "name": "rescuenet-api",
+      "id": "prj_h4Qarqp53ub5m8dSgbEeBQfVrbNo",
+      "framework": "flask",
+      "node_version": "26.x",
+      "fluid": true,
+      "region": "iad1",
+      "live": false,
+      "default_domains": [
+        "rescuenet-api.vercel.app",
+        "rescuenet-api-abdulmueezs-projects-99b2e67f.vercel.app",
+        "rescuenet-api-git-feat-m06-7aff81-abdulmueezs-projects-99b2e67f.vercel.app"
+      ],
+      "protection": {
+        "ssoProtection": { "enabled": true, "deploymentType": "all" },
+        "passwordProtection": { "enabled": false, "deploymentType": null },
+        "trustedIps": { "enabled": false, "deploymentType": null }
+      },
+      "firewall": {
+        "configVersion": "active",
+        "configured": false,
+        "note": "Default firewall only; owner-dashboard custom WAF rule pending (not touched)."
+      },
+      "runtime_errors_7d": 0,
+      "hidden_production_env_count": 0,
+      "env_vars_names_only": [
+        { "key": "DATABASE_URL", "type": "sensitive", "visibility": "secret", "targets": ["preview"], "id": "zNyt0RmtaS8qo2Cc" },
+        { "key": "AUTH_MISS_LIMIT", "type": "plain", "targets": ["preview"] },
+        { "key": "ALLOWED_ORIGINS", "type": "plain", "targets": ["preview"], "scope_note": "unscoped preview var paired to feat/m06-deployment-readiness web alias" },
+        { "key": "COOKIE_SECURE", "type": "plain", "targets": ["preview"] },
+        { "key": "DEMO_SESSION_TTL_SECONDS", "type": "plain", "targets": ["preview"] },
+        { "key": "READY_RATE_LIMIT", "type": "plain", "targets": ["preview"] },
+        { "key": "READ_RATE_LIMIT", "type": "plain", "targets": ["preview"] },
+        { "key": "TRACE_RATE_LIMIT", "type": "plain", "targets": ["preview"] }
+      ],
+      "latest_deployment_overall": {
+        "id": "dpl_bPCgu9GsAzTfQFNXL25YZEyi3GMR",
+        "url": "https://rescuenet-db16d3io1-abdulmueezs-projects-99b2e67f.vercel.app",
+        "branch_alias": "https://rescuenet-api-git-feat-m06-13e749-abdulmueezs-projects-99b2e67f.vercel.app",
+        "branch": "feat/m06-ux-acceptance",
+        "sha": "08c01a5802a4111dfce388bd1067fd6f8fc48ef1",
+        "state": "READY",
+        "target": null,
+        "created_at": "2026-12-15T18:34:38Z"
+      },
+      "latest_deployment_m06_branch": {
+        "id": "dpl_84jGyJMztpLovd52irYF18Jp3fsM",
+        "url": "https://rescuenet-ak3quwtnt-abdulmueezs-projects-99b2e67f.vercel.app",
+        "branch_alias": "https://rescuenet-api-git-feat-m06-7aff81-abdulmueezs-projects-99b2e67f.vercel.app",
+        "branch": "feat/m06-deployment-readiness",
+        "sha": "9ff457d67696539378d013eaf229b2efe7d783ae",
+        "state": "READY",
+        "target": null,
+        "created_at": "2026-12-15T15:21:11Z"
+      }
+    },
+    {
+      "name": "rescuenet-web",
+      "id": "prj_SrJCjABIXHRAOFQ9M7A6NINvvVAh",
+      "framework": "vite",
+      "node_version": "26.x",
+      "fluid": true,
+      "region": "iad1",
+      "live": false,
+      "default_domains": [
+        "rescuenet-web-theta.vercel.app",
+        "rescuenet-web-abdulmueezs-projects-99b2e67f.vercel.app",
+        "rescuenet-web-git-feat-m06-c792e6-abdulmueezs-projects-99b2e67f.vercel.app"
+      ],
+      "domain_drift_note": "Default domain is rescuenet-web-theta.vercel.app (docs/M06.md section 7 assumed rescuenet-web.vercel.app).",
+      "protection": {
+        "ssoProtection": { "enabled": true, "deploymentType": "all" },
+        "passwordProtection": { "enabled": false, "deploymentType": null },
+        "trustedIps": { "enabled": false, "deploymentType": null }
+      },
+      "firewall": {
+        "configVersion": "active",
+        "configured": false,
+        "note": "Default firewall only; owner-dashboard custom WAF rate_limit rule pending (not touched)."
+      },
+      "runtime_errors_7d": 0,
+      "hidden_production_env_count": 0,
+      "env_vars_names_only": [
+        { "key": "RESCUENET_API_BYPASS_SECRET", "type": "sensitive", "visibility": "secret", "targets": ["preview"] },
+        { "key": "RESCUENET_API_URL", "type": "plain", "targets": ["preview"], "scope_note": "unscoped preview var paired to feat/m06-deployment-readiness api alias" }
+      ],
+      "latest_deployment_overall": {
+        "id": "dpl_4BTAKSHKgEMkikhgcDtbnKmE2CdT",
+        "url": "https://rescuenet-n084w06fc-abdulmueezs-projects-99b2e67f.vercel.app",
+        "branch_alias": "https://rescuenet-web-git-feat-m06-178069-abdulmueezs-projects-99b2e67f.vercel.app",
+        "branch": "feat/m06-ux-acceptance",
+        "sha": "08c01a5802a4111dfce388bd1067fd6f8fc48ef1",
+        "state": "READY",
+        "target": null,
+        "created_at": "2026-12-15T18:34:37Z"
+      },
+      "latest_deployment_m06_branch": {
+        "id": "dpl_4AbqK3coSztMrMMPPB82BXN2RBEz",
+        "url": "https://rescuenet-5lke9zozr-abdulmueezs-projects-99b2e67f.vercel.app",
+        "branch_alias": "https://rescuenet-web-git-feat-m06-c792e6-abdulmueezs-projects-99b2e67f.vercel.app",
+        "branch": "feat/m06-deployment-readiness",
+        "sha": "9ff457d67696539378d013eaf229b2efe7d783ae",
+        "state": "READY",
+        "target": null,
+        "created_at": "2026-12-15T15:21:11Z",
+        "prior_share_link_status": "expired (2026-12-16T14:22:13Z; token redacted)"
+      }
+    }
+  ],
+  "unauthenticated_sso_gate_check": [
+    { "url": "https://rescuenet-web-git-feat-m06-c792e6-abdulmueezs-projects-99b2e67f.vercel.app/api/v1/ready", "http_status": 302, "redirect_target": "https://vercel.com/sso-api" },
+    { "url": "https://rescuenet-api-git-feat-m06-7aff81-abdulmueezs-projects-99b2e67f.vercel.app/api/v1/ready", "http_status": 302, "redirect_target": "https://vercel.com/sso-api" },
+    { "url": "https://rescuenet-web-git-feat-m06-178069-abdulmueezs-projects-99b2e67f.vercel.app/api/v1/ready", "http_status": 302, "redirect_target": "https://vercel.com/sso-api" }
+  ],
+  "redaction": "No env var values, secrets, bypass token IDs, JWTs, share tokens, or email addresses included."
+}

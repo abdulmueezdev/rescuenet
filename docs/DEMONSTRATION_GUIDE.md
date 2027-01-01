@@ -4,10 +4,18 @@ RescueNet is an educational emergency response and computer networking simulatio
 
 ## Before presenting
 
-1. Open the local acceptance build at `http://127.0.0.1:4180` and choose **Command center**.
+The launcher defaults to port 8080. For classroom acceptance, use **http://127.0.0.1:4180**. From the repository root, with the local prerequisites installed, run
+
+```sh
+RESCUENET_PORT=4180 "./scripts/run_local.sh" start --rebuild
+```
+
+Check **Build V2-M00.5-R1** in the top banner. If the launcher is already running on another port, stop it with `"./scripts/run_local.sh" stop` before starting it again. The launcher keeps its database. Start a new demo once after upgrading from the older shared cookie. Development and the launcher now remember separate sessions in the same browser.
+
+1. Open the acceptance build and choose **Command center**.
 2. Start a new demo session. Use a fictional description and leave the seed blank unless you want to repeat a known scenario.
 3. Open the **Network** page once to point out its session link controls. Link changes apply to every incident in the session, so restore all links before starting a fresh example.
-4. Return to the command center. The incident network view shows the complete saved topology (36 devices and 34 physical links) with the incident and required departments marked.
+4. Return to the command center. The empty network view prompts you to report an emergency. After submission the map shows 36 devices, 34 physical links and the marked departments.
 
 ## Labeled topology diagrams
 
@@ -57,11 +65,11 @@ Expand the technical evidence when asked. The recorded entry includes endpoints,
 
 ### 3. Return an acknowledgment
 
-Choose **Acknowledge Hospital**. This records a separate return-path check. The playback label changes to **Return acknowledgment**, direction changes to HOp1 → HTTP, and the event timeline records the acknowledgment. Do not describe notification delivery as proof that the reply path also worked; the two directions are checked independently.
+Choose **Acknowledge Hospital**. This records a separate return-path check. The playback label changes to **Return acknowledgment**, direction changes to HOp1 → HTTP, and the event timeline records the acknowledgment. **Forwarding at hop** describes what one device does while the overall message travels back to HTTP. Do not describe notification delivery as proof that the reply path also worked; the two directions are checked independently.
 
 ### 4. Coordinate resources and complete the incident
 
-Choose **Allocate required resources** after the department acknowledgment. The confirmed allocation appears by the Hospital marker and in the resource table. Then mark units responding. If the simulation clock is required by the current workflow, use a clock control and observe that this changes simulation time; animation alone does not. Resolve the emergency when the exercise is complete. Show the completion state and the released ambulance. Reload the detail page to confirm the event and communication record remain available for replay.
+Choose **Allocate required resources** after the department acknowledgment. The confirmed allocation appears by the Hospital marker and in the resource table. To finish a response, choose **Mark units responding**, then **Resolve emergency**. To stop an active exercise early, open the incident and choose **Cancel incident** under **Next action**. Cancellation takes effect immediately. Either action releases all reserved units once and keeps the incident and its history. Check **Incident closed**, then reload to verify the release. **Reset session** clears the whole exercise.
 
 ### 5. Demonstrate the primary-to-backup route
 
@@ -76,7 +84,7 @@ Use a new Hospital incident, before dispatching it:
 Use another pending Hospital notification so there is a valid delivery operation to test:
 
 1. Keep `link-26` disabled and disable `link-33` as well.
-2. Send or retry the notification. It is unreachable; playback stops at the last recorded hop and does not show a successful arrival.
+2. Send or retry the notification. Check **No path**. Playback stops at the last recorded hop and does not show a successful arrival.
 3. Restore the necessary link or links in **Network**. Retry the failed delivery from its incident workflow.
 4. Confirm the successful recorded result, then acknowledge if needed. Past failed or delivered events remain historical evidence with their own topology revisions.
 
@@ -89,6 +97,8 @@ Generate **Disaster critical** from the command center. The backend classificati
 ### 8. Use presentation and reports
 
 Choose **Presentation mode** for the fitted topology and communication controls. The mode uses the selected incident and saved communication history and does not issue commands or silently alter link state. Escape exits and returns focus to the control. Use **Download incident report** or **Download session report** to produce an HTML copy with the selected saved topology illustration, incident locations, required departments, communication routes, outcomes, topology revisions, routing costs and resource allocations/releases. Exported text marks costs as model weights and records the software-simulation boundary.
+
+For a spreadsheet, open **Analytics**, check the filters and choose **Download analytics CSV**. The CSV includes filtered totals and current department capacity. For a single incident, use **Download incident report** in its network view. For all incidents, return to **Command center** and choose **Download session report**. Both reports open as HTML. Use the individual report when you need to attribute a communication to one incident.
 
 ## Networking concepts to explain
 
