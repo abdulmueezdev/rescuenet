@@ -1,7 +1,7 @@
-type Tone = 'neutral' | 'info' | 'ok' | 'warn' | 'danger' | 'violet'
-type Glyph = 'check' | 'dot' | 'warn' | 'cross' | 'clock' | 'route' | 'lock'
+export type StatusTone = 'neutral' | 'info' | 'ok' | 'warn' | 'danger' | 'violet'
+export type StatusGlyph = 'check' | 'dot' | 'warn' | 'cross' | 'clock' | 'route' | 'lock'
 
-const toneBg: Record<Tone, string> = {
+const toneBg: Record<StatusTone, string> = {
   neutral: 'var(--color-soft-mist)',
   info: 'var(--color-electric-blue)',
   ok: 'var(--color-mint-pop)',
@@ -10,7 +10,7 @@ const toneBg: Record<Tone, string> = {
   violet: 'var(--color-voltage-violet)',
 }
 
-const toneInk: Record<Tone, string> = {
+const toneInk: Record<StatusTone, string> = {
   neutral: 'var(--color-carbon)',
   info: 'var(--color-carbon)',
   ok: 'var(--color-carbon)',
@@ -19,7 +19,7 @@ const toneInk: Record<Tone, string> = {
   violet: 'var(--color-paper-white)',
 }
 
-function BadgeGlyph({ glyph }: { glyph: Glyph }) {
+function BadgeGlyph({ glyph }: { glyph: StatusGlyph }) {
   return (
     <svg
       width="14"
@@ -59,8 +59,8 @@ export function StatusBadge({
   glyph = 'dot',
 }: {
   label: string
-  tone?: Tone
-  glyph?: Glyph
+  tone?: StatusTone
+  glyph?: StatusGlyph
 }) {
   return (
     <span className="status-badge" style={{ backgroundColor: toneBg[tone], color: toneInk[tone] }}>
@@ -70,7 +70,7 @@ export function StatusBadge({
   )
 }
 
-export function toneForSeverity(severity: string): { tone: Tone; glyph: Glyph } {
+export function toneForSeverity(severity: string): { tone: StatusTone; glyph: StatusGlyph } {
   switch (severity) {
     case 'critical':
       return { tone: 'danger', glyph: 'warn' }
@@ -83,7 +83,7 @@ export function toneForSeverity(severity: string): { tone: Tone; glyph: Glyph } 
   }
 }
 
-export function toneForStatus(status: string): { tone: Tone; glyph: Glyph } {
+export function toneForStatus(status: string): { tone: StatusTone; glyph: StatusGlyph } {
   switch (status) {
     case 'delivered':
     case 'acknowledged':
@@ -93,6 +93,7 @@ export function toneForStatus(status: string): { tone: Tone; glyph: Glyph } {
     case 'enabled':
       return { tone: 'ok', glyph: 'check' }
     case 'responding':
+      return { tone: 'violet', glyph: 'route' }
     case 'dispatching':
     case 'classified':
       return { tone: 'info', glyph: 'route' }
