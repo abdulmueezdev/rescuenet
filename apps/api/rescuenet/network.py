@@ -2,6 +2,7 @@ from flask import Blueprint
 
 from .db import run
 from .incidents import append_event
+from .labs import SCENARIOS, lesson_trace
 from .network_model import model_provenance, trace_packet
 from .sessions import (
     Problem,
@@ -134,7 +135,7 @@ def trace(conn, session, body):
 
     disabled = frozenset(_disabled_links(conn, session["id"]))
     try:
-        return trace_packet(
+        result = trace_packet(
             net,
             body["source_id"],
             body["destination_id"],
@@ -144,7 +145,24 @@ def trace(conn, session, body):
             disabled_links=disabled,
             topology_revision=session["topology_revision"],
         )
+        return {**result, "disabled_links": sorted(disabled)}
     except LookupError as exc:
         raise Problem(404, "not_found", str(exc)) from None
     except ValueError as exc:
         invalid(str(exc))
+
+
+@network.post("/labs/<lesson>/trace")
+@scoped(read_only=True)
+def lab(conn, session, body, lesson):
+    if lesson not in SCENARIOS:
+        raise Problem(404, "not_found", "Unknown protocol lesson.")
+    if set(body) != {"scenario"} or body["scenario"] not in SCENARIOS[lesson]:
+        invalid("Select a scenario supported by this lesson.")
+    return lesson_trace(
+        _network_graph(),
+        lesson,
+        body["scenario"],
+        frozenset(_disabled_links(conn, session["id"])),
+        session["topology_revision"],
+    )

@@ -126,3 +126,74 @@ Reviewed [PR 6](https://github.com/abdulmueezdev/rescuenet/pull/6) on feat/m04-c
 ### M04 repairs · PR 6 · bc893781a55a969266c2f5d96ed208522588eb48
 
 SessionContext now serializes scoped commands and holds the original request through explicit retry. Session creation retains its cookie reconciliation. Reset remounts scoped views. Incident, link and clock handlers separate confirmed commands from failed reads, with read-only refresh. In-memory retry ends on document reload. New database.spec.ts tests verify response loss after commit, safe replay after a second-tab write and six refresh failures. Ruff, pip check, Biome, typecheck, production build, npm audit (0 vulnerabilities), Vitest 10, foundation browser 5, disposable PostgreSQL 16.16 pytest 112 and database Playwright 7 passed. Graphify scoped code refresh 782 nodes, 2154 edges. M04 awaits CTO review. M05 may stack independently.
+
+### M05-A/B · stacked on 7889dc58444b0f776d1e06b6e40af6ab4cf1fea6
+
+feat/m05-interactive-network-labs. Added task, read-only scoped network lesson handler, six bounded models, OpenAPI operation 22 and tests. Targeted disposable run `python scripts/test_postgres.py tests/test_labs.py tests/test_contract.py` passed 35 after correcting transport lookup to use the ACL tuple. No schema migration. Next connect the shared diagram and player and verify CTO-27.
+
+### 2026-12-15 · M05 review candidate · Codex
+
+[PR 6](https://github.com/abdulmueezdev/rescuenet/pull/6) remains open at `7889dc58444b0f776d1e06b6e40af6ab4cf1fea6` ([CI passed](https://github.com/abdulmueezdev/rescuenet/actions/runs/49505585079)). Last accepted main `16239f97ee606d4ccf7143cfe565598f7871d209`. Branch `feat/m05-interactive-network-labs` stacks on M04. Next submit the draft for separate CTO review, reconcile after owner merge and rerun checks. No self-merge or release.
+
+- c3f5c63 and adc8bd4 added lessons, OpenAPI 1.4.0, failed OSPF attribution and concurrent read coverage. 4f862fd added the network explorer, six labs, shared SVG player, historical notifications and browser tests. dc18c40 includes the M04 PR base in existing CI. f65ae7f records the verified guide hashes and tools. 1ece8db5a07d2e69f1543a736e95265c36d0f718 returns the exact link overlay from a network trace after reproducing a two-tab race. [CTO-25 through CTO-33](docs/CTO_ISSUES.md) repaired across the two branches.
+- [M05](docs/M05.md) records commands, 18 PNGs and a 10.16 s WebM, scoped review, performance and limits. Updated AGENTS, README, design adaptation, roadmap, architecture, API, simulation and test plan. Supplied guides verified at the [registry paths](docs/CREATIVE_SKILL_REGISTRY.md). Reticle unavailable. Playwright and axe used. No external creative runtime or dependency changes. Local Graphify code refresh 864 nodes, 2423 edges, 114 manifest entries. Verified lesson_trace and Player queries. model.test.ts has no extracted symbols and ran under Vitest.
+- Capture run passed 146 API tests, 12 Vitest, 5 foundation and 12 database browser tests, lint, format, dependency checks, build and immutable file comparisons. Added thirteenth database test reproduced the race and passed after repair. Eight focused network and contract tests passed with the fix. Consult the draft checks for the exact final head. Native M01 and M06 CTO-07/11/13 remain pending. No personal database use, preview or deployment.
+
+### M05 · stacked [PR 7](https://github.com/abdulmueezdev/rescuenet/pull/7)
+
+Opened on feat/m05-interactive-network-labs at `4d851e9fc2876cadb4c8267f6971b1e79ee4a1b7`. Full local regression passed 146 API, 12 Vitest, 5 foundation and 13 database browser tests. Faster [initial CI](https://github.com/abdulmueezdev/rescuenet/actions/runs/49509709767) exposed CTO-34. Test harness fix `353923eec7f38a51be9cbe78c5c793df6ba4113e` isolates issuance without changing the limiter. Verified 60 creations and a 429 in the API database with independent 201 in the fresh browser copy. Ruff passed. Graphify refreshed to 865 nodes and 2425 edges. See M05, test plan and issue register. Verify final checks on the draft, then CTO review of both heads. No deployment.
+
+### M05-D Stage 6 · shared lab player · based on `2aeaf80`
+
+- Moved lesson step selection, progress, transport and keyboard guidance into a responsive toolbar above the shared diagram. Kept the existing lesson data, focus behavior, reduced-motion handling, mobile stacking and backend traces.
+- `desktop-review.spec.ts` passed across all six lessons and main routes at laptop size; `labs.spec.ts` focused keyboard/replay/reduced-motion and animation tests passed. The animation run measured p95 16.8 ms, and pause/resume/replay left simulation time unchanged. `npm run lint`, typecheck and production build passed.
+- Saved reviewed VLAN and OSPF 1366×768 and full-page images under `docs/evidence/m05-desktop/`. Removed a timing-sensitive second Pause click from the desktop screenshot sequence; the dedicated playback test verifies pause while the screenshot itself may outlast a short trace.
+- Graphify refreshed on the safe source allowlist (878 nodes, 2,441 edges); `Player()` and its `Diagram()` call path verified. No dependency, schema or topology changes. Continue with M05-D Stage 7 on the open draft [PR 7](https://github.com/abdulmueezdev/rescuenet/pull/7); no merge or deployment.
+
+### M05-D Stage 7.1 · VLAN switching · based on `fe4ed5e`
+
+- Reviewed the live 1366×768 screen and full page. Its backend-driven diagram already distinguishes untagged VLAN 10 access from 802.1Q trunk traversal, including the gateway path and `link-19`; no extra decoration or model change was warranted.
+- Added desktop assertions for the access-port and trunk states. `desktop-review.spec.ts` passed against disposable PostgreSQL with axe across the main routes; `npm run lint` and `git diff --check` passed. Captures are under `docs/evidence/m05-desktop/07-vlan-*`.
+- Keep moving through M05-D Stage 7 in order. This evidence commit is based on `fe4ed5e` on the draft [PR 7](https://github.com/abdulmueezdev/rescuenet/pull/7).
+
+### M05-D Stage 7.2 · DHCP DORA · based on `821d68b`
+
+- Inspected the live lesson and confirmed the four backend-driven messages move between HStaff1, HSwitch and HRouter: Discover, Offer, Request and ACK. The visible packet fields include broadcast destination, VLAN, pool, gateway and offered address.
+- Added explicit desktop assertions and individual 1366×768 captures for all four stages; retained full-page evidence. `desktop-review.spec.ts` passed against disposable PostgreSQL and axe; the screen already had a clear sequence visual, so no extra decoration was added.
+- Continue to DNS/HTTP next on the draft [PR 7](https://github.com/abdulmueezdev/rescuenet/pull/7).
+
+### M05-D Stage 7.3 · DNS and HTTP · based on `bce8a34`
+
+- Reviewed separate DNS query, DNS answer and HTTP GET states. The server-backed trace keeps UDP port 53 name resolution distinct from the TCP port 80 request; targeted assertions and 1366×768 query/answer/GET captures are saved under `docs/evidence/m05-desktop/07-dns-*`.
+- Visual inspection found long ACL values collapsing the short `ACL` and `Rule` labels. Scoped flex sizing to the lesson packet inspector so labels retain their width and values wrap cleanly. `npm run lint`, typecheck, build and `desktop-review.spec.ts` passed; axe passed across reviewed routes.
+- Continue to FTP/email on draft [PR 7](https://github.com/abdulmueezdev/rescuenet/pull/7).
+
+### M05-D Stage 7.4 · FTP and email · based on `e91b988`
+
+- Reviewed actual allowed active-FTP data, denied staff FTP, SMTP submission and POP3 retrieval states. The denial stops at CentralRouter with no packet marker; the permitted mail exchange shows TCP ports 25 and 110. Evidence is in `docs/evidence/m05-desktop/07-ftp-*` and `07-email-*`.
+- Extended desktop assertions and captures for the allowed/denied and mail paths. Final `desktop-review.spec.ts` passed on disposable PostgreSQL with axe. The inspected layout already makes the route outcomes clear, so no extra decoration was added.
+- Continue in order with OSPF/Dijkstra on draft [PR 7](https://github.com/abdulmueezdev/rescuenet/pull/7).
+
+### M05-D Stage 7.5 · Antigravity takeover & OSPF/Dijkstra desktop · based on `d70f663`
+
+- Resumed Codex's interrupted local OSPF refinements (`Labs.tsx`, `labs.css`, `LinkControls.tsx`, `desktop-review.spec.ts`) on `feat/m05-interactive-network-labs`, preserved recovery patch, refined desktop copy (`in the link controls` instead of `below`) and `Diagram.tsx` long-label sizing (`CentralRouter`/`CentralSwitch`), and resolved a Playwright strict-mode timing race on empty-session `Report emergency` locators in `database.spec.ts`, `labs.spec.ts`, and `desktop-review.spec.ts`.
+- Expanded `desktop-review.spec.ts` to verify 2-column desktop alignment beside `Player`, Hospital (`link-26`/`link-33`) and Fire (`link-28`/`link-34`) link reordering, Dijkstra relaxation/settled/predecessor/candidate markers, primary cost 1, backup cost 101, unreachable (`link-26`+`link-33`), restoration, core `link-30` outage/restore, `sim_time_s` invariance, and axe WCAG 2.2 AA; saved 1366×768 and full-page evidence under `docs/evidence/m05-desktop/07-ospf-*`.
+- Passed `npm run lint`, `npm run typecheck`, `npm run build`, and full `python scripts/test_postgres.py` (146 pytest + 14 disposable PostgreSQL Playwright tests). Continue in order with Stage 7.6 (NAT/PAT and ACL) on draft [PR 7](https://github.com/abdulmueezdev/rescuenet/pull/7).
+
+### M05-D Stage 7.6 · NAT/PAT and ACL desktop · based on `3c287cd`
+
+- Refined `Player.tsx` and `labs.css` so `Synthetic PAT table` renders a responsive semantic table (`Client`, `Inside local`, `Inside global`, `TCP peer`, `Flow`) derived strictly from backend `mappings` and `steps`, clearly contrasting `HStaff1` (`192.168.10.11:49152` → `203.0.113.1:40001`) and `HOp1` (`192.168.11.11:49152` → `203.0.113.1:40002`) with Sunburst row highlighting for active overload, reply lookup, and reverse translation; adjusted desktop `Internet` node offset in `Diagram.tsx` so `link-32` clears `ISP` and `Internet`.
+- Extended `desktop-review.spec.ts` to verify both clients, shared `203.0.113.1` with unique translated ports, reverse translation (`Match the reply` and `Reverse the translation`), Staff FTP denial (`SERVER-ACCESS · CentralRouter:GigabitEthernet0/1 out · deny`), Operations FTP permission (`out · permit`), transport/direction fields, and axe WCAG 2.2 AA; saved 1366×768 and full-page captures under `docs/evidence/m05-desktop/07-nat-*`.
+- Passed `npm run lint`, `npm run typecheck`, `npm test` (12 Vitest), `npm run build`, and full `python scripts/test_postgres.py` (146 pytest + 14 disposable PostgreSQL Playwright tests). Continue in order with Stage 8 (Analytics) on draft [PR 7](https://github.com/abdulmueezdev/rescuenet/pull/7).
+
+### M05-D Stage 8 · Analytics desktop · based on `b13cf5d`
+
+- Inspected empty and populated `/analytics` renders and compacted the desktop header/workspace and UTC filter bar (`AnalyticsPage.tsx`, `styles.css`) so all four `summary-strip` metric cards sit cleanly above the fold at `1366×768`, widened `.chart-row` label columns so `"Succeeded (delivered)"` stays single-line, and surfaced full notification counts (`Ack`, `Delivered`, `Pending`, `Unreachable`, `Blocked`).
+- Extended `desktop-review.spec.ts` to capture and verify genuinely empty (`0` incidents, `Unavailable` rates/averages/shares) and populated (`15s` simulated response time, `100%` delivery rate) `/analytics` states, UTC date/type/status filters, empty filtered cohort recovery, axe WCAG 2.2 AA, and `07-lab-index` / `shared-shell` evidence under `docs/evidence/m05-desktop/`.
+- Passed `npm run lint`, `npm run typecheck`, `npm test` (12 Vitest), `npm run build`, and full `python scripts/test_postgres.py` (146 pytest + 14 disposable PostgreSQL Playwright tests). Continue to final desktop verification, Graphify refresh, documentation completion, and CI gate on draft [PR 7](https://github.com/abdulmueezdev/rescuenet/pull/7).
+
+### M05-D Final desktop verification & documentation · based on `7cf1698`
+
+- Completed [docs/M05-DESKTOP-REVIEW.md](docs/M05-DESKTOP-REVIEW.md) and updated [tasks/M05-D-DESKTOP-COMPLETION.md](tasks/M05-D-DESKTOP-COMPLETION.md), [docs/M05.md](docs/M05.md), [docs/DESIGN_ADAPTATION.md](docs/DESIGN_ADAPTATION.md), [docs/CTO_ISSUES.md](docs/CTO_ISSUES.md) (`CTO-35` empty-session `Report emergency` locator race; `CTO-36` Analytics viewport loading capture race), [docs/ROADMAP.md](docs/ROADMAP.md), and [docs/CREATIVE_SKILL_REGISTRY.md](docs/CREATIVE_SKILL_REGISTRY.md) (§7 Antigravity M05-D takeover verification).
+- Verified all 15 supplied skills against `docs/m00-skills.sha256` (`15/15 OK`), approved text-only `ponytail` (`c01848810e995f356b91dfcf5d1d24fa8c5dda67`, SHA-256 `9badd22a...`), and refreshed local `graphify` `0.9.123` (`967` nodes, `2,565` edges, `241` manifest entries, zero sensitive files); `reticle_session` confirmed 0 connected RescueNet sessions (`@reticlehq/server` unwired), so Playwright + axe provided DOM/network/console/accessibility verification.
+- Verified original `cnproject.pkt` (`2bf38805c02801c3adcd8134d305d4dd4531776e737d99e37d3c0a85f6affd1d`) and byte-identical snapshots (`818ebc165dd9a0eb109a1d30a6cc11748b912ee0bc0538f55a5d12b206091fd9`), full API/Web/Playwright/PostgreSQL/mobile regression checks, and recorded deferred mobile enhancements. Draft [PR 7](https://github.com/abdulmueezdev/rescuenet/pull/7) stays open targeting `feat/m04-command-center` (`7889dc5`) pending CTO review; M01 and M06 (`CTO-07`, `CTO-11`, `CTO-13`) remain separate gates.

@@ -70,15 +70,14 @@ function AnalyticsWorkspace() {
   const data = analyticsQuery.data
 
   return (
-    <div className="wrap py-8 stack-lg tabular-nums">
-      <section className="panel stack-md" aria-labelledby="analytics-filters-heading">
+    <div className="wrap analytics-workspace stack-lg tabular-nums">
+      <section className="panel stack-sm analytics-filter-panel" aria-labelledby="analytics-filters-heading">
         <div>
           <h2 id="analytics-filters-heading">Cohort filters (UTC)</h2>
           <p className="meta-line">
-            Date, type, and status filters select the incident cohort (incidents, notifications,
-            delivery attempts, and response times). From begins at 00:00:00Z inclusive; To ends at
-            the next UTC day 00:00:00Z exclusive. Department capacity and reachability always
-            reflect current session state.
+            Select the incident cohort by UTC date (00:00:00Z inclusive to next day 00:00:00Z
+            exclusive), type, or status. Department availability always reflects current session
+            state.
           </p>
         </div>
 
@@ -134,13 +133,7 @@ function AnalyticsWorkspace() {
             </div>
           </div>
 
-          {filterError && (
-            <p className="field-error" role="alert">
-              {filterError}
-            </p>
-          )}
-
-          <div className="flex flex-wrap gap-3">
+          <div className="analytics-filter-actions flex flex-wrap gap-3">
             <button type="submit" className="btn-sm primary">
               Apply filters
             </button>
@@ -148,6 +141,12 @@ function AnalyticsWorkspace() {
               Clear filters
             </button>
           </div>
+
+          {filterError && (
+            <p className="field-error analytics-filter-error" role="alert">
+              {filterError}
+            </p>
+          )}
         </form>
       </section>
 
@@ -214,7 +213,9 @@ function AnalyticsWorkspace() {
                 <h3>Notifications</h3>
                 <p className="metric-big">{data.notifications.total}</p>
                 <p className="meta-line">
-                  Ack: {data.notifications.by_status.acknowledged} · Unreachable:{' '}
+                  Ack: {data.notifications.by_status.acknowledged} · Delivered:{' '}
+                  {data.notifications.by_status.delivered} · Pending:{' '}
+                  {data.notifications.by_status.pending} · Unreachable:{' '}
                   {data.notifications.by_status.unreachable} · Blocked:{' '}
                   {data.notifications.by_status.blocked}
                 </p>
@@ -373,7 +374,7 @@ export function AnalyticsPage() {
   )
   return (
     <>
-      <section className="intro wrap">
+      <section className="intro wrap analytics-intro">
         <h1 className="text-balance">Analytics</h1>
         <p className="text-pretty">
           Inspect persisted PostgreSQL incident metrics, delivery denominators, and current

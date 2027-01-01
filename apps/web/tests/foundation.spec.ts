@@ -79,7 +79,7 @@ for (const width of [360, 768, 1440]) {
       .getByRole('link', { name: 'Protocol labs' })
       .click()
     await expect(page.getByRole('heading', { name: 'Protocol labs', exact: true })).toBeVisible()
-    await expect(page.getByText(/are planned/)).toBeVisible()
+    await expect(page.locator('.lab-index a')).toHaveCount(6)
     await checkLayout(page)
 
     await page

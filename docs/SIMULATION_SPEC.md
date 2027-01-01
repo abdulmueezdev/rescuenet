@@ -64,3 +64,16 @@ Each returns `steps[]` with id, title, narration, highlighted nodes/links, packe
 
 ## Metrics, semantics and model tests
 Analytics count incidents from SQL, not animation loops. Department status is `modeled_reachable`, `modeled_unreachable`, `unknown` plus current source label; resource availability is capacity minus active allocations. Incident stats use session scope, date filter on UTC and clear denominator. Synthetic timeline carries event ID and source. Test no path, alternate path, all links restored, duplicate keys, deterministic seeds, impossible transitions, repeated terminal release, concurrent allocation, same-origin session separation, stale topology revision. Test educational rules against actual snapshot; cross-check PT evidence but never substitute one for the other.
+
+## Protocol lessons
+
+Use one session overlay per trace. Replay indexes previously returned steps. The educational player clock never advances the emergency simulation. Stop application sequences on a failed transfer. Inspection of an ACL interface does not establish cable traversal.
+
+| Lesson | Scenario | Model boundary |
+|---|---|---|
+| vlan | same, cross | Hospital access frames are untagged. The cross-VLAN path traverses link-19 twice through router subinterfaces. Broadcast separation alone does not deny routing. |
+| dhcp | 16 saved workstation IDs | Local router and pool, broadcast DORA example, directed renewal explanation. ICMP path lookup supplies local cable order only. No address allocation. Disabled clients initiate no Discover. |
+| dns-http | web, tcp-dns | Query www.rescuenet.com at 192.168.50.10, then illustrate the handshake and HTTP at .20 when permitted. TCP DNS tests transport-specific policy. |
+| ftp-email | operations, staff, mail, passive | Compare control at .30, illustrative active reverse connection from TCP 20, unsupported passive negotiation, SMTP 25 and POP3 110 at .40. No file or mail transfer. |
+| ospf | hospital, fire | HTTP to HOp1 or FOp1. Render actual relaxation, settled nodes and predecessors. Normal cost 1 is illustrative. Direct backup cost 100 is configured. Administrative distance compares sources for equal prefixes. No native convergence simulation. |
+| nat-acl | pat, operations, staff | PAT uses synthetic inside sockets and ports 40001/40002 on the saved outside address, plus reverse lookup. Separate scenarios inspect outbound SERVER-ACCESS for FTP. The simulated Internet device receives no external traffic. |

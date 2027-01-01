@@ -324,7 +324,7 @@ function IncidentDetailWorkspace({ incidentId }: { incidentId: string }) {
   ].filter(Boolean) as string[]
 
   return (
-    <div className="wrap py-8 stack-lg tabular-nums">
+    <div className="wrap incident-workspace stack-lg tabular-nums">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Link className="btn-link" to="/command">
           Back to command center
@@ -337,80 +337,149 @@ function IncidentDetailWorkspace({ incidentId }: { incidentId: string }) {
         )}
       </div>
 
-      <section className="panel stack-md" aria-labelledby="incident-summary-heading">
-        <div className="flex flex-wrap items-start justify-between gap-4">
-          <div className="stack-xs min-w-0">
-            <div className="flex flex-wrap items-center gap-2">
-              <StatusBadge
-                label={labelFor(SEVERITY_LABELS, incident.severity)}
-                tone={sevStyle.tone}
-                glyph={sevStyle.glyph}
-              />
-              <StatusBadge
-                label={labelFor(STATUS_LABELS, incident.status)}
-                tone={stStyle.tone}
-                glyph={stStyle.glyph}
-              />
-              {incident.scenario && (
-                <span className="scenario-tag">
-                  Scenario: {labelFor(SCENARIO_LABELS, incident.scenario)}
-                </span>
-              )}
+      <div className="incident-workflow-grid">
+        <section
+          className="panel stack-md incident-summary"
+          aria-labelledby="incident-summary-heading"
+        >
+          <div className="flex flex-wrap items-start justify-between gap-4">
+            <div className="stack-xs min-w-0">
+              <div className="flex flex-wrap items-center gap-2">
+                <StatusBadge
+                  label={labelFor(SEVERITY_LABELS, incident.severity)}
+                  tone={sevStyle.tone}
+                  glyph={sevStyle.glyph}
+                />
+                <StatusBadge
+                  label={labelFor(STATUS_LABELS, incident.status)}
+                  tone={stStyle.tone}
+                  glyph={stStyle.glyph}
+                />
+                {incident.scenario && (
+                  <span className="scenario-tag">
+                    Scenario: {labelFor(SCENARIO_LABELS, incident.scenario)}
+                  </span>
+                )}
+              </div>
+              <h2 id="incident-summary-heading">
+                {labelFor(INCIDENT_TYPE_LABELS, incident.type)} emergency at{' '}
+                {labelFor(DEPARTMENT_NAMES, incident.site)}
+              </h2>
+              <p className="meta-line">
+                ID {incident.id} · Version {incident.version} · Affected {incident.affected_count} ·{' '}
+                {flags.length > 0 ? flags.join(', ') : 'No risk flags'}
+              </p>
             </div>
-            <h2 id="incident-summary-heading">
-              {labelFor(INCIDENT_TYPE_LABELS, incident.type)} emergency at{' '}
-              {labelFor(DEPARTMENT_NAMES, incident.site)}
-            </h2>
-            <p className="meta-line">
-              ID {incident.id} · Version {incident.version} · Affected {incident.affected_count} ·{' '}
-              {flags.length > 0 ? flags.join(', ') : 'No risk flags'}
-            </p>
+            <div className="sim-times-box">
+              <span>Reported sim: {formatSimTime(incident.reported_sim_s)}</span>
+              <span>Responded sim: {formatSimTime(incident.responded_sim_s)}</span>
+              <span>Resolved sim: {formatSimTime(incident.resolved_sim_s)}</span>
+              <span>Created: {formatUtc(incident.created_at)}</span>
+            </div>
           </div>
-          <div className="sim-times-box">
-            <span>Reported sim: {formatSimTime(incident.reported_sim_s)}</span>
-            <span>Responded sim: {formatSimTime(incident.responded_sim_s)}</span>
-            <span>Resolved sim: {formatSimTime(incident.resolved_sim_s)}</span>
-            <span>Created: {formatUtc(incident.created_at)}</span>
-          </div>
-        </div>
 
-        {incident.description && (
-          <p className="incident-description text-pretty">{incident.description}</p>
-        )}
-
-        <ol className="stepper" aria-label="Incident lifecycle progression">
-          {LIFECYCLE_STAGES.map((stage, index) => {
-            const done = activeStageIndex > index
-            const current = incident.status === stage
-            return (
-              <li
-                key={stage}
-                className={current ? 'step-pill current' : done ? 'step-pill done' : 'step-pill'}
-              >
-                <span className="step-num">{index + 1}</span>
-                <span>{labelFor(STATUS_LABELS, stage)}</span>
-              </li>
-            )
-          })}
-          {incident.status === 'cancelled' && (
-            <li className="step-pill current cancelled">
-              <span className="step-num">X</span>
-              <span>Cancelled</span>
-            </li>
+          {incident.description && (
+            <p className="incident-description text-pretty">{incident.description}</p>
           )}
-        </ol>
 
-        <div className="classification-box">
-          <h3>Classification score: {incident.score} / 11</h3>
-          <ul className="reason-chips">
-            {incident.score_breakdown.map((item) => (
-              <li key={item.reason} className="reason-chip">
-                {SCORE_REASON_LABELS[item.reason] ?? `${item.reason} (+${item.points})`}
+          <ol className="stepper" aria-label="Incident lifecycle progression">
+            {LIFECYCLE_STAGES.map((stage, index) => {
+              const done = activeStageIndex > index
+              const current = incident.status === stage
+              return (
+                <li
+                  key={stage}
+                  className={current ? 'step-pill current' : done ? 'step-pill done' : 'step-pill'}
+                >
+                  <span className="step-num">{index + 1}</span>
+                  <span>{labelFor(STATUS_LABELS, stage)}</span>
+                </li>
+              )
+            })}
+            {incident.status === 'cancelled' && (
+              <li className="step-pill current cancelled">
+                <span className="step-num">X</span>
+                <span>Cancelled</span>
               </li>
-            ))}
-          </ul>
-        </div>
-      </section>
+            )}
+          </ol>
+
+          <div className="classification-box">
+            <h3>Classification score: {incident.score} / 11</h3>
+            <ul className="reason-chips">
+              {incident.score_breakdown.map((item) => (
+                <li key={item.reason} className="reason-chip">
+                  {SCORE_REASON_LABELS[item.reason] ?? `${item.reason} (+${item.points})`}
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+
+        <section className="panel stack-md incident-controls" aria-labelledby="actions-heading">
+          <div className="panel-head">
+            <div>
+              <h2 id="actions-heading">Operator workflow controls</h2>
+              <p className="meta-line">
+                Each command runs atomically under incident version {incident.version}.
+              </p>
+            </div>
+            <button
+              type="button"
+              className="btn-sm"
+              disabled={busy || detailQuery.isFetching}
+              onClick={() => void invalidateSessionData(true)}
+            >
+              Refresh state
+            </button>
+          </div>
+
+          <div className="flex flex-wrap gap-3">
+            <button
+              type="button"
+              className={canDispatch ? 'pill primary' : 'pill'}
+              disabled={busy || !canDispatch}
+              onClick={handleDispatch}
+            >
+              {dispatchButtonText}
+            </button>
+            <button
+              type="button"
+              className={canRespond ? 'pill primary' : 'pill'}
+              disabled={busy || !canRespond}
+              onClick={() => handleTransition('responding', 'Mark responding')}
+            >
+              {busyLabel === 'Mark responding' ? 'Updating…' : 'Mark responding'}
+            </button>
+            <button
+              type="button"
+              className={canResolve ? 'pill primary' : 'pill'}
+              disabled={busy || !canResolve}
+              onClick={() => handleTransition('resolved', 'Resolve incident')}
+            >
+              {busyLabel === 'Resolve incident' ? 'Resolving…' : 'Resolve incident'}
+            </button>
+            <button
+              type="button"
+              className="danger-btn"
+              disabled={busy || !canCancel}
+              onClick={() => handleTransition('cancelled', 'Cancel incident')}
+            >
+              {busyLabel === 'Cancel incident' ? 'Cancelling…' : 'Cancel incident'}
+            </button>
+          </div>
+
+          {!terminal && incident.status !== 'responding' && !canRespond && (
+            <p className="meta-line">
+              {!allAcknowledged
+                ? 'To mark responding: deliver and acknowledge all required notifications, then dispatch to allocate resources.'
+                : totalOutstanding > 0
+                  ? 'All notifications are acknowledged. Run Dispatch to allocate remaining units.'
+                  : 'Ready to mark responding.'}
+            </p>
+          )}
+        </section>
+      </div>
 
       {actionError && (
         <StateNotice
@@ -431,70 +500,6 @@ function IncidentDetailWorkspace({ incidentId }: { incidentId: string }) {
           </ul>
         </section>
       )}
-
-      <section className="panel stack-md" aria-labelledby="actions-heading">
-        <div className="panel-head">
-          <div>
-            <h2 id="actions-heading">Operator workflow controls</h2>
-            <p className="meta-line">
-              Each command runs atomically under incident version {incident.version}.
-            </p>
-          </div>
-          <button
-            type="button"
-            className="btn-sm"
-            disabled={busy || detailQuery.isFetching}
-            onClick={() => void invalidateSessionData(true)}
-          >
-            Refresh state
-          </button>
-        </div>
-
-        <div className="flex flex-wrap gap-3">
-          <button
-            type="button"
-            className={canDispatch ? 'pill primary' : 'pill'}
-            disabled={busy || !canDispatch}
-            onClick={handleDispatch}
-          >
-            {dispatchButtonText}
-          </button>
-          <button
-            type="button"
-            className={canRespond ? 'pill primary' : 'pill'}
-            disabled={busy || !canRespond}
-            onClick={() => handleTransition('responding', 'Mark responding')}
-          >
-            {busyLabel === 'Mark responding' ? 'Updating…' : 'Mark responding'}
-          </button>
-          <button
-            type="button"
-            className={canResolve ? 'pill primary' : 'pill'}
-            disabled={busy || !canResolve}
-            onClick={() => handleTransition('resolved', 'Resolve incident')}
-          >
-            {busyLabel === 'Resolve incident' ? 'Resolving…' : 'Resolve incident'}
-          </button>
-          <button
-            type="button"
-            className="danger-btn"
-            disabled={busy || !canCancel}
-            onClick={() => handleTransition('cancelled', 'Cancel incident')}
-          >
-            {busyLabel === 'Cancel incident' ? 'Cancelling…' : 'Cancel incident'}
-          </button>
-        </div>
-
-        {!terminal && incident.status !== 'responding' && !canRespond && (
-          <p className="meta-line">
-            {!allAcknowledged
-              ? 'To mark responding: deliver and acknowledge all required notifications, then dispatch to allocate resources.'
-              : totalOutstanding > 0
-                ? 'All notifications are acknowledged. Run Dispatch to allocate remaining units.'
-                : 'Ready to mark responding.'}
-          </p>
-        )}
-      </section>
 
       <section className="panel stack-md" aria-labelledby="notifications-heading">
         <div>
@@ -561,7 +566,7 @@ export function IncidentDetailPage() {
   )
   return (
     <>
-      <section className="intro wrap">
+      <section className="intro wrap incident-intro">
         <h1 className="text-balance">Incident detail</h1>
         <p className="text-pretty">
           Manage notification dispatch, retries, return-path acknowledgments, resource allocations,

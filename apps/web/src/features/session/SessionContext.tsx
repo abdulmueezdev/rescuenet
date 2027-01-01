@@ -4,6 +4,7 @@ import {
   type ReactNode,
   useCallback,
   useContext,
+  useEffect,
   useMemo,
   useRef,
   useState,
@@ -229,6 +230,28 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     [queryClient, syncSession],
   )
 
+  useEffect(() => {
+    if (!session?.id) return
+    const refresh = () => {
+      if (!document.hidden && !busy.current) void invalidateSessionData()
+    }
+    const channel =
+      typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel('rescuenet-overlay') : null
+    if (channel)
+      channel.onmessage = (event) => {
+        if (event.data === 'reset') {
+          clearSessionArtifacts()
+          setResetEpoch((value) => value + 1)
+        }
+        refresh()
+      }
+    document.addEventListener('visibilitychange', refresh)
+    return () => {
+      channel?.close()
+      document.removeEventListener('visibilitychange', refresh)
+    }
+  }, [session?.id, invalidateSessionData, clearSessionArtifacts])
+
   const command: Command = useCallback(
     async <T,>(slot: string, body: unknown, send: (key: string) => Promise<T>) => {
       const active = sessionRef.current
@@ -262,6 +285,14 @@ export function SessionProvider({ children }: { children: ReactNode }) {
         }
         ledger.settle(slot)
         if (sessionRef.current?.id === active.id) {
+          if (
+            (slot === 'session:reset' || slot.startsWith('topology:')) &&
+            typeof BroadcastChannel !== 'undefined'
+          ) {
+            const channel = new BroadcastChannel('rescuenet-overlay')
+            channel.postMessage(slot === 'session:reset' ? 'reset' : 'links')
+            channel.close()
+          }
           if (slot === 'session:reset') {
             ledger.clearAll()
             queryClient.removeQueries({ queryKey: ['s', active.id] })

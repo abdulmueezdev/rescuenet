@@ -26,7 +26,7 @@ def docker(*args, **kwargs):
     ).strip()
 
 
-def provision(container, password):
+def provision(container, password, *, browser=False):
     port = int(docker("port", container, "5432/tcp").split(":")[-1])
     admin = make_conninfo(
         host="127.0.0.1",
@@ -116,6 +116,15 @@ def provision(container, password):
         db.execute(
             "GRANT CONNECT ON DATABASE rescuenet_upgrade_test TO rescuenet_runtime"
         )
+    if browser:
+        # Fast runners can exhaust the shared issuance window before Playwright starts.
+        with psycopg.connect(
+            make_conninfo(admin, dbname="postgres"), autocommit=True
+        ) as db:
+            db.execute("CREATE DATABASE rescuenet_browser_test TEMPLATE rescuenet_test")
+        roles["browser"] = make_conninfo(
+            roles["rescuenet_runtime"], dbname="rescuenet_browser_test"
+        )
     roles["upgrade_owner"] = upgrade_owner
     return roles
 
@@ -155,7 +164,8 @@ def main():
         env={**os.environ, "POSTGRES_PASSWORD": password},
     )
     try:
-        roles = provision(container, password)
+        full_run = not sys.argv[1:]
+        roles = provision(container, password, browser=full_run)
         env = {**os.environ, "RESCUENET_TEST_URL": roles["rescuenet_runtime"]}
         subprocess.run(
             [sys.executable, "-m", "pytest", "-q", *sys.argv[1:]],
@@ -167,7 +177,7 @@ def main():
             },
             check=True,
         )
-        if not sys.argv[1:]:
+        if full_run:
             subprocess.run(
                 [
                     "npm",
@@ -178,7 +188,7 @@ def main():
                     "playwright.database.config.ts",
                 ],
                 cwd=ROOT / "apps/web",
-                env=env,
+                env={**env, "RESCUENET_TEST_URL": roles["browser"]},
                 check=True,
             )
     finally:

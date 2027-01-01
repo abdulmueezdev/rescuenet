@@ -1,3 +1,4 @@
+import { useSession } from '../session/SessionContext'
 import { DepartmentIcon } from '../../components/DepartmentIcon'
 import { StatusBadge, toneForStatus } from '../../components/StatusBadge'
 import type { Department, IncidentStatus, Notification } from '../../lib/api'
@@ -25,6 +26,7 @@ export function NotificationCard({
   onAcknowledge: (notification: Notification) => void
   onRetry: (notification: Notification) => void
 }) {
+  const { session } = useSession()
   const deptName = labelFor(DEPARTMENT_NAMES, notification.department_id)
   const statusStyle = toneForStatus(notification.status)
   const terminal = incidentStatus === 'resolved' || incidentStatus === 'cancelled'
@@ -125,6 +127,10 @@ export function NotificationCard({
             {trace.cost_breakdown.observed_config_cost}, illustrative{' '}
             {trace.cost_breakdown.illustrative_model_cost})
           </p>
+          <p className="meta-line">
+            Session {session?.id.slice(0, 8)} · Snapshot{' '}
+            {trace.model_provenance.snapshot_sha256.slice(0, 10)}
+          </p>
           <p className="text-pretty">{trace.reason}</p>
           {trace.logical_path.length > 0 && (
             <p className="trace-path">
@@ -162,6 +168,8 @@ export function NotificationCard({
             )}
           </div>
           <p className="meta-line">
+            Session {session?.id.slice(0, 8)} · {ackTrace.proxy_protocol.toUpperCase()} · Delivery
+            snapshot {trace?.model_provenance.snapshot_sha256.slice(0, 10) ?? 'unavailable'} ·{' '}
             {ackTrace.origin} to {ackTrace.destination} · Cost {ackTrace.route_cost} ·{' '}
             {ackTrace.logical_path.join(' -> ')}
           </p>

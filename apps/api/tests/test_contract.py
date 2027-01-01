@@ -36,7 +36,8 @@ def test_openapi_routes_and_status_codes(app):
         (
             rule.rule.replace("<uuid:incident_id>", "{id}")
             .replace("<uuid:notification_id>", "{nid}")
-            .replace("<link_id>", "{id}"),
+            .replace("<link_id>", "{id}")
+            .replace("<lesson>", "{lesson}"),
             method.lower(),
         )
         for rule in app.url_map.iter_rules()
@@ -73,7 +74,7 @@ def test_every_response(app, owner):
                 )
             kwargs = {"json": body, "headers": headers(token)}
         response = client.open(
-            BASE + path.format(id=incident, nid=notification),
+            BASE + path.format(id=incident, nid=notification, lesson="ospf"),
             method=method.upper(),
             **kwargs,
         )
@@ -105,6 +106,7 @@ def test_every_response(app, owner):
         "/network/trace",
         {"source_id": "HTTP", "destination_id": "HOp1", "protocol": "icmp"},
     )
+    check("/labs/{lesson}/trace", {"scenario": "hospital"})
     check("/departments")
     check("/incidents", {}, 422)
     row = check("/incidents", generate(0, 0, "fire_multi")[1], 201)

@@ -40,6 +40,26 @@ function OperationalNetworkSection() {
 
   return (
     <div className="wrap pt-8 stack-lg">
+      {snapshotQuery.isError && (
+        <StateNotice
+          kind="error"
+          title="Diagram unavailable"
+          message={describeApiError(snapshotQuery.error)}
+          action={
+            <button type="button" onClick={() => void snapshotQuery.refetch()}>
+              Retry diagram
+            </button>
+          }
+        />
+      )}
+      {snapshotQuery.data && stateQuery.data && (
+        <RouteTracePanel
+          snapshot={snapshotQuery.data}
+          state={stateQuery.data}
+          unavailable={stateQuery.isError}
+          linkControls={<LinkControls topologyState={stateQuery.data} />}
+        />
+      )}
       {stateQuery.isPending ? (
         <StateNotice
           kind="loading"
@@ -57,9 +77,7 @@ function OperationalNetworkSection() {
             </button>
           }
         />
-      ) : (
-        <LinkControls topologyState={stateQuery.data} />
-      )}
+      ) : null}
 
       {departmentsQuery.data && (
         <section className="panel stack-md" aria-labelledby="network-dept-reach-heading">
@@ -73,8 +91,6 @@ function OperationalNetworkSection() {
           <DepartmentStatusList departments={departmentsQuery.data} />
         </section>
       )}
-
-      <RouteTracePanel snapshot={snapshotQuery.data} />
     </div>
   )
 }

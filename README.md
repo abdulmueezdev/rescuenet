@@ -1,6 +1,6 @@
 # RescueNet | Engineering workspace
 
-**Status** M03-B merged. [M04](docs/M04.md) under review. Native connectivity and deployment remain unverified.
+**Status** M03-B merged. [M04](docs/M04.md) repairs and [M05 interactive network labs](docs/M05.md) await review in separate branches. Native connectivity and deployment remain unverified.
 **Purpose:** University Computer Networks project, synthetic emergency response simulator and interactive networking lab. Not a real emergency service.
 
 Start with this file, `AGENTS.md`, `AImemory.md`, and [the issue register](docs/CTO_ISSUES.md). All requirements marked P0 must pass before final submission. The user owns the repository and release; CTO defines requirements and reviews; Codex writes and tests code. The five assigned workstreams are all in scope, not five independent products.
