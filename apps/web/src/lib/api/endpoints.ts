@@ -37,11 +37,13 @@ export interface OperationalLinkMeta {
   endpoints: string
   backup: boolean
   note: string
+  purpose: string
 }
 
 export const OPERATIONAL_LINKS: readonly OperationalLinkMeta[] = [
   {
     id: 'link-26',
+    purpose: 'This cable connects Hospital to the network.',
     label: 'Hospital uplink',
     endpoints: 'HRouter to CentralSwitch',
     backup: false,
@@ -49,6 +51,7 @@ export const OPERATIONAL_LINKS: readonly OperationalLinkMeta[] = [
   },
   {
     id: 'link-27',
+    purpose: 'This cable connects Police to the network.',
     label: 'Police uplink',
     endpoints: 'PRouter to CentralSwitch',
     backup: false,
@@ -56,6 +59,7 @@ export const OPERATIONAL_LINKS: readonly OperationalLinkMeta[] = [
   },
   {
     id: 'link-28',
+    purpose: 'This cable connects Fire to the network.',
     label: 'Fire uplink',
     endpoints: 'FRouter to CentralSwitch',
     backup: false,
@@ -63,6 +67,7 @@ export const OPERATIONAL_LINKS: readonly OperationalLinkMeta[] = [
   },
   {
     id: 'link-29',
+    purpose: 'This cable connects Rescue to the network.',
     label: 'Rescue uplink',
     endpoints: 'RRouter to CentralSwitch',
     backup: false,
@@ -70,6 +75,7 @@ export const OPERATIONAL_LINKS: readonly OperationalLinkMeta[] = [
   },
   {
     id: 'link-30',
+    purpose: 'This cable connects all four teams to the central computers.',
     label: 'Central backbone',
     endpoints: 'CentralSwitch to CentralRouter',
     backup: false,
@@ -77,6 +83,7 @@ export const OPERATIONAL_LINKS: readonly OperationalLinkMeta[] = [
   },
   {
     id: 'link-33',
+    purpose: 'This cable gives Hospital and Police a second way to exchange messages.',
     label: 'Hospital to Police backup',
     endpoints: 'HRouter to PRouter',
     backup: true,
@@ -84,6 +91,7 @@ export const OPERATIONAL_LINKS: readonly OperationalLinkMeta[] = [
   },
   {
     id: 'link-34',
+    purpose: 'This cable gives Fire and Rescue a second way to exchange messages.',
     label: 'Fire to Rescue backup',
     endpoints: 'FRouter to RRouter',
     backup: true,

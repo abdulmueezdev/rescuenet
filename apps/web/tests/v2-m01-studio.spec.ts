@@ -241,7 +241,8 @@ test('V2-M01 PR-A: failure-guidance regression prioritizes route restoration and
   await primaryBtn.click()
   await page.getByRole('button', { name: 'Restore link-26 Hospital uplink' }).click()
   await page.getByRole('button', { name: 'Restore link-33 Hospital to Police backup' }).click()
-  await page.goto(incidentUrl)
+  await page.getByRole('link', { name: 'Back to incident' }).click()
+  await expect(page).toHaveURL(incidentUrl)
   await expect(page.locator('.incident-controls')).toContainText('ACTION NEEDED · RETRY')
   await expect(primaryBtn).toHaveText('Next: Retry delivery to Hospital →')
   await primaryBtn.click()
@@ -397,6 +398,12 @@ for (const [width, height] of [
     const primary = page.locator('main .primary:visible')
     const dock = page.locator('.next-action-card')
     const map = page.locator('.incident-network-map [data-node]')
+    async function clickStage(label: string) {
+      const box = await stage(label)
+      // Locator.click can scroll a sticky button before the click. Hit its measured
+      // center directly so an offscreen or covered action cannot pass by scrolling.
+      await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2)
+    }
     async function stage(label: string) {
       await expect(primary).toHaveCount(1)
       await expect(primary).toContainText(label)
@@ -417,11 +424,14 @@ for (const [width, height] of [
       expect(box.x + box.width).toBeLessThanOrEqual(width)
       expect(box.y + box.height).toBeLessThanOrEqual(height)
       expect(await page.evaluate(() => scrollY)).toBe(0)
+      return box
     }
 
     await page.goto('/')
     await expect(primary).toHaveCount(1)
-    await primary.click()
+    await expect(primary).toHaveText('Report an emergency →')
+    await expect(primary).toBeInViewport({ ratio: 1 })
+    await page.getByRole('link', { name: 'Open command center' }).click()
     await expect(primary).toHaveText('Start demo session')
     await expect(page.getByLabel(/Optional scenario seed/)).toBeHidden()
     await primary.click()
@@ -432,13 +442,11 @@ for (const [width, height] of [
     await expect(primary).toHaveText('Submit report')
     await expect(page.getByLabel('Where did it happen?')).toBeVisible()
     await primary.click()
-    await stage('Send emergency notifications')
     await expect(map).toHaveCount(36)
-    await primary.click()
+    await clickStage('Send emergency notifications')
     await expect(page.locator('.player')).toContainText('Message to Hospital')
-    await stage('Confirm receipt from Hospital')
     await expect(page.locator('.state-success')).not.toContainText('shortage')
-    await primary.click()
+    await clickStage('Confirm receipt from Hospital')
     await expect(page.locator('.player')).toContainText('Reply from Hospital')
     await expect(page.locator('.incident-communication')).not.toContainText(/sim 0s/i)
     for (const label of [
@@ -446,8 +454,7 @@ for (const [width, height] of [
       'Mark units responding',
       'Resolve emergency',
     ]) {
-      await stage(label)
-      await primary.click()
+      await clickStage(label)
     }
     await stage('Review session analytics')
     await expect(map).toHaveCount(0)

@@ -1,0 +1,72 @@
+Web lint, typecheck and build passed. Local test results on the B worktree
+
+Vitest
+Test Files  8 passed (8)
+Tests  61 passed (61)
+
+Foundation
+✓  1 tests/foundation.spec.ts:14:3 › saved network and command center at 360px (4.3s)
+✓  2 tests/foundation.spec.ts:14:3 › saved network and command center at 768px (4.2s)
+✓  3 tests/foundation.spec.ts:14:3 › saved network and command center at 1440px (5.0s)
+✓  4 tests/foundation.spec.ts:97:1 › API errors stay JSON through the SPA proxy (27ms)
+✓  5 tests/foundation.spec.ts:108:1 › injected health interruption shows loading and retry recovers against Flask (349ms)
+5 passed (16.6s)
+
+API and database browser suite
+162 passed in 28.23s
+✓   1 tests/database.spec.ts:67:1 › V2-M00.5-R1 dev and launcher retain independent sessions in one profile (4.5s)
+✓   2 tests/database.spec.ts:85:1 › Journeys A, F, G, I and reset: complete visible emergency lifecycle, isolation, analytics, and reset (8.5s)
+✓   3 tests/database.spec.ts:250:1 › M06-UX-R1 6A: incident topology, recorded forward and return playback, presentation, and report (6.5s)
+✓   4 tests/database.spec.ts:348:1 › Journeys B, C, D: network failover cost 101 via link-33, return-path ack error, and restore-and-retry (13.9s)
+✓   5 tests/database.spec.ts:490:1 › Journey E: competing resource demands produce insufficient_capacity shortage and recover on cancellation (6.0s)
+✓   6 tests/database.spec.ts:545:1 › M06-UX first report can be resolved using Next action alone (2.5s)
+✓   7 tests/database.spec.ts:566:1 › Journey H: duplicate-click guard, uncertain retry idempotency key reuse, stale_version recovery, and 401 session expiry (1.7s)
+✓   8 tests/database.spec.ts:655:1 › Journey J: keyboard navigation, 200-char wrapping, responsive overflow, and axe WCAG 2.2 AA audit (14.5s)
+✓   9 tests/database.spec.ts:702:1 › a lost committed generation and reset replay the exact receipt, even after a later write (1.8s)
+✓  10 tests/database.spec.ts:746:1 › confirmed commands survive failed refreshes, recovery issues reads only (3.2s)
+✓  11 tests/database.spec.ts:782:1 › header clock and reset stay disabled while post-write session refresh settles (834ms)
+✓  12 tests/desktop-review.spec.ts:37:1 › desktop review captures every main page at laptop scale (54.2s)
+✓  13 tests/labs.spec.ts:47:1 › M05 explorer inspects, filters and invalidates route playback on failover and reset (3.3s)
+✓  14 tests/labs.spec.ts:101:1 › M05 six lessons support keyboard, replay, reduced motion and read-only navigation (7.5s)
+✓  15 tests/labs.spec.ts:170:1 › M05 phone and tablet lesson controls, Dijkstra failures and restoration (7.7s)
+✓  16 tests/labs.spec.ts:207:1 › M05 animation advances, pauses, cleans up and does not mutate simulation time (6.5s)
+✓  17 tests/labs.spec.ts:272:1 › M05 recovers from lost lab response and clears the old session after expiry (882ms)
+✓  18 tests/labs.spec.ts:288:1 › M05 moving primary and backup paths keep the overlay read by the trace (2.5s)
+✓  19 tests/labs.spec.ts:335:1 › M06-UX overview fits both axes and supports keyboard focus and device inspection (2.2s)
+✓  20 tests/labs.spec.ts:390:1 › M06-UX moving packet and cable progress pause, resize and replay without writes (2.0s)
+✓  21 tests/v2-m01-studio.spec.ts:75:1 › V2-M01 PR-A: Next-action card above fold, progressive disclosure, glossary chips, and lifecycle states (8.8s)
+✓  22 tests/v2-m01-studio.spec.ts:166:1 › V2-M01 PR-A: Cancel-vs-Resolve confirmation dialog explains unit release before acting (2.2s)
+✓  23 tests/v2-m01-studio.spec.ts:213:1 › V2-M01 PR-A: failure-guidance regression prioritizes route restoration and retry (3.6s)
+✓  24 tests/v2-m01-studio.spec.ts:252:1 › V2-M01 PR-B: Fresh-user 3-click journey, dismissible walkthrough isolation, 360px, and captures (3.4s)
+✓  25 tests/v2-m01-studio.spec.ts:321:1 › V2-M01 PR-B: Keyboard-only journey from Home through resolved incident (3.0s)
+✓  26 tests/v2-m01-studio.spec.ts:395:3 › M02-A dock, single action and idle history at 1366×768 (3.4s)
+✓  27 tests/v2-m01-studio.spec.ts:395:3 › M02-A dock, single action and idle history at 1440×900 (3.9s)
+✓  28 tests/v2-m01-studio.spec.ts:395:3 › M02-A dock, single action and idle history at 1920×1080 (3.3s)
+✓  29 tests/v2-m02-b.spec.ts:67:3 › M02-B spacing and guidance at 1366×768 (8.8s)
+✓  30 tests/v2-m02-b.spec.ts:67:3 › M02-B spacing and guidance at 1440×900 (5.3s)
+✓  31 tests/v2-m02-b.spec.ts:67:3 › M02-B spacing and guidance at 1920×1080 (4.9s)
+31 passed (3.4m)
+
+Extra pointer runs, excluded from 259 total
+✓  1 tests/v2-m01-studio.spec.ts:395:3 › M02-A dock, single action and idle history at 1366×768 (5.1s)
+✓  2 tests/v2-m01-studio.spec.ts:395:3 › M02-A dock, single action and idle history at 1440×900 (4.8s)
+✓  3 tests/v2-m01-studio.spec.ts:395:3 › M02-A dock, single action and idle history at 1920×1080 (5.6s)
+✓  4 tests/v2-m01-studio.spec.ts:395:3 › M02-A dock, single action and idle history at 1366×768 (4.9s)
+✓  5 tests/v2-m01-studio.spec.ts:395:3 › M02-A dock, single action and idle history at 1440×900 (4.9s)
+✓  6 tests/v2-m01-studio.spec.ts:395:3 › M02-A dock, single action and idle history at 1920×1080 (5.7s)
+✓  7 tests/v2-m01-studio.spec.ts:395:3 › M02-A dock, single action and idle history at 1366×768 (5.6s)
+✓  8 tests/v2-m01-studio.spec.ts:395:3 › M02-A dock, single action and idle history at 1440×900 (5.4s)
+✓  9 tests/v2-m01-studio.spec.ts:395:3 › M02-A dock, single action and idle history at 1920×1080 (4.8s)
+9 passed (50.8s)
+
+Fresh profile axe violations by screenshot
+3 B3-after []
+3 B1-after []
+3 repaired []
+3 delivered []
+3 B6-after []
+4 B2-after []
+4 interfaces []
+5 B5-after []
+5 B4-after []
+5 off []

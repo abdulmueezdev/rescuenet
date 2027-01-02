@@ -341,3 +341,12 @@ Branch `feat/v2-m02-a-flow-truth` in a dedicated worktree. Fast-forwarded to mai
 - CTO-63 reproduced with a delayed session check. The URL changed before the start form existed. Waiting for the actual control passed that case and the [final 20/20 keyboard run](docs/evidence/v2-m02-a/keyboard.txt) without retries.
 - S1 and S7 passed the agent rerun. S3 remains partial because finding the backup control still took searching. CTO-52 remains owner-gated. See [issue statuses](docs/CTO_ISSUES.md) for remaining work.
 - Web lint, typecheck, build, 37 Vitest and 5 foundation passed. API 162 and 28 unique PostgreSQL browser cases passed, 232 total. The local shell stopped after 13 browser passes. The remaining files passed 16/16 with one overlap. [Test ledger](docs/evidence/v2-m02-a/tests.txt). Next gate is CTO review and owner validation of the draft.
+
+## V2-M02-B · Guided repair, plain machines and spacing
+
+Dedicated branch `feat/v2-m02-b-guided-repair` from `bcec0822e6bd3a33aac0afdcf25b30a925e3cbc7`, main after #23. The owner authorized this base with #22 still open. See the [B evidence ledger](docs/evidence/v2-m02-b/README.md) and [issue register](docs/CTO_ISSUES.md).
+
+- Updated web Home, incident handoff and presentation, explorer, device descriptions, lab explanations, control spacing and browser tests. Repair uses the current session's disabled links and validates the incident ID before building a local return link. No API, schema, dependency or AnalyticsPage changes.
+- S3, S4 and S5 passed the simulated beginner rerun. The independent Impeccable reviews caught a presentation focus race, playback placement, clipped badge and unclear status copy. Graphify refreshed to 357 nodes and 1,357 edges.
+- Web lint, typecheck and build passed. 259 tests passed (61 Vitest, 5 foundation, 162 API and 31 database browser). Ten fresh-profile axe checks returned zero violations. All 42 measured states cleared HTML spacing and target gates. Nine additional lifecycle runs passed. The initial narrow map-fit regression was corrected without changing its test.
+- CTO-52 remains open for owner review. CTO-61 retains SVG density and pan placement follow-up. Next step is CTO review of the draft and coordination with #22 before integration. No merge or production deployment.

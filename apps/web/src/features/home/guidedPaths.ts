@@ -17,7 +17,7 @@ export const GUIDED_PATHS: readonly GuidedPath[] = [
     number: '01',
     title: 'Report an emergency',
     summary: 'Start a session, classify a report, notify teams, and release units.',
-    ctaLabel: 'Report an emergency →',
+    ctaLabel: 'Start this exercise →',
     to: '/command?intent=report',
     steps: '5 steps',
     minutes: '4 min',

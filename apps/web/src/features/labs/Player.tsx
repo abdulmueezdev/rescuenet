@@ -1,3 +1,5 @@
+import { TermChip } from '../../components/TermChip'
+import { plainStep } from './plainStep'
 import { useFocusView } from '../network/useFocusView'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { Snapshot } from '../../lib/api'
@@ -51,6 +53,11 @@ export function Player({
     [steps],
   )
   const algorithm = step.algorithm
+  const dhcpOff = step.id.startsWith('dhcp-') && step.decision === 'disabled'
+  const term = step.id.startsWith('dhcp-') ? 'DORA'
+    : step.id.startsWith('ospf-') ? 'OSPF'
+    : step.id.startsWith('vlan-') ? 'VLAN'
+    : step.id.startsWith('nat-acl-') ? 'NAT/PAT' : null
   const end = last && !running
   const timing = useRef({ key: '', elapsed: 0 })
   const playbackKey = `${cycle}-${cursor}`
@@ -434,6 +441,7 @@ export function Player({
         </div>
         <aside className="insight">
           <div aria-live="polite" aria-atomic="true">
+            {!network && <p className="step-intro">{plainStep(step)}</p>}
             <span className={`decision ${failed ? 'halt' : ''}`}>
               {recordedCommunication && step.decision === 'forward'
                 ? 'Passing the message along'
@@ -442,8 +450,9 @@ export function Player({
             <h2>{step.title}</h2>
             <p>{step.explanation}</p>
             <h3>What changed</h3>
-            <p>{step.changed}</p>
+            <p>{dhcpOff ? 'Choose HStaff1 to see how this simulator models DHCP. The real Packet Tracer file is separate and stays unchanged.' : step.changed}</p>
           </div>
+          {term && <TermChip term={term} />}
           <details>
             <summary>{algorithm ? 'Routing decision' : 'Packet & frame'}</summary>
             <dl>
@@ -468,7 +477,7 @@ export function Player({
             <p className="finish">
               <strong>Outcome · {trace.outcome.replaceAll('_', ' ')}</strong>
               <br />
-              {trace.summary}
+              {dhcpOff ? 'This computer sent no address request.' : trace.summary}
             </p>
           )}
         </aside>
