@@ -41,7 +41,7 @@ export function NextActionCard({
   useEffect(() => {
     if (busy) return
     const frame = requestAnimationFrame(() => {
-      if (!document.querySelector('dialog:modal')) dock.current?.focus({ preventScroll: true })
+      if (!document.querySelector('dialog:modal, .incident-network-presentation')) dock.current?.focus({ preventScroll: true })
     })
     return () => cancelAnimationFrame(frame)
   }, [busy])

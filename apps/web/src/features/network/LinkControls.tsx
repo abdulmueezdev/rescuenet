@@ -1,4 +1,5 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
+import { Link } from 'react-router'
 import { StateNotice } from '../../components/StateNotice'
 import { StatusBadge, toneForStatus } from '../../components/StatusBadge'
 import {
@@ -16,13 +17,16 @@ export function LinkControls({
   departments,
   priorityLinkIds,
   priorityLabel,
+  repairIncident,
 }: {
   topologyState: TopologyState
   departments?: Department[]
   priorityLinkIds?: readonly string[]
   priorityLabel?: string
+  repairIncident?: string
 }) {
   const { session, command, commandBusy, handleAuthError, invalidateSessionData } = useSession()
+  const repairPanel = useRef<HTMLElement>(null)
   const [busyLinkId, setBusyLinkId] = useState<string | null>(null)
   const [patchError, setPatchError] = useState<string | null>(null)
   const [lastUpdate, setLastUpdate] = useState<string | null>(null)
@@ -75,6 +79,14 @@ export function LinkControls({
           key,
         ),
       )
+      if (repairIncident) {
+        requestAnimationFrame(() =>
+          repairPanel.current?.querySelector<HTMLElement>('button, a')?.focus(),
+        )
+        const restored = links.find((link) => link.id === linkId)
+        setLastUpdate(`${restored?.label ?? linkId} restored.`)
+        return
+      }
       setPrevious({ revision: result.topology_revision, teams: departments ?? [] })
       setLastUpdate(
         `${result.link_id} ${result.disabled ? 'disabled' : 'restored'} at topology revision ${result.topology_revision}.`,
@@ -90,6 +102,55 @@ export function LinkControls({
     } finally {
       setBusyLinkId(null)
     }
+  }
+
+  if (repairIncident) {
+    // The session is authoritative even when the URL is stale or incomplete.
+    const broken = links.filter((link) => disabledSet.has(link.id))
+    return (
+      <section
+        ref={repairPanel}
+        className="panel stack-md repair-panel"
+        aria-labelledby="repair-heading"
+      >
+        <h2 id="repair-heading">Repair connections</h2>
+        <p role="status">
+          {lastUpdate &&
+            `${lastUpdate} ${broken.length ? `${broken.length} left to restore. ` : ''}`}
+          {broken.length
+            ? 'Restore the cables below, then return to your incident to try sending again.'
+            : 'All cables are connected. Return to your incident to try sending again.'}
+        </p>
+        {patchError && <StateNotice kind="error" title="Cable repair" message={patchError} />}
+        {broken.length > 0 && (
+          <ul className="stack-sm">
+            {broken.map((link, index) => (
+              <li key={link.id} className="link-control-row">
+                <div>
+                  <strong>{link.label}</strong>
+                  <p>{link.purpose}</p>
+                </div>
+                <button
+                  type="button"
+                  className={index === 0 ? 'primary' : undefined}
+                  aria-label={`Restore ${link.id} ${link.label}`}
+                  aria-disabled={busyLinkId !== null || commandBusy}
+                  onClick={() => void toggleLink(link.id, false)}
+                >
+                  {busyLinkId === link.id ? 'Restoring…' : 'Restore'}
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
+        <Link
+          className={broken.length ? 'btn-link' : 'btn-link primary'}
+          to={`/incidents/${repairIncident}`}
+        >
+          Back to incident
+        </Link>
+      </section>
+    )
   }
 
   function renderLink(link: (typeof OPERATIONAL_LINKS)[number]) {

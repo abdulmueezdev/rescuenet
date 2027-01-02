@@ -1,6 +1,7 @@
 import { useFocusView } from './useFocusView'
 import { useState } from 'react'
 import { sites, type Snapshot, type TopologyState } from '../../lib/api'
+import { deviceJob } from './deviceJob'
 import { Diagram } from './Diagram'
 import { Hardware } from './Hardware'
 
@@ -115,11 +116,12 @@ export function Explorer({
             </svg>
             <div>
               <strong>{device.id}</strong>
-              <p>{device.model}</p>
+              <p aria-live="polite">{deviceJob(device)}</p>
             </div>
           </div>
           <details key={selected}>
             <summary>Saved interfaces and cables</summary>
+            <p>Model · {device.model}</p>
             {device.saved_interfaces?.map((i) => (
               <p key={i.name} className="port">
                 <strong>{i.name}</strong> {i.dot1q && `· VLAN ${i.dot1q}`}{' '}

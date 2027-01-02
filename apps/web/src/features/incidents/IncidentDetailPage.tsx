@@ -356,8 +356,11 @@ function IncidentDetailWorkspace({ incidentId }: { incidentId: string }) {
           disabled: busy,
           onClick: () => setCancelOpen(true),
         }
-      case 'network':
-        return { label: step.primaryLabel, to: '/network' }
+      case 'network': {
+        const repair = new URLSearchParams({ panel: 'repair', incident: incident.id })
+        for (const id of topologyQuery.data?.disabled_links ?? []) repair.append('focus', id)
+        return { label: step.primaryLabel, to: `/network?${repair}` }
+      }
       case 'command':
         return { label: step.primaryLabel, to: '/command' }
       case 'analytics':

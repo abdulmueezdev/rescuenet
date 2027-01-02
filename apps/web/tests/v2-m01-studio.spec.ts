@@ -242,7 +242,8 @@ test('V2-M01 PR-A: failure-guidance regression prioritizes route restoration and
   await primaryBtn.click()
   await page.getByRole('button', { name: 'Restore link-26 Hospital uplink' }).click()
   await page.getByRole('button', { name: 'Restore link-33 Hospital to Police backup' }).click()
-  await page.goto(incidentUrl)
+  await page.getByRole('link', { name: 'Back to incident' }).click()
+  await expect(page).toHaveURL(incidentUrl)
   await expect(page.locator('.incident-controls')).toContainText('ACTION NEEDED · RETRY')
   await expect(primaryBtn).toHaveText('Next: Retry delivery to Hospital →')
   await primaryBtn.click()
@@ -400,6 +401,8 @@ for (const [width, height] of [
     const map = page.locator('.incident-network-map [data-node]')
     async function clickStage(label: string) {
       const box = await stage(label)
+      // Locator.click can scroll a sticky button before the click. Hit its measured
+      // center directly so an offscreen or covered action cannot pass by scrolling.
       await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2)
     }
     async function stage(label: string) {
@@ -427,7 +430,9 @@ for (const [width, height] of [
 
     await page.goto('/')
     await expect(primary).toHaveCount(1)
-    await primary.click()
+    await expect(primary).toHaveText('Report an emergency →')
+    await expect(primary).toBeInViewport({ ratio: 1 })
+    await page.getByRole('link', { name: 'Open command center' }).click()
     await expect(primary).toHaveText('Start demo session')
     await expect(page.getByLabel(/Optional scenario seed/)).toBeHidden()
     await primary.click()

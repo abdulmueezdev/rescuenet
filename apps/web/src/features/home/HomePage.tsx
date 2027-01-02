@@ -31,7 +31,10 @@ export function HomePage() {
           Run a practice emergency or trace a packet between the four response teams.
         </p>
         <div className="actions flex flex-wrap justify-center gap-3">
-          <Link className="pill primary" to="/command">
+          <Link className="pill primary" to="/command?intent=report">
+            Report an emergency →
+          </Link>
+          <Link className="pill btn-secondary" to="/command">
             Open command center <span aria-hidden="true">↗</span>
           </Link>
           <Link className="pill btn-secondary" to="/network">
