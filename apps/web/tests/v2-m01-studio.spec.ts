@@ -88,6 +88,7 @@ test('V2-M01 PR-A: Next-action card above fold, progressive disclosure, glossary
   await assertParagraphWordCap(page, 40)
   await expect(page.getByText('Topology rev:')).toBeHidden()
   await expect(page.locator('.incident-network-view')).toHaveCount(0)
+  await expect(page.locator('.idle-network')).toBeVisible()
 
   // Queue sits above the topology map (fixes OF-03)
   const order = await page.evaluate(() => {
@@ -397,6 +398,10 @@ for (const [width, height] of [
     const primary = page.locator('main .primary:visible')
     const dock = page.locator('.next-action-card')
     const map = page.locator('.incident-network-map [data-node]')
+    async function clickStage(label: string) {
+      const box = await stage(label)
+      await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2)
+    }
     async function stage(label: string) {
       await expect(primary).toHaveCount(1)
       await expect(primary).toContainText(label)
@@ -417,6 +422,7 @@ for (const [width, height] of [
       expect(box.x + box.width).toBeLessThanOrEqual(width)
       expect(box.y + box.height).toBeLessThanOrEqual(height)
       expect(await page.evaluate(() => scrollY)).toBe(0)
+      return box
     }
 
     await page.goto('/')
@@ -432,13 +438,11 @@ for (const [width, height] of [
     await expect(primary).toHaveText('Submit report')
     await expect(page.getByLabel('Where did it happen?')).toBeVisible()
     await primary.click()
-    await stage('Send emergency notifications')
     await expect(map).toHaveCount(36)
-    await primary.click()
+    await clickStage('Send emergency notifications')
     await expect(page.locator('.player')).toContainText('Message to Hospital')
-    await stage('Confirm receipt from Hospital')
     await expect(page.locator('.state-success')).not.toContainText('shortage')
-    await primary.click()
+    await clickStage('Confirm receipt from Hospital')
     await expect(page.locator('.player')).toContainText('Reply from Hospital')
     await expect(page.locator('.incident-communication')).not.toContainText(/sim 0s/i)
     for (const label of [
@@ -446,8 +450,7 @@ for (const [width, height] of [
       'Mark units responding',
       'Resolve emergency',
     ]) {
-      await stage(label)
-      await primary.click()
+      await clickStage(label)
     }
     await stage('Review session analytics')
     await expect(map).toHaveCount(0)
@@ -474,5 +477,84 @@ for (const [width, height] of [
     await expect(primary).toBeInViewport({ ratio: 1 })
     await history.click()
     await expect(map).toHaveCount(0)
+  })
+
+  test(`CTO-64 raw-coordinate dock clicks keep scroll position stable at ${width}×${height}`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height })
+    await page.emulateMedia({ reducedMotion: 'no-preference' })
+    const primary = page.locator('main .primary:visible')
+    const dock = page.locator('.next-action-card')
+    const map = page.locator('.incident-network-map [data-node]')
+
+    async function waitSettled() {
+      await page.evaluate(
+        () =>
+          new Promise<void>((resolve) =>
+            requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
+          ),
+      )
+    }
+
+    async function rawClickDock(label: string, expectedY: number) {
+      await expect(primary).toHaveCount(1)
+      await expect(primary).toContainText(label)
+      await expect(primary).toBeEnabled()
+      await expect(dock).toBeFocused()
+      await waitSettled()
+      expect(await page.evaluate(() => scrollY)).toBe(expectedY)
+      const box = await primary.boundingBox()
+      if (!box) throw new Error(`Missing primary action for ${label}`)
+      expect(box.y).toBeGreaterThanOrEqual(0)
+      expect(box.y + box.height).toBeLessThanOrEqual(height)
+      await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2)
+    }
+
+    await page.goto('/command')
+    await page.getByRole('button', { name: 'Start demo session' }).click()
+    await page.getByRole('button', { name: /Report emergency/ }).first().click()
+    await page.getByRole('button', { name: 'Submit report' }).click()
+    await expect(map).toHaveCount(36)
+
+    await rawClickDock('Send emergency notifications', 0)
+    await expect(page.locator('.player')).toContainText('Message to Hospital')
+    await rawClickDock('Confirm receipt from Hospital', 0)
+    await expect(page.locator('.player')).toContainText('Reply from Hospital')
+    for (const label of [
+      'Allocate required resources',
+      'Mark units responding',
+      'Resolve emergency',
+    ]) {
+      await rawClickDock(label, 0)
+    }
+    await expect(primary).toContainText('Review session analytics')
+    await waitSettled()
+    expect(await page.evaluate(() => scrollY)).toBe(0)
+
+    await page.goto('/command')
+    await page.getByRole('button', { name: /Generate Medical small/ }).click()
+    await page.getByRole('link', { name: /Next: Open/ }).click()
+    await expect(map).toHaveCount(36)
+    await expect(primary).toContainText('Send emergency notifications')
+    await expect(dock).toBeFocused()
+    await page.evaluate(() => window.scrollTo(0, 400))
+    await waitSettled()
+    await rawClickDock('Send emergency notifications', 400)
+    await expect(page.locator('.player')).toContainText('Message to Hospital')
+    await expect(page.locator('.state-success')).toBeVisible()
+    await waitSettled()
+    expect(await page.evaluate(() => scrollY)).toBe(400)
+    const noticeBox = await page.locator('.state-success').boundingBox()
+    const dockBox = await dock.boundingBox()
+    expect(noticeBox).not.toBeNull()
+    expect(dockBox).not.toBeNull()
+    if (noticeBox && dockBox) {
+      expect(noticeBox.y).toBeGreaterThanOrEqual(dockBox.y + dockBox.height)
+    }
+    await rawClickDock('Confirm receipt from Hospital', 400)
+    await expect(page.locator('.player')).toContainText('Reply from Hospital')
+    await waitSettled()
+    expect(await page.evaluate(() => scrollY)).toBe(400)
   })
 }
