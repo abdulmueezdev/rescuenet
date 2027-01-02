@@ -36,6 +36,7 @@ import { DepartmentStatusList } from '../departments/DepartmentStatusList'
 import { SessionBar } from '../session/SessionBar'
 import { sKey, useSession } from '../session/SessionContext'
 import { SessionGate } from '../session/SessionGate'
+import { IdleNetwork } from './IdleNetwork'
 import { IncidentNetworkView } from './IncidentNetworkView'
 import { ReportIncidentDialog } from './ReportIncidentDialog'
 import { deriveCommandNextStep } from './studioModel'
@@ -166,6 +167,8 @@ function CommandWorkspace() {
   return (
     <div className="wrap command-workspace stack-lg">
       <NextActionCard
+        busy={commandBusy || incidentsQuery.isPending}
+        reportOpen={reportOpen}
         heading="Next action"
         phaseLabel={incidentsQuery.isPending ? 'LOADING' : cmdStep.phaseLabel}
         phaseTone={incidentsQuery.isPending ? 'neutral' : cmdStep.phaseTone}
@@ -199,9 +202,9 @@ function CommandWorkspace() {
             >
               {incidentsQuery.isFetching ? 'Refreshing…' : 'Refresh data'}
             </button>
-            <Link className="btn-sm btn-link btn-ghost" to="/analytics">
+            {(filtered || cmdStep.primaryKind !== 'analytics') && <Link className="btn-sm btn-link btn-ghost" to="/analytics">
               View analytics
-            </Link>
+            </Link>}
           </>
         }
       />
@@ -237,7 +240,7 @@ function CommandWorkspace() {
           title={`Scenario created: ${labelFor(SCENARIO_LABELS, lastGenerated.scenario ?? '')}`}
           message={`Classified as ${labelFor(SEVERITY_LABELS, lastGenerated.severity)} (score ${lastGenerated.score} / 11) with ${lastGenerated.notifications.length} pending notifications.`}
           action={
-            <Link className="btn-link primary" to={`/incidents/${lastGenerated.id}`}>
+            <Link className="btn-link" to={`/incidents/${lastGenerated.id}`}>
               Open generated incident
             </Link>
           }
@@ -474,9 +477,8 @@ function CommandWorkspace() {
                     <strong>
                       #{ev.event_seq} {labelFor(EVENT_TYPE_LABELS, ev.event_type)}
                     </strong>
-                    <span className="meta-line">Sim {formatSimTime(ev.simulated_s)}</span>
+                    <span className="meta-line">{formatUtc(ev.created_at)}</span>
                   </div>
-                  <p className="meta-line">{formatUtc(ev.created_at)}</p>
                   {ev.incident_id && (
                     <Link className="inline-link" to={`/incidents/${ev.incident_id}`}>
                       Inspect incident {shortId(ev.incident_id)}
@@ -489,7 +491,13 @@ function CommandWorkspace() {
         </section>
       </div>
 
-      <IncidentNetworkView />
+      {activeCount === 0 ? (
+        <IdleNetwork
+          key={incidentCounts?.total}
+          hasHistory={Boolean(incidentCounts?.total)}
+          disabledCount={topologyQuery.data?.disabled_links.length}
+        />
+      ) : activeCount !== null && <IncidentNetworkView />}
 
       <ReportIncidentDialog
         open={reportOpen}

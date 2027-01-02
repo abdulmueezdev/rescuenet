@@ -466,7 +466,7 @@ export function Diagram({
                 className={onSelect ? 'equipment' : ''}
                 role={onSelect ? 'button' : undefined}
                 tabIndex={onSelect ? 0 : undefined}
-                aria-label={onSelect ? `Inspect ${device.id}` : undefined}
+                aria-label={onSelect ? `Inspect ${name}` : undefined}
                 onClick={onSelect ? () => onSelect(device.id) : undefined}
                 onKeyDown={
                   onSelect

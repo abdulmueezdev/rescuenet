@@ -66,7 +66,7 @@ export function HomePage() {
                   <h3>{path.title}</h3>
                   <p className="guided-path-copy text-pretty">{path.summary}</p>
                   <div className="guided-path-action">
-                    <Link className="pill primary guided-path-cta" to={path.to}>
+                    <Link className="pill guided-path-cta" to={path.to}>
                       {path.ctaLabel}
                     </Link>
                   </div>

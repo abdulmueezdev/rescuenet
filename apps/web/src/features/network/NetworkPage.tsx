@@ -57,7 +57,7 @@ function OperationalNetworkSection() {
           snapshot={snapshotQuery.data}
           state={stateQuery.data}
           unavailable={stateQuery.isError}
-          linkControls={<LinkControls topologyState={stateQuery.data} />}
+          linkControls={<LinkControls topologyState={stateQuery.data} departments={departmentsQuery.data} />}
         />
       )}
       <SessionBar />

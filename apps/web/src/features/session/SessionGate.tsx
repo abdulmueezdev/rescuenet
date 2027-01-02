@@ -100,24 +100,27 @@ export function SessionGate({
             <StateNotice kind="error" title="Could not start session" message={startError} />
           )}
           <form onSubmit={(e) => void handleStart(e)} className="session-start-form" noValidate>
-            <div className="field">
-              <label htmlFor="session-seed">Optional scenario seed (0 to 2147483647)</label>
-              <input
-                id="session-seed"
-                type="text"
-                inputMode="numeric"
-                value={seedInput}
-                onChange={(e) => setSeedInput(e.target.value)}
-                placeholder="Leave blank for random seed"
-                aria-invalid={Boolean(validationError)}
-                aria-describedby={validationError ? 'session-seed-err' : undefined}
-              />
-              {validationError && (
-                <p id="session-seed-err" className="field-error" role="alert">
-                  {validationError}
-                </p>
-              )}
-            </div>
+            <details className="fact-disclosure" open={validationError ? true : undefined}>
+              <summary>Advanced</summary>
+              <div className="field">
+                <label htmlFor="session-seed">Optional scenario seed (0 to 2147483647)</label>
+                <input
+                  id="session-seed"
+                  type="text"
+                  inputMode="numeric"
+                  value={seedInput}
+                  onChange={(e) => setSeedInput(e.target.value)}
+                  placeholder="Leave blank for random seed"
+                  aria-invalid={Boolean(validationError)}
+                  aria-describedby={validationError ? 'session-seed-err' : undefined}
+                />
+                {validationError && (
+                  <p id="session-seed-err" className="field-error" role="alert">
+                    {validationError}
+                  </p>
+                )}
+              </div>
+            </details>
             <button type="submit" className="pill primary" disabled={starting}>
               {starting
                 ? 'Starting session…'

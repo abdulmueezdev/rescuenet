@@ -391,6 +391,14 @@ h3 {
   font-weight: 700;
   border-top: 1px solid;
 }
+section.idle-network > details > summary,
+form.session-start-form > details > summary {
+  min-height: 44px;
+  padding-block: 10px;
+  cursor: pointer;
+  font-weight: 700;
+}
+
 .inventory-list summary:hover {
   text-decoration: underline;
 }
@@ -2150,4 +2158,37 @@ h3 {
     opacity: 0.55;
     transform: translateY(3px);
   }
+}
+
+/* Keep workflow actions reachable while scrolling through the evidence below. */
+@media (min-width: 1024px) {
+  .next-action-card {
+    position: sticky;
+    top: 8px;
+    z-index: 10;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 6px 20px;
+    padding: 12px 18px;
+  }
+  .next-action-bar {
+    grid-area: 1 / 2 / 3 / 3;
+    flex-direction: column;
+    align-items: flex-end;
+    max-width: 32rem;
+  }
+  .next-action-secondary {
+    justify-content: flex-end;
+  }
+  .next-action-note {
+    grid-column: 1 / -1;
+  }
+  html:has(.next-action-card) {
+    scroll-padding-top: 13rem;
+  }
+}
+.next-action-card:focus-visible {
+  outline: 3px solid black;
+  outline-offset: 3px;
 }

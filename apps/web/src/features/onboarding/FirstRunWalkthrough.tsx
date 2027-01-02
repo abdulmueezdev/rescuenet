@@ -105,13 +105,13 @@ export function FirstRunWalkthrough() {
             Previous
           </button>
           {last ? (
-            <button type="button" className="btn-sm primary" onClick={dismiss}>
+            <button type="button" className="btn-sm" onClick={dismiss}>
               Done
             </button>
           ) : (
             <button
               type="button"
-              className="btn-sm primary"
+              className="btn-sm"
               onClick={() => setIndex((prev) => Math.min(WALKTHROUGH_STEPS.length - 1, prev + 1))}
             >
               Next step

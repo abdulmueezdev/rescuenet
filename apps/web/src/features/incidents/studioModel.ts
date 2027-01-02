@@ -167,7 +167,7 @@ export function deriveIncidentNextStep(
       phaseLabel: 'CLASSIFIED',
       phaseTone: 'info',
       phaseGlyph: 'route',
-      summary: `This report was classified automatically and is ready to notify ${pendingCount} department(s).`,
+      summary: `This report was classified automatically and is ready to notify ${pendingCount} department${pendingCount === 1 ? '' : 's'}.`,
       primaryKind: 'dispatch',
       primaryLabel: 'Next: Send emergency notifications →',
     }
@@ -352,7 +352,7 @@ export function deriveCommandNextStep(
     phaseLabel: 'COMPLETE',
     phaseTone: 'ok',
     phaseGlyph: 'check',
-    summary: `All ${count} session incident(s) are closed and reserved units are back in their pools.`,
+    summary: `${count === 1 ? 'The incident is' : `All ${count} incidents are`} closed and reserved units are back in their pools.`,
     primaryKind: 'analytics',
     primaryLabel: 'Next: Review analytics →',
     primaryTo: '/analytics',

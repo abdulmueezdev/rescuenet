@@ -85,7 +85,7 @@ export function NotificationCard({
           <div className="notif-actions">
             <button
               type="button"
-              className={canAck ? 'btn-sm primary' : 'btn-sm'}
+              className="btn-sm"
               disabled={busy || !canAck}
               onClick={() => onAcknowledge(notification)}
             >
