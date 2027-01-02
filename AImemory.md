@@ -390,3 +390,11 @@ Dedicated branch `feat/v2-m02-b-guided-repair` from `bcec0822e6bd3a33aac0afdcf25
 - **Phase 4 black-box Aman re-run (`docs/v2-m02-aman-rerun`):** [Report](docs/V2_M02_AMAN_RERUN.md) on `420e845` (isolated `4198`/`5458`, `schema=0004`). **Gate PASSED: 7/7 unaided, 0 severe** (vs R2: 2/7 unaided, 47 hesitations [13 mild, 25 search/guess, 9 severe]). Clear steps `2 → 24`, hesitations `47 → 25`. 48-capture pixel re-audit: HTML control pairs `591 → 0`, small boxes `< 32 px` `60 → 0`, SVG device pairs `63 → 59` (+`21` clipped in zoomed pan).
 - **Tooling evidence:** Graphify `0.9.123` refreshed on isolated allowlisted mirror (`1,092` nodes, `3,083` edges post-PR #22); Chisle + Ponytail (text-only) applied across bounded diffs and reports; Reticle MCP had 0 RescueNet sessions connected (Playwright + axe used).
 - **Open gates:** Draft docs PR (`docs/v2-m02-aman-rerun`) awaits CTO ack before merge; `CTO-52` remains **OPEN** pending owner acceptance; `CTO-61` remains **PARTIAL** (zoomed pan fold placement + SVG density). No `v2-m02` tag or GSAP adoption yet.
+
+## V2-M02 · Owner acceptance · 2027-01-02
+
+The owner answered **“all yes”** to all 10 acceptance questions on local port 8080, testing main `ff1db135977cc842eed0738193337297141e87f1`. This closes **CTO-52**. The earlier [simulated Aman re-run](docs/V2_M02_AMAN_RERUN.md) on `420e845` supports that decision with 7/7 unaided journeys and 0 severe hesitations. PR #26 added the report without changing the app.
+
+On `docs/v2-m02-acceptance`, updated this record and [the issue register](docs/CTO_ISSUES.md). Verified the accepted SHA, the unchanged application tree, both artifact checksums and the complete Git bundle against the takeover record. CTO-66 tracks the stale banner. OWNER-01 tracks the outstanding off-device copy.
+
+After CTO acknowledgment and the docs merge, tag the accepted commit `ff1db13` as `v2-m02`. Start polish from merged main. GSAP remains a separate decision after polish merges.
