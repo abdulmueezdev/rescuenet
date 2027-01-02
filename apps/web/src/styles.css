@@ -1654,6 +1654,7 @@ form.session-start-form > details > summary {
 
 .incident-workspace {
   padding-block: 32px;
+  overflow-anchor: none;
 }
 
 @media (max-width: 1080px) {
