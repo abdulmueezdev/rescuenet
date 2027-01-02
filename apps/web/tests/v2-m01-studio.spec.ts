@@ -88,6 +88,7 @@ test('V2-M01 PR-A: Next-action card above fold, progressive disclosure, glossary
   await assertParagraphWordCap(page, 40)
   await expect(page.getByText('Topology rev:')).toBeHidden()
   await expect(page.locator('.incident-network-view')).toHaveCount(0)
+  await expect(page.locator('.idle-network')).toBeVisible()
 
   // Queue sits above the topology map (fixes OF-03)
   const order = await page.evaluate(() => {
