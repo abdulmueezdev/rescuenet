@@ -10,6 +10,7 @@ export function browserConfig(database: boolean) {
           '**/labs.spec.ts',
           '**/desktop-review.spec.ts',
           '**/v2-m01-studio.spec.ts',
+          '**/v2-m02-b.spec.ts',
           '**/v2-m02-c-data-truth.spec.ts',
         ]
       : '**/foundation.spec.ts',

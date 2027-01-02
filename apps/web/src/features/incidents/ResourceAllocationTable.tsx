@@ -14,6 +14,13 @@ import {
   labelFor,
 } from '../../lib/format'
 
+function allocationLabel(reason: ShortageReason, available?: number) {
+  if (reason === 'notification_not_acknowledged') return 'Waiting for reply'
+  if (reason === 'insufficient_capacity')
+    return available === 0 ? 'No units available' : 'Not enough units'
+  return reason.replaceAll('_', ' ')
+}
+
 function inferShortageReason(
   notification: Notification,
   incidentStatus: IncidentStatus,
@@ -21,7 +28,6 @@ function inferShortageReason(
   outstanding: number,
   dispatchOutcome: ResourceOutcome | undefined,
 ): ShortageReason | null {
-  if (dispatchOutcome?.shortage_reason) return dispatchOutcome.shortage_reason
   if (outstanding <= 0) return null
   if (notification.status === 'pending') return 'notification_pending'
   if (notification.status === 'blocked') return 'notification_blocked'
@@ -31,7 +37,8 @@ function inferShortageReason(
     if (department && department.reachability !== 'modeled_reachable') {
       return 'current_network_unreachable'
     }
-    if (department && department.available < outstanding) {
+    if (!department) return dispatchOutcome?.shortage_reason ?? null
+    if (department.available < outstanding) {
       return 'insufficient_capacity'
     }
   }
@@ -131,13 +138,19 @@ export function ResourceAllocationTable({
                   <div className="stack-xs">
                     {shortage ? (
                       <StatusBadge
-                        label={shortage.replaceAll('_', ' ')}
+                        label={allocationLabel(shortage, dept?.available)}
                         tone={badgeTone}
                         glyph={toneForStatus(notif.status).glyph}
                       />
                     ) : (
                       <StatusBadge
-                        label={terminal ? incidentStatus : 'Allocated'}
+                        label={
+                          terminal
+                            ? incidentStatus
+                            : outstanding
+                              ? 'Ready to allocate'
+                              : 'Allocated'
+                        }
                         tone={badgeTone}
                         glyph="check"
                       />

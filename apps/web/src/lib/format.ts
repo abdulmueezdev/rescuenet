@@ -67,9 +67,9 @@ export const SCORE_REASON_LABELS: Record<string, string> = {
 }
 
 export const SHORTAGE_REASON_LABELS: Record<string, string> = {
-  insufficient_capacity: 'Insufficient capacity: no idle pool units are available.',
+  insufficient_capacity: 'Too few units are free to cover this request.',
   notification_pending: 'Notification has not been dispatched yet.',
-  notification_not_acknowledged: 'Delivery succeeded, waiting for operator acknowledgment.',
+  notification_not_acknowledged: 'Waiting for a reply before reserving units.',
   notification_blocked: 'Delivery was blocked by modeled ACL policy.',
   notification_unreachable: 'Department endpoint was unreachable on last delivery attempt.',
   current_network_unreachable:

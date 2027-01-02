@@ -1,3 +1,5 @@
+import { TermChip } from '../../components/TermChip'
+import { plainStep } from './plainStep'
 import { useFocusView } from '../network/useFocusView'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { Snapshot } from '../../lib/api'
@@ -16,6 +18,7 @@ export function Player({
   onAutoPlayStart,
   onComplete,
   recordedCommunication = false,
+  revealOnPlay = true,
 }: {
   network?: boolean
   trace: Walkthrough
@@ -27,6 +30,7 @@ export function Player({
   onAutoPlayStart?: () => void
   onComplete?: () => void
   recordedCommunication?: boolean
+  revealOnPlay?: boolean
 }) {
   const { session } = useSession()
   const [cursor, setCursor] = useState(0)
@@ -49,6 +53,11 @@ export function Player({
     [steps],
   )
   const algorithm = step.algorithm
+  const dhcpOff = step.id.startsWith('dhcp-') && step.decision === 'disabled'
+  const term = step.id.startsWith('dhcp-') ? 'DORA'
+    : step.id.startsWith('ospf-') ? 'OSPF'
+    : step.id.startsWith('vlan-') ? 'VLAN'
+    : step.id.startsWith('nat-acl-') ? 'NAT/PAT' : null
   const end = last && !running
   const timing = useRef({ key: '', elapsed: 0 })
   const playbackKey = `${cycle}-${cursor}`
@@ -116,7 +125,10 @@ export function Player({
   useEffect(() => {
     if (autoPlayToken === undefined || autoPlayToken <= 0 || lastAutoPlayToken.current === autoPlayToken) return
     pendingAutoPlayToken.current = autoPlayToken
-    stage.current?.scrollIntoView({ block: 'center' })
+    if (revealOnPlay) {
+      if (recordedCommunication) root.current?.scrollIntoView({ block: 'start' })
+      else stage.current?.scrollIntoView({ block: 'center' })
+    }
     autoPlayFrame.current = requestAnimationFrame(() => {
       autoPlayFrame.current = null
       if (stageIsVisible() && pendingAutoPlayToken.current !== null) {
@@ -126,7 +138,7 @@ export function Player({
     return () => {
       if (autoPlayFrame.current !== null) cancelAnimationFrame(autoPlayFrame.current)
     }
-  }, [autoPlayToken, stageIsVisible])
+  }, [autoPlayToken, stageIsVisible, revealOnPlay, recordedCommunication, root])
   useEffect(() => {
     if (!running) return
     active.current = true
@@ -277,16 +289,16 @@ export function Player({
           </div>
           <div className="deck">
             <button type="button" disabled={!cursor || historical} onClick={() => jump(-1)}>
-              Previous
+              {recordedCommunication ? 'Previous replay step' : 'Previous'}
             </button>
-            <button type="button" className="primary" disabled={historical} onClick={toggle}>
-              {running ? 'Pause' : 'Play'}
+            <button type="button" className={recordedCommunication ? undefined : 'primary'} disabled={historical} onClick={toggle}>
+              {recordedCommunication ? (running ? 'Pause replay' : 'Play replay') : running ? 'Pause' : 'Play'}
             </button>
             <button type="button" disabled={last || historical} onClick={() => jump(1)}>
-              Next
+              {recordedCommunication ? 'Replay step' : 'Next'}
             </button>
             <button type="button" disabled={historical} onClick={replay}>
-              Replay
+              {recordedCommunication ? 'Restart replay' : 'Replay'}
             </button>
           </div>
         </div>
@@ -429,16 +441,18 @@ export function Player({
         </div>
         <aside className="insight">
           <div aria-live="polite" aria-atomic="true">
+            {!network && <p className="step-intro">{plainStep(step)}</p>}
             <span className={`decision ${failed ? 'halt' : ''}`}>
               {recordedCommunication && step.decision === 'forward'
-                ? 'Forwarding at hop'
+                ? 'Passing the message along'
                 : step.decision.replaceAll('_', ' ')}
             </span>
             <h2>{step.title}</h2>
             <p>{step.explanation}</p>
             <h3>What changed</h3>
-            <p>{step.changed}</p>
+            <p>{dhcpOff ? 'Choose HStaff1 to see how this simulator models DHCP. The real Packet Tracer file is separate and stays unchanged.' : step.changed}</p>
           </div>
+          {term && <TermChip term={term} />}
           <details>
             <summary>{algorithm ? 'Routing decision' : 'Packet & frame'}</summary>
             <dl>
@@ -463,7 +477,7 @@ export function Player({
             <p className="finish">
               <strong>Outcome · {trace.outcome.replaceAll('_', ' ')}</strong>
               <br />
-              {trace.summary}
+              {dhcpOff ? 'This computer sent no address request.' : trace.summary}
             </p>
           )}
         </aside>

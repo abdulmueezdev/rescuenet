@@ -1,0 +1,28 @@
+Before, unchanged keyboard test
+  20 passed (2.5m)
+Before, session endpoint delayed by 1200 ms
+    Error: Could not Tab to form.session-start-form button[type="submit"] within 40 presses
+After, same delay
+  1 passed (22.1s)
+Final build, no delay, repeat-each=20, retries=0, trace=retain-on-failure
+  ✓   1 tests/v2-m01-studio.spec.ts:320:1 › V2-M01 PR-B: Keyboard-only journey from Home through resolved incident (4.7s)
+  ✓   2 tests/v2-m01-studio.spec.ts:320:1 › V2-M01 PR-B: Keyboard-only journey from Home through resolved incident (4.1s)
+  ✓   3 tests/v2-m01-studio.spec.ts:320:1 › V2-M01 PR-B: Keyboard-only journey from Home through resolved incident (3.8s)
+  ✓   4 tests/v2-m01-studio.spec.ts:320:1 › V2-M01 PR-B: Keyboard-only journey from Home through resolved incident (4.2s)
+  ✓   5 tests/v2-m01-studio.spec.ts:320:1 › V2-M01 PR-B: Keyboard-only journey from Home through resolved incident (4.6s)
+  ✓   6 tests/v2-m01-studio.spec.ts:320:1 › V2-M01 PR-B: Keyboard-only journey from Home through resolved incident (4.7s)
+  ✓   7 tests/v2-m01-studio.spec.ts:320:1 › V2-M01 PR-B: Keyboard-only journey from Home through resolved incident (5.0s)
+  ✓   8 tests/v2-m01-studio.spec.ts:320:1 › V2-M01 PR-B: Keyboard-only journey from Home through resolved incident (5.6s)
+  ✓   9 tests/v2-m01-studio.spec.ts:320:1 › V2-M01 PR-B: Keyboard-only journey from Home through resolved incident (8.3s)
+  ✓  10 tests/v2-m01-studio.spec.ts:320:1 › V2-M01 PR-B: Keyboard-only journey from Home through resolved incident (5.5s)
+  ✓  11 tests/v2-m01-studio.spec.ts:320:1 › V2-M01 PR-B: Keyboard-only journey from Home through resolved incident (4.9s)
+  ✓  12 tests/v2-m01-studio.spec.ts:320:1 › V2-M01 PR-B: Keyboard-only journey from Home through resolved incident (5.0s)
+  ✓  13 tests/v2-m01-studio.spec.ts:320:1 › V2-M01 PR-B: Keyboard-only journey from Home through resolved incident (5.6s)
+  ✓  14 tests/v2-m01-studio.spec.ts:320:1 › V2-M01 PR-B: Keyboard-only journey from Home through resolved incident (5.5s)
+  ✓  15 tests/v2-m01-studio.spec.ts:320:1 › V2-M01 PR-B: Keyboard-only journey from Home through resolved incident (6.0s)
+  ✓  16 tests/v2-m01-studio.spec.ts:320:1 › V2-M01 PR-B: Keyboard-only journey from Home through resolved incident (6.4s)
+  ✓  17 tests/v2-m01-studio.spec.ts:320:1 › V2-M01 PR-B: Keyboard-only journey from Home through resolved incident (5.7s)
+  ✓  18 tests/v2-m01-studio.spec.ts:320:1 › V2-M01 PR-B: Keyboard-only journey from Home through resolved incident (5.7s)
+  ✓  19 tests/v2-m01-studio.spec.ts:320:1 › V2-M01 PR-B: Keyboard-only journey from Home through resolved incident (5.8s)
+  ✓  20 tests/v2-m01-studio.spec.ts:320:1 › V2-M01 PR-B: Keyboard-only journey from Home through resolved incident (6.6s)
+  20 passed (2.1m)

@@ -1,3 +1,4 @@
+import { TermChip } from '../../components/TermChip'
 import { DepartmentIcon } from '../../components/DepartmentIcon'
 import { StatusBadge } from '../../components/StatusBadge'
 import type { Department } from '../../lib/api'
@@ -51,6 +52,9 @@ export function DepartmentStatusList({
               <StatusBadge label={reachLabel} tone={reachTone} glyph={reachGlyph} />
             </div>
 
+            {reachable && dept.uses_backup && (
+              <TermChip term="Backup path" label="How can messages still arrive?" />
+            )}
             <div className="dept-status-metrics">
               <div>
                 <span className="metric-label">
@@ -79,6 +83,9 @@ export function DepartmentStatusList({
                       ? `Modeled cost ${dept.route_cost}`
                       : 'No modeled route'}
                   </p>
+                  {dept.route_cost !== null && (
+                    <TermChip term="Route cost" label="What does cost mean?" />
+                  )}
                   {dept.router_reachable !== dept.endpoint_reachable && (
                     <p className="meta-line">
                       Router {dept.router_reachable ? 'reachable' : 'unreachable'}, endpoint{' '}
@@ -93,6 +100,9 @@ export function DepartmentStatusList({
                       ? `Modeled cost ${dept.route_cost}`
                       : 'No modeled route'}
                   </span>
+                  {dept.route_cost !== null && (
+                    <TermChip term="Route cost" label="What does cost mean?" />
+                  )}
                   {dept.router_reachable !== dept.endpoint_reachable && (
                     <span>
                       Router {dept.router_reachable ? 'reachable' : 'unreachable'}, endpoint{' '}

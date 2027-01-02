@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import { useEffect } from 'react'
+import { useSearchParams } from 'react-router'
 import { usePageMeta } from '../../app/usePageMeta'
 import { StateNotice } from '../../components/StateNotice'
 import { describeApiError, getTopologyState, listDepartments, topology } from '../../lib/api'
@@ -11,7 +12,8 @@ import { SessionGate } from '../session/SessionGate'
 import { LinkControls } from './LinkControls'
 import { RouteTracePanel } from './RouteTracePanel'
 
-function OperationalNetworkSection() {
+function OperationalNetworkSection({ repairIncident }: { repairIncident?: string }) {
+  const [params] = useSearchParams()
   const { session, handleAuthError } = useSession()
   const sid = session?.id
 
@@ -38,6 +40,18 @@ function OperationalNetworkSection() {
     }
   }, [stateQuery.error, departmentsQuery.error, handleAuthError])
 
+  const explorer = snapshotQuery.data && stateQuery.data && (
+    <RouteTracePanel
+      snapshot={snapshotQuery.data}
+      state={stateQuery.data}
+      unavailable={stateQuery.isError}
+      linkControls={
+        repairIncident ? null : (
+          <LinkControls topologyState={stateQuery.data} departments={departmentsQuery.data} />
+        )
+      }
+    />
+  )
   return (
     <div className="wrap pt-3 stack-lg">
       {snapshotQuery.isError && (
@@ -52,13 +66,20 @@ function OperationalNetworkSection() {
           }
         />
       )}
-      {snapshotQuery.data && stateQuery.data && (
-        <RouteTracePanel
-          snapshot={snapshotQuery.data}
-          state={stateQuery.data}
-          unavailable={stateQuery.isError}
-          linkControls={<LinkControls topologyState={stateQuery.data} />}
+      {repairIncident && stateQuery.data && (
+        <LinkControls
+          topologyState={stateQuery.data}
+          repairIncident={repairIncident}
+          priorityLinkIds={params.getAll('focus')}
         />
+      )}
+      {repairIncident ? (
+        <details className="fact-disclosure">
+          <summary>Explore the map and trace a route</summary>
+          {explorer}
+        </details>
+      ) : (
+        explorer
       )}
       <SessionBar />
       {stateQuery.isPending ? (
@@ -97,6 +118,14 @@ function OperationalNetworkSection() {
 }
 
 export function NetworkPage() {
+  const [params] = useSearchParams()
+  const incident = params.get('incident')
+  const repairIncident =
+    params.get('panel') === 'repair' &&
+    incident &&
+    /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(incident)
+      ? incident
+      : undefined
   const { ensureChecked } = useSession()
   usePageMeta(
     'Network',
@@ -111,14 +140,18 @@ export function NetworkPage() {
     <>
       <section className="intro wrap network-intro">
         <h1 className="text-balance">Network</h1>
-        <p className="text-pretty">Trace a route, then press Play to watch a simulated packet.</p>
+        <p className="text-pretty">
+          {repairIncident
+            ? 'Repair the simulated cables for your incident.'
+            : 'Trace a route, then press Play to watch a simulated packet.'}
+        </p>
       </section>
       <div className="paper">
         <SessionGate
           heading="Start a demo session for live link controls"
           description="Test a link failure in your own session. The saved network stays unchanged."
         >
-          <OperationalNetworkSection />
+          <OperationalNetworkSection repairIncident={repairIncident} />
         </SessionGate>
         <DepartmentInventory showInventory />
       </div>

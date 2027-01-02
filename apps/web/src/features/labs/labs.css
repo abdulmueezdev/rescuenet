@@ -432,7 +432,7 @@
 .step-strip {
   display: flex;
   flex-wrap: wrap;
-  gap: 5px;
+  gap: var(--control-gap);
   margin-bottom: 10px;
 }
 .step-strip button {
@@ -490,7 +490,7 @@
 .player-controls .deck {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 6px;
+  gap: var(--control-gap);
   margin: 0;
 }
 .player-controls .deck button {
@@ -962,4 +962,15 @@
   .incident-network-presentation {
     padding: 10px;
   }
+}
+
+.step-intro {
+  font-size: 1.125rem;
+  font-weight: 700;
+  line-height: 1.4;
+  margin-bottom: 12px;
+  text-wrap: pretty;
+}
+.insight > .term-chip-wrap {
+  margin-block: var(--control-gap);
 }

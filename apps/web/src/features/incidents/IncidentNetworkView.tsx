@@ -218,6 +218,7 @@ export function IncidentNetworkView({ incidentId, playbackRequest = 0 }: { incid
   const [reportError, setReportError] = useState<string | null>(null)
   const presentationRef = useRef<HTMLDialogElement>(null)
   const diagramRef = useRef<HTMLDivElement>(null)
+  const [revealOnPlay, setRevealOnPlay] = useState(false)
   const playbackSeen = useRef(playbackRequest)
   const playbackPending = useRef(false)
 
@@ -293,6 +294,8 @@ export function IncidentNetworkView({ incidentId, playbackRequest = 0 }: { incid
       return
     }
     setSelectedCommunicationId(newest.id)
+    setPlayAll(false)
+    setRevealOnPlay(false)
     setAutoPlayId(newest.id)
     setAutoPlayToken((value) => value + 1)
     playbackPending.current = false
@@ -330,6 +333,7 @@ export function IncidentNetworkView({ incidentId, playbackRequest = 0 }: { incid
 
   function replaySelected() {
     if (!selectedCommunication?.walkthrough) return
+    setRevealOnPlay(true)
     setAutoPlayId(selectedCommunication.id)
     setAutoPlayToken((value) => value + 1)
   }
@@ -400,6 +404,20 @@ export function IncidentNetworkView({ incidentId, playbackRequest = 0 }: { incid
     return <section className="panel incident-network-view"><StateNotice kind="error" title="Incident network view unavailable" message={error ? describeApiError(error) : 'Could not load the incident network view.'} action={<button type="button" onClick={() => { void incidentsQuery.refetch(); void topologyQuery.refetch() }}>Retry</button>} /></section>
   }
 
+  const firstPlayable = communications.find(item => item.walkthrough)
+  const playAllButton = (
+    <button type="button" disabled={!firstPlayable} onClick={() => {
+      if (!firstPlayable) return
+      setRevealOnPlay(true)
+      setPlayAll(true)
+      setSelectedCommunicationId(firstPlayable.id)
+      setAutoPlayId(firstPlayable.id)
+      setAutoPlayToken(value => value + 1)
+    }}>
+      Play all communications
+    </button>
+  )
+
   const presentationKeys = (event: KeyboardEvent<HTMLElement>) => {
     if (event.key === 'Escape') { setPresentation(false); return }
     if (event.key !== 'Tab' || !presentation) return
@@ -424,10 +442,15 @@ export function IncidentNetworkView({ incidentId, playbackRequest = 0 }: { incid
       <div className="incident-network-heading panel-head">
         <div>
           <h2 id="incident-network-heading">{presentation ? 'Incident network presentation mode' : 'Incident network view'}</h2>
-          <p className="meta-line">The emergency uses modeled communication paths through the saved 36-device, 34-link topology.</p>
+          <p className="meta-line">{presentation
+            ? firstPlayable
+              ? 'Choose Play all communications to watch recorded messages and replies without sending another alert.'
+              : 'This view shows the incident on the map, and you can replay messages here once you send an alert.'
+            : 'The emergency uses modeled communication paths through the saved 36-device, 34-link topology.'}</p>
         </div>
         <div className="flex flex-wrap gap-2">
           <button type="button" data-presentation-trigger="true" aria-pressed={presentation} onClick={() => setPresentation(!presentation)}>{presentation ? 'Exit presentation' : 'Presentation mode'}</button>
+          {presentation && firstPlayable && playAllButton}
           {incident && <button type="button" onClick={downloadReport}>Download incident report</button>}
           {!incidentId && incident && <button type="button" onClick={() => void downloadSessionReport()}>Download session report</button>}
         </div>
@@ -481,12 +504,12 @@ export function IncidentNetworkView({ incidentId, playbackRequest = 0 }: { incid
             </aside>
           </div>
           <section className="incident-communication" aria-labelledby="incident-communications-heading">
-            <div className="panel-head"><div><h3 id="incident-communications-heading">Recorded communication playback</h3><p className="meta-line">Pending notifications remain pending. Reporting, classification, allocation and resolution do not create packet movement.</p></div><div className="flex flex-wrap gap-2"><button type="button" disabled={!communications.some((item) => item.walkthrough)} onClick={() => { const first = communications.find((item) => item.walkthrough); if (first) { setPlayAll(true); setSelectedCommunicationId(first.id); setAutoPlayId(first.id); setAutoPlayToken((value) => value + 1) } }}>Play all communications</button><button type="button" disabled={!selectedCommunication?.walkthrough} onClick={replaySelected}>Replay communication</button></div></div>
+            <div className="panel-head"><div><h3 id="incident-communications-heading">Recorded communication playback</h3><p className="meta-line">Pending notifications remain pending. Reporting, classification, allocation and resolution do not create packet movement.</p></div><div className="flex flex-wrap gap-2">{!presentation && playAllButton}<button type="button" disabled={!selectedCommunication?.walkthrough} onClick={replaySelected}>Replay communication</button></div></div>
             {eventsQuery.isPending ? <StateNotice kind="loading" title="Loading complete event history" message="Fetching the session’s paginated event history before showing prior delivery attempts." /> : communications.length === 0 ? <StateNotice kind="empty" title="No modeled communication recorded yet" message="Send notifications from the incident workflow. A packet animation appears only after the backend confirms and records a route." /> : (
               <>
                 <div className="incident-communication-picker">
-                  <label htmlFor="communication-select">Recorded communication<select id="communication-select" value={selectedCommunication?.id ?? ''} onChange={(event) => { setSelectedCommunicationId(event.target.value); setAutoPlayId(''); setPlayAll(false) }}>{communications.map((item) => <option key={item.id} value={item.id}>#{item.event.event_seq} · {item.direction === 'delivery' ? 'Notification to' : 'Acknowledgment from'} {labelFor(DEPARTMENT_NAMES, item.department)} · {statusLabel[item.status] ?? item.status} · sim {formatSimTime(item.event.simulated_s)}</option>)}</select></label>
-                  <p className="meta-line">{events.length} events loaded for this incident, in event-sequence order. Simulation time and recorded UTC time are shown separately.</p>
+                  <label htmlFor="communication-select">Recorded communication<select id="communication-select" value={selectedCommunication?.id ?? ''} onChange={(event) => { setSelectedCommunicationId(event.target.value); setAutoPlayId(''); setPlayAll(false) }}>{communications.map((item) => <option key={item.id} value={item.id}>#{item.event.event_seq} · {item.direction === 'delivery' ? 'Message to' : 'Reply from'} {labelFor(DEPARTMENT_NAMES, item.department)} · {statusLabel[item.status] ?? item.status} · {formatUtc(item.event.created_at)}</option>)}</select></label>
+                  <p className="meta-line">{events.length} events loaded for this incident, in event-sequence order. Replay shows when each message was recorded.</p>
                 </div>
                 {selectedCommunication && (
                   <>
@@ -509,13 +532,13 @@ export function IncidentNetworkView({ incidentId, playbackRequest = 0 }: { incid
                     </details>
                   </>
                 )}
-                {selectedCommunication?.walkthrough ? <Player key={selectedCommunication.id} network trace={selectedCommunication.walkthrough} snapshot={snapshot} historical={false} recordedCommunication parameters={`${selectedCommunication.direction === 'delivery' ? 'Forward notification' : 'Return acknowledgment'} · ${labelFor(DEPARTMENT_NAMES, selectedCommunication.department)} · ${statusLabel[selectedCommunication.status] ?? selectedCommunication.status}`} recalculate={() => void eventsQuery.refetch()} autoPlayToken={autoPlayId === selectedCommunication.id ? autoPlayToken : undefined} onAutoPlayStart={() => setAutoPlayId('')} onComplete={() => { if (playAll) advancePlayAll() }} /> : <StateNotice kind="warning" title="This record cannot be animated safely" message="Its saved physical link sequence is incomplete or does not validate against the canonical topology. The activity remains available below as historical evidence." />}
+                {selectedCommunication?.walkthrough ? <Player key={selectedCommunication.id} network trace={selectedCommunication.walkthrough} snapshot={snapshot} historical={false} recordedCommunication revealOnPlay={revealOnPlay} parameters={`${selectedCommunication.direction === 'delivery' ? 'Message to' : 'Reply from'} ${labelFor(DEPARTMENT_NAMES, selectedCommunication.department)} · ${formatUtc(selectedCommunication.event.created_at)} · ${statusLabel[selectedCommunication.status] ?? selectedCommunication.status}`} recalculate={() => void eventsQuery.refetch()} autoPlayToken={autoPlayId === selectedCommunication.id ? autoPlayToken : undefined} onAutoPlayStart={() => setAutoPlayId('')} onComplete={() => { if (playAll) advancePlayAll() }} /> : <StateNotice kind="warning" title="This record cannot be animated safely" message="Its saved physical link sequence is incomplete or does not validate against the canonical topology. The activity remains available below as historical evidence." />}
               </>
             )}
           </section>
           <section className="incident-network-timeline" aria-labelledby="network-timeline-heading">
             <h3 id="network-timeline-heading">Incident activity timeline</h3>
-            {events.length ? <ol>{events.map((event) => { const payload = objectValue(event.payload) ?? {}; const communication = event.event_type.startsWith('notification_'); return <li key={event.id} className={communication ? 'has-communication' : ''}><strong>#{event.event_seq} · {event.event_type.replaceAll('_', ' ')}</strong><span>Sim {formatSimTime(event.simulated_s)} · Recorded {formatUtc(event.created_at)}</span>{typeof payload.department_id === 'string' && <span>{labelFor(DEPARTMENT_NAMES, payload.department_id)} · {labelFor(STATUS_LABELS, String(payload.outcome ?? (event.event_type === 'notification_acknowledged' ? 'acknowledged' : 'recorded')))}</span>}</li> })}</ol> : <p className="meta-line">No session event history loaded yet.</p>}
+            {events.length ? <ol>{events.map((event) => { const payload = objectValue(event.payload) ?? {}; const communication = event.event_type.startsWith('notification_'); return <li key={event.id} className={communication ? 'has-communication' : ''}><strong>#{event.event_seq} · {event.event_type.replaceAll('_', ' ')}</strong><span>Recorded {formatUtc(event.created_at)}</span>{typeof payload.department_id === 'string' && <span>{labelFor(DEPARTMENT_NAMES, payload.department_id)} · {labelFor(STATUS_LABELS, String(payload.outcome ?? (event.event_type === 'notification_acknowledged' ? 'acknowledged' : 'recorded')))}</span>}</li> })}</ol> : <p className="meta-line">No session event history loaded yet.</p>}
           </section>
         </>
       )}

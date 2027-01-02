@@ -24,6 +24,7 @@ async function audit(page: Page) {
 async function start(page: Page) {
   await page.setViewportSize({ width: 1440, height: 960 })
   await page.goto('/command')
+  await page.getByText('Advanced', { exact: true }).click()
   await page.getByLabel(/Optional scenario seed/).fill('505')
   await button(page, 'Start demo session').click()
   await expect(button(page, /Report emergency/).first()).toBeVisible()

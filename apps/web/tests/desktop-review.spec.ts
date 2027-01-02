@@ -57,6 +57,7 @@ test('desktop review captures every main page at laptop scale', async ({ page },
   }
 
   await page.goto('/command')
+  await page.getByText('Advanced', { exact: true }).click()
   await page.getByLabel(/Optional scenario seed/).fill('505')
   await page.getByRole('button', { name: 'Start demo session' }).click()
   await expect(page.getByRole('button', { name: 'Report emergency' }).first()).toBeVisible()

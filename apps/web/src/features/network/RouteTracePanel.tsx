@@ -178,7 +178,7 @@ export function RouteTracePanel({
           </div>
         </div>
 
-        <button type="submit" className="pill primary" disabled={tracing}>
+        <button type="submit" className={linkControls ? 'pill primary' : 'pill'} disabled={tracing}>
           {tracing ? 'Tracing route…' : 'Trace modeled route'}
         </button>
       </form>

@@ -83,7 +83,10 @@ export function ReportIncidentDialog({
     if (!session || submitting) return
     setSubmitError(null)
     const payload = buildValidatedPayload()
-    if (!payload) return
+    if (!payload) {
+      requestAnimationFrame(() => document.querySelector<HTMLElement>('dialog[open] [aria-invalid="true"]')?.focus())
+      return
+    }
 
     setSubmitting(true)
     const slot = 'incident:report'
@@ -115,7 +118,7 @@ export function ReportIncidentDialog({
         <StateNotice
           kind="info"
           title="Practice report only"
-          message="Use fictional details only. Leave out real names, phone numbers and addresses. The model scores the report and selects departments when you submit."
+          message="Use fictional details only. Leave out real names, phone numbers and addresses. Alerts notify the teams. You choose and send units in the next step."
         />
 
         {errorList.length > 0 && (
@@ -154,7 +157,7 @@ export function ReportIncidentDialog({
           </div>
 
           <div className="field">
-            <label htmlFor="report-site">Site</label>
+            <label htmlFor="report-site">Where did it happen?</label>
             <select
               id="report-site"
               value={site}

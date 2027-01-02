@@ -268,7 +268,7 @@ export function Diagram({
           <span>Active</span>
           <span>× Disabled</span>
         </div>
-        <div className="flex flex-wrap gap-1">
+        <div className="flex flex-wrap gap-2">
           <button
             type="button"
             aria-label="Zoom out"
@@ -457,6 +457,10 @@ export function Diagram({
             const departmentId = department?.name.toLowerCase() as DepartmentId | undefined
             const departmentMarker = departmentMarkers.find((item) => item.id === departmentId)
             const isIncidentLocation = Boolean(departmentId && incidentMarker?.site === departmentId)
+            const badge = isIncidentLocation && incidentMarker
+              ? `${incidentMarker.severity} · ${incidentMarker.status}`.toUpperCase()
+              : ''
+            const badgeWidth = badge.length * 7.5 + 12
             return (
               // biome-ignore lint/a11y/noStaticElementInteractions: only selectable nodes have button semantics and keyboard handlers.
               <g
@@ -466,7 +470,7 @@ export function Diagram({
                 className={onSelect ? 'equipment' : ''}
                 role={onSelect ? 'button' : undefined}
                 tabIndex={onSelect ? 0 : undefined}
-                aria-label={onSelect ? `Inspect ${device.id}` : undefined}
+                aria-label={onSelect ? `Inspect ${name}` : undefined}
                 onClick={onSelect ? () => onSelect(device.id) : undefined}
                 onKeyDown={
                   onSelect
@@ -506,7 +510,7 @@ export function Diagram({
                   <Hardware type={device.type} color={color} />
                 </g>
                 <text
-                  y="36"
+                  y={device.type === 'Pc' ? 32 : 36}
                   textAnchor="middle"
                   fontWeight="800"
                   fontSize={name.length > 11 ? 11.5 : name.length > 9 ? 13 : 15}
@@ -516,11 +520,11 @@ export function Diagram({
                 >
                   {name}
                 </text>
-                {isIncidentLocation && incidentMarker && (
-                  <g transform="translate(-47 -54)">
-                    <rect width="94" height="19" rx="8" fill="#fb4903" stroke="black" />
-                    <text x="47" y="13" textAnchor="middle" fontSize="10" fontWeight="900" fill="white">
-                      {incidentMarker.severity.toUpperCase()} · {incidentMarker.status.toUpperCase()}
+                {badge && (
+                  <g transform="translate(0 -54)">
+                    <rect x={-badgeWidth / 2} width={badgeWidth} height="19" rx="8" fill="#a72b00" stroke="black" />
+                    <text x="0" y="13" textAnchor="middle" fontSize="10" fontWeight="900" fill="white">
+                      {badge}
                     </text>
                   </g>
                 )}
@@ -561,7 +565,7 @@ export function Diagram({
       {zoom > 1 && (
         <div className="canvas-bar">
           <span>{zoom * 100}%</span>
-          <div className="flex gap-1">
+          <div className="flex gap-2">
             {(
               [
                 ['Left', -160, 0],

@@ -54,7 +54,7 @@ for (const width of [360, 768, 1440]) {
     await page.keyboard.press('Enter')
     await expect(page.getByRole('main')).toBeFocused()
     await page.keyboard.press('Tab')
-    const open = page.getByRole('link', { name: 'Open command center' })
+    const open = page.getByRole('link', { name: 'Report an emergency →' })
     await expect(open).toBeFocused()
     await page.keyboard.press('Enter')
     await expect(page.getByRole('heading', { name: 'Command center' })).toBeVisible()

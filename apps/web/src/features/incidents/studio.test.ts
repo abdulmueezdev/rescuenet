@@ -4,6 +4,7 @@ import { MemoryRouter } from 'react-router'
 import { describe, expect, it } from 'vitest'
 import { NextActionCard } from '../../components/NextActionCard'
 import { TermChip } from '../../components/TermChip'
+import { ResourceAllocationTable } from './ResourceAllocationTable'
 import type { Department, Incident, IncidentDetail } from '../../lib/api'
 import { GLOSSARY_TERMS, PRIMARY_GLOSSARY_KEYS } from '../../lib/glossary'
 import {
@@ -315,5 +316,29 @@ describe('Studio primitives', () => {
     expect(noUnits.split(/\s+/).length).toBeLessThanOrEqual(40)
     expect(noUnits).toContain('no units are reserved')
     expect(noUnits).not.toContain('—')
+  })
+})
+
+describe('Resource status', () => {
+  function render(status: 'delivered' | 'acknowledged', available: number) {
+    const incident = makeIncident()
+    return renderToStaticMarkup(createElement(ResourceAllocationTable, {
+      notifications: incident.notifications.map(n => ({ ...n, status })),
+      allocations: [],
+      departments: [makeDepartment({ available })],
+      incidentStatus: 'dispatching',
+    }))
+  }
+
+  it('waits for a reply even when the pool is empty', () => {
+    const row = render('delivered', 0)
+    expect(row).toContain('Waiting for reply')
+    expect(row).not.toContain('No units available')
+  })
+
+  it('reports unavailable units only after acknowledgment', () => {
+    const row = render('acknowledged', 0)
+    expect(row).toContain('No units available')
+    expect(row).not.toContain('Waiting for reply')
   })
 })

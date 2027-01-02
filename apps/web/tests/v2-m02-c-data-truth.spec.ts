@@ -42,6 +42,7 @@ async function assertAxe(page: Page) {
 
 async function startSession(page: Page, seed: string) {
   await page.goto('/command')
+  await page.getByText('Advanced', { exact: true }).click()
   await page.getByLabel(/Optional scenario seed/).fill(seed)
   await page.getByRole('button', { name: 'Start demo session' }).click()
   await expect(page.getByRole('button', { name: 'Report emergency' }).first()).toBeVisible()
@@ -52,7 +53,7 @@ async function reportHospitalMedical(page: Page, description: string): Promise<s
   await page.getByRole('button', { name: 'Report emergency' }).first().click()
   const dialog = page.getByRole('dialog', { name: 'Report emergency' })
   await dialog.getByLabel('Incident type').selectOption('medical')
-  await dialog.getByLabel('Site').selectOption('hospital')
+  await dialog.getByLabel('Where did it happen?').selectOption('hospital')
   await dialog.getByLabel('Affected count (0 to 100)').fill('100')
   await dialog.getByLabel('Immediate danger').check()
   await dialog.getByLabel('Active hazard').check()

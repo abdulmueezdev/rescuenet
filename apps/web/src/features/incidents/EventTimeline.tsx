@@ -5,7 +5,6 @@ import {
   EVENT_TYPE_LABELS,
   RESOURCE_LABELS,
   STATUS_LABELS,
-  formatSimTime,
   formatUtc,
   labelFor,
 } from '../../lib/format'
@@ -57,7 +56,7 @@ export function EventTimeline({ events }: { events: EventItem[] }) {
                 <strong>
                   #{ev.event_seq} {labelFor(EVENT_TYPE_LABELS, ev.event_type)}
                 </strong>
-                <span className="meta-line">Sim {formatSimTime(ev.simulated_s)}</span>
+                <span className="meta-line">{formatUtc(ev.created_at)}</span>
               </div>
               {summary && <p className="text-pretty">{summary}</p>}
               <details className="timeline-details">
