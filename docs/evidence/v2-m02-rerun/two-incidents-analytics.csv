@@ -1,0 +1,53 @@
+section,metric,value,notes
+provenance,source,educational_simulation,No real emergency dispatch
+provenance,runtime_verified,false,Native Packet Tracer check
+provenance,topology_revision,0,Current session topology overlay
+provenance,sim_time_s,0,Authoritative manual simulation seconds
+provenance,as_of_utc,2027-01-02T04:13:02.185871+00:00,Snapshot generation timestamp
+filters,from_utc,all,Inclusive lower bound
+filters,to_utc,all,Exclusive upper bound
+filters,incident_type,all,Filtered cohort
+filters,incident_status,all,Filtered cohort
+cohort,incidents_total,2,Filtered incident cohort
+cohort,incidents_resolved,0,Filtered incident cohort
+cohort,incidents_cancelled,0,Filtered incident cohort
+cohort,delivery_success_rate,100.0%,4 delivered / 4 attempts (0 failed)
+cohort,delivery_succeeded,4,Modeled deliveries
+cohort,delivery_unreachable,0,Modeled failures
+cohort,delivery_blocked,0,ACL denials
+cohort,average_response_sim_s,Unavailable,Included 0; excluded 2
+cohort,notifications_total,4,Filtered incident cohort
+cohort,notifications_delivered_total,4,Delivered + acknowledged (replies received)
+cohort,notifications_replies_received,4,Status currently acknowledged
+cohort,notifications_awaiting_reply,0,Status currently delivered
+cohort,notifications_pending,0,Not dispatched yet
+cohort,notifications_unreachable,0,Unreachable on latest attempt
+cohort,notifications_blocked,0,Blocked by ACL policy
+severity,critical,2,Incidents
+severity,high,0,Incidents
+severity,medium,0,Incidents
+severity,low,0,Incidents
+type,disaster,0,Incidents
+type,fire,0,Incidents
+type,security,0,Incidents
+type,medical,2,Incidents
+status,reported,0,Incidents
+status,classified,0,Incidents
+status,dispatching,2,Incidents
+status,responding,0,Incidents
+status,resolved,0,Incidents
+status,cancelled,0,Incidents
+department_current_state,Fire,3/3 fire_engine,modeled_reachable; cost=1; backup=false
+department_current_state,Hospital,2/4 ambulance,modeled_reachable; cost=1; backup=false
+department_current_state,Police,4/4 patrol,modeled_reachable; cost=1; backup=false
+department_current_state,Rescue,2/3 rescue_team,modeled_reachable; cost=1; backup=false
+
+communication_detail,event_seq,incident_id,incident_short_id,incident_type,incident_location,incident_description,direction,department,attempt_number,outcome,origin,destination,path_class,route_cost,topology_revision,simulated_s,recorded_at
+communication,4,684fca3c-ae8d-478b-bc84-bc7c112ab71a,684fca3c,medical,Hospital,North hall,delivery,hospital,1,delivered,HTTP,HOp1,primary,1,0,0,2027-01-02T04:12:55.285535+00:00
+communication,5,684fca3c-ae8d-478b-bc84-bc7c112ab71a,684fca3c,medical,Hospital,North hall,delivery,rescue,1,delivered,HTTP,ROp1,primary,1,0,0,2027-01-02T04:12:55.285535+00:00
+communication,6,684fca3c-ae8d-478b-bc84-bc7c112ab71a,684fca3c,medical,Hospital,North hall,acknowledgment,hospital,,acknowledged,HOp1,HTTP,primary,1,0,0,2027-01-02T04:12:55.553812+00:00
+communication,7,684fca3c-ae8d-478b-bc84-bc7c112ab71a,684fca3c,medical,Hospital,North hall,acknowledgment,rescue,,acknowledged,ROp1,HTTP,primary,1,0,0,2027-01-02T04:12:56.052046+00:00
+communication,11,55cb1cfd-cba1-4b95-aa95-2b17b368dc6f,55cb1cfd,medical,Hospital,South hall,delivery,hospital,1,delivered,HTTP,HOp1,primary,1,0,0,2027-01-02T04:12:58.920457+00:00
+communication,12,55cb1cfd-cba1-4b95-aa95-2b17b368dc6f,55cb1cfd,medical,Hospital,South hall,delivery,rescue,1,delivered,HTTP,ROp1,primary,1,0,0,2027-01-02T04:12:58.920457+00:00
+communication,13,55cb1cfd-cba1-4b95-aa95-2b17b368dc6f,55cb1cfd,medical,Hospital,South hall,acknowledgment,hospital,,acknowledged,HOp1,HTTP,primary,1,0,0,2027-01-02T04:12:59.187690+00:00
+communication,14,55cb1cfd-cba1-4b95-aa95-2b17b368dc6f,55cb1cfd,medical,Hospital,South hall,acknowledgment,rescue,,acknowledged,ROp1,HTTP,primary,1,0,0,2027-01-02T04:12:59.702152+00:00
