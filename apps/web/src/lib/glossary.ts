@@ -5,6 +5,7 @@ export const GLOSSARY_TERMS = {
   DORA: 'Discover, Offer, Request, Acknowledge: the four messages a PC exchanges with DHCP to get an IP address.',
   'NAT/PAT':
     'Translates private department addresses to one shared public address and uses port numbers to match each reply.',
+  'Backup path': 'Messages can still arrive by a different path when the main one fails.',
   'Route cost':
     'A numeric weight routers use to compare paths, not elapsed seconds or real travel time.',
   VLAN: 'A virtual LAN separating staff and operations traffic on the same switch until a router connects them.',

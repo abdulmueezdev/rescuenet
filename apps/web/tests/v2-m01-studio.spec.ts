@@ -27,7 +27,12 @@ async function assertAxeAndFit(page: Page) {
     return [...document.querySelectorAll('body *')]
       .map((el) => {
         const r = el.getBoundingClientRect()
-        return { tag: el.tagName, cls: el.className?.toString?.() ?? '', right: Math.round(r.right), iw }
+        return {
+          tag: el.tagName,
+          cls: el.className?.toString?.() ?? '',
+          right: Math.round(r.right),
+          iw,
+        }
       })
       .filter((item) => item.right > item.iw + 1)
       .slice(0, 10)
@@ -61,6 +66,7 @@ async function assertParagraphWordCap(page: Page, maxWords = 40) {
 async function startSession(page: Page, seed = '801') {
   await page.goto('/command')
   await expect(page.getByRole('status', { name: 'API health' })).toHaveText('API online')
+  await page.getByText('Advanced', { exact: true }).click()
   await page.getByLabel(/Optional scenario seed/).fill(seed)
   await page.getByRole('button', { name: 'Start demo session' }).click()
   await expect(page.getByRole('button', { name: /Report emergency/ }).first()).toBeVisible()
@@ -81,12 +87,12 @@ test('V2-M01 PR-A: Next-action card above fold, progressive disclosure, glossary
   )
   await assertParagraphWordCap(page, 40)
   await expect(page.getByText('Topology rev:')).toBeHidden()
-  await expect(page.locator('.incident-network-view')).not.toContainText('Go to command center')
+  await expect(page.locator('.incident-network-view')).toHaveCount(0)
 
   // Queue sits above the topology map (fixes OF-03)
   const order = await page.evaluate(() => {
     const queue = document.querySelector('.command-queue')
-    const map = document.querySelector('.incident-network-view')
+    const map = document.querySelector('.idle-network')
     if (!queue || !map) throw new Error('Missing queue or map')
     return { queueTop: queue.getBoundingClientRect().top, mapTop: map.getBoundingClientRect().top }
   })
@@ -192,7 +198,12 @@ test('V2-M01 PR-A: Cancel-vs-Resolve confirmation dialog explains unit release b
   await dialog.getByRole('button', { name: 'Confirm cancellation' }).click()
   await expect(dialog).toBeHidden()
   await expect(page.locator('.incident-controls')).toContainText('CANCELLED')
-  await expect(page.locator('.incident-controls')).toContainText('Released · Hospital · 1 Ambulance')
+  await expect(page.locator('.incident-controls')).toContainText(
+    'Released · Hospital · 1 Ambulance',
+  )
+  await expect(page.locator('.next-action-card')).toBeFocused()
+  await expect(page.locator('main .primary:visible')).toHaveCount(1)
+  await expect(page.locator('.incident-network-map')).toHaveCount(0)
   await page.reload()
   await expect(page.locator('.incident-controls')).toContainText('CANCELLED')
   await page.getByRole('link', { name: 'Back to command center' }).click()
@@ -341,6 +352,10 @@ test('V2-M01 PR-B: Keyboard-only journey from Home through resolved incident', a
     await page.keyboard.press('Enter')
     await expect(page).toHaveURL(/\/command/)
 
+    // The URL changes before SessionGate finishes checking the session.
+    const start = page.getByRole('button', { name: 'Start demo session' })
+    await expect(start).toBeVisible()
+    await expect(start).toBeEnabled()
     await tabTo('form.session-start-form button[type="submit"]')
     await page.keyboard.press('Enter')
     await expect(page.getByRole('dialog', { name: 'Report emergency' })).toBeVisible()
@@ -359,7 +374,9 @@ test('V2-M01 PR-B: Keyboard-only journey from Home through resolved incident', a
       'Next: Resolve emergency →',
     ]) {
       await expect(primary).toHaveText(expected)
-      await primary.focus()
+      await expect(page.locator('.next-action-card')).toBeFocused()
+      await page.keyboard.press('Tab')
+      await expect(primary).toBeFocused()
       await page.keyboard.press('Enter')
     }
     await expect(page.locator('.incident-controls')).toContainText('RESOLVED')
@@ -368,3 +385,94 @@ test('V2-M01 PR-B: Keyboard-only journey from Home through resolved incident', a
     await context.close()
   }
 })
+
+for (const [width, height] of [
+  [1366, 768],
+  [1440, 900],
+  [1920, 1080],
+] as const) {
+  test(`M02-A dock, single action and idle history at ${width}×${height}`, async ({ page }) => {
+    await page.setViewportSize({ width, height })
+    await page.emulateMedia({ reducedMotion: 'no-preference' })
+    const primary = page.locator('main .primary:visible')
+    const dock = page.locator('.next-action-card')
+    const map = page.locator('.incident-network-map [data-node]')
+    async function stage(label: string) {
+      await expect(primary).toHaveCount(1)
+      await expect(primary).toContainText(label)
+      await expect(primary).toBeEnabled()
+      await expect(dock).toBeFocused()
+      // Inspect before clicking. Playwright would otherwise scroll for us.
+      await page.evaluate(
+        () =>
+          new Promise<void>((resolve) =>
+            requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
+          ),
+      )
+      const box = await primary.boundingBox()
+      expect(box).not.toBeNull()
+      if (!box) throw new Error('Missing primary action')
+      expect(box.x).toBeGreaterThanOrEqual(0)
+      expect(box.y).toBeGreaterThanOrEqual(0)
+      expect(box.x + box.width).toBeLessThanOrEqual(width)
+      expect(box.y + box.height).toBeLessThanOrEqual(height)
+      expect(await page.evaluate(() => scrollY)).toBe(0)
+    }
+
+    await page.goto('/')
+    await expect(primary).toHaveCount(1)
+    await primary.click()
+    await expect(primary).toHaveText('Start demo session')
+    await expect(page.getByLabel(/Optional scenario seed/)).toBeHidden()
+    await primary.click()
+    await stage('Report emergency')
+    await expect(page.locator('.idle-network')).toContainText('36 devices · 34 links')
+    await expect(map).toHaveCount(0)
+    await primary.click()
+    await expect(primary).toHaveText('Submit report')
+    await expect(page.getByLabel('Where did it happen?')).toBeVisible()
+    await primary.click()
+    await stage('Send emergency notifications')
+    await expect(map).toHaveCount(36)
+    await primary.click()
+    await expect(page.locator('.player')).toContainText('Message to Hospital')
+    await stage('Confirm receipt from Hospital')
+    await expect(page.locator('.state-success')).not.toContainText('shortage')
+    await primary.click()
+    await expect(page.locator('.player')).toContainText('Reply from Hospital')
+    await expect(page.locator('.incident-communication')).not.toContainText(/sim 0s/i)
+    for (const label of [
+      'Allocate required resources',
+      'Mark units responding',
+      'Resolve emergency',
+    ]) {
+      await stage(label)
+      await primary.click()
+    }
+    await stage('Review session analytics')
+    await expect(map).toHaveCount(0)
+    await page.getByText('Review network history').click()
+    await expect(map).toHaveCount(36)
+    await page.getByRole('button', { name: 'Replay communication' }).click()
+    await expect
+      .poll(async () => {
+        const player = await page.locator('.player').boundingBox()
+        const card = await dock.boundingBox()
+        return player && card && player.y >= card.y + card.height && player.y < height
+      })
+      .toBe(true)
+    await page.keyboard.press('Control+Home')
+    await page.getByRole('link', { name: 'Back to command center' }).click()
+    await stage('Review analytics')
+    await expect(page.getByRole('link', { name: /Last incident/ })).toBeVisible()
+    await expect(map).toHaveCount(0)
+    const history = page.getByText('Review network history')
+    await history.click()
+    await expect(map).toHaveCount(36)
+    await expect(primary).toHaveCount(1)
+    await page.keyboard.press('End')
+    await expect(primary).toBeInViewport({ ratio: 1 })
+    await history.click()
+    await expect(map).toHaveCount(0)
+  })
+}

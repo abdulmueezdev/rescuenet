@@ -3,6 +3,7 @@ import { StateNotice } from '../../components/StateNotice'
 import { StatusBadge, toneForStatus } from '../../components/StatusBadge'
 import {
   ApiError,
+  type Department,
   OPERATIONAL_LINKS,
   type TopologyState,
   describeApiError,
@@ -12,10 +13,12 @@ import { useSession } from '../session/SessionContext'
 
 export function LinkControls({
   topologyState,
+  departments,
   priorityLinkIds,
   priorityLabel,
 }: {
   topologyState: TopologyState
+  departments?: Department[]
   priorityLinkIds?: readonly string[]
   priorityLabel?: string
 }) {
@@ -23,6 +26,26 @@ export function LinkControls({
   const [busyLinkId, setBusyLinkId] = useState<string | null>(null)
   const [patchError, setPatchError] = useState<string | null>(null)
   const [lastUpdate, setLastUpdate] = useState<string | null>(null)
+
+  const [previous, setPrevious] = useState<{ revision: number; teams: Department[] }>()
+  const failovers =
+    previous?.revision === topologyState.topology_revision
+      ? (departments ?? []).flatMap((team) => {
+          const before = previous.teams.find((item) => item.id === team.id)
+          if (
+            !before ||
+            before.uses_backup ||
+            before.route_cost === null ||
+            !team.uses_backup ||
+            team.route_cost === null ||
+            team.reachability !== 'modeled_reachable'
+          )
+            return []
+          return [
+            `${team.display_name} · Primary path down. Backup path took over (cost ${before.route_cost} to ${team.route_cost}).`,
+          ]
+        })
+      : []
 
   const disabledSet = new Set(topologyState.disabled_links)
   const priorityOrder = new Map(priorityLinkIds?.map((id, index) => [id, index]))
@@ -33,12 +56,8 @@ export function LinkControls({
           (priorityOrder.get(right.id) ?? Number.MAX_SAFE_INTEGER),
       )
     : OPERATIONAL_LINKS
-  const priorityLinks = priorityLinkIds
-    ? links.filter((link) => priorityOrder.has(link.id))
-    : []
-  const remainingLinks = priorityLinkIds
-    ? links.filter((link) => !priorityOrder.has(link.id))
-    : []
+  const priorityLinks = priorityLinkIds ? links.filter((link) => priorityOrder.has(link.id)) : []
+  const remainingLinks = priorityLinkIds ? links.filter((link) => !priorityOrder.has(link.id)) : []
 
   async function toggleLink(linkId: string, nextDisabled: boolean) {
     if (!session || busyLinkId !== null || commandBusy) return
@@ -56,6 +75,7 @@ export function LinkControls({
           key,
         ),
       )
+      setPrevious({ revision: result.topology_revision, teams: departments ?? [] })
       setLastUpdate(
         `${result.link_id} ${result.disabled ? 'disabled' : 'restored'} at topology revision ${result.topology_revision}.`,
       )
@@ -96,8 +116,8 @@ export function LinkControls({
           />
           <button
             type="button"
-            className={isDisabled ? 'btn-sm primary' : 'btn-sm'}
-            disabled={busyLinkId !== null || commandBusy}
+            className="btn-sm"
+            aria-disabled={busyLinkId !== null || commandBusy}
             aria-label={`${isDisabled ? 'Restore' : 'Disable'} ${link.id} ${link.label}`}
             onClick={() => void toggleLink(link.id, !isDisabled)}
           >
@@ -140,8 +160,8 @@ export function LinkControls({
           <details className="lab-link-boundary">
             <summary>Session overlay boundary</summary>
             <p>
-              Disabling or restoring links updates only your isolated PostgreSQL session overlay.
-              It does not edit cnproject.pkt or verify live Cisco IOS connectivity.
+              Disabling or restoring links updates only your isolated PostgreSQL session overlay. It
+              does not edit cnproject.pkt or verify live Cisco IOS connectivity.
             </p>
           </details>
           <ul className="link-control-list">{remainingLinks.map(renderLink)}</ul>
@@ -155,6 +175,14 @@ export function LinkControls({
           />
           {patchError && <StateNotice kind="error" title="Link update" message={patchError} />}
           {lastUpdate && <StateNotice kind="info" title="Overlay updated" message={lastUpdate} />}
+          {failovers.length > 0 && (
+            <StateNotice
+              kind="success"
+              title="What changed"
+              message={failovers[0]}
+              items={failovers.slice(1)}
+            />
+          )}
           <ul className="link-control-list">{links.map(renderLink)}</ul>
         </>
       )}

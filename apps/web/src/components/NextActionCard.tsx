@@ -1,4 +1,4 @@
-import { type ReactNode, useId } from 'react'
+import { type ReactNode, useEffect, useId, useRef } from 'react'
 import { Link } from 'react-router'
 import { StatusBadge, type StatusGlyph, type StatusTone } from './StatusBadge'
 
@@ -18,6 +18,8 @@ export function NextActionCard({
   phaseGlyph,
   summary,
   primaryAction,
+  busy = false,
+  reportOpen = false,
   secondaryActions,
   footerNote,
 }: {
@@ -28,15 +30,28 @@ export function NextActionCard({
   phaseTone: StatusTone
   phaseGlyph: StatusGlyph
   summary: string
+  busy?: boolean
+  reportOpen?: boolean
   primaryAction: NextActionSpec
   secondaryActions?: ReactNode
   footerNote?: string
 }) {
+  const dock = useRef<HTMLElement>(null)
+  // Route focus and native dialog restoration finish before we hand back the workflow.
+  useEffect(() => {
+    if (busy) return
+    const frame = requestAnimationFrame(() => {
+      if (!document.querySelector('dialog:modal')) dock.current?.focus({ preventScroll: true })
+    })
+    return () => cancelAnimationFrame(frame)
+  }, [busy])
   const generatedId = useId()
   const headingId = id ?? generatedId
 
   return (
     <section
+      ref={dock}
+      tabIndex={-1}
       className={className ? `panel next-action-card ${className}` : 'panel next-action-card'}
       aria-labelledby={headingId}
     >
@@ -52,13 +67,13 @@ export function NextActionCard({
       <div className="next-action-bar">
         <div className="next-action-primary">
           {primaryAction.to ? (
-            <Link className="pill primary" to={primaryAction.to}>
+            <Link className={reportOpen ? 'pill' : 'pill primary'} to={primaryAction.to}>
               {primaryAction.label}
             </Link>
           ) : (
             <button
               type="button"
-              className="pill primary"
+              className={reportOpen ? 'pill' : 'pill primary'}
               disabled={primaryAction.disabled}
               onClick={primaryAction.onClick}
             >

@@ -16,6 +16,7 @@ export function Player({
   onAutoPlayStart,
   onComplete,
   recordedCommunication = false,
+  revealOnPlay = true,
 }: {
   network?: boolean
   trace: Walkthrough
@@ -27,6 +28,7 @@ export function Player({
   onAutoPlayStart?: () => void
   onComplete?: () => void
   recordedCommunication?: boolean
+  revealOnPlay?: boolean
 }) {
   const { session } = useSession()
   const [cursor, setCursor] = useState(0)
@@ -116,7 +118,10 @@ export function Player({
   useEffect(() => {
     if (autoPlayToken === undefined || autoPlayToken <= 0 || lastAutoPlayToken.current === autoPlayToken) return
     pendingAutoPlayToken.current = autoPlayToken
-    stage.current?.scrollIntoView({ block: 'center' })
+    if (revealOnPlay) {
+      if (recordedCommunication) root.current?.scrollIntoView({ block: 'start' })
+      else stage.current?.scrollIntoView({ block: 'center' })
+    }
     autoPlayFrame.current = requestAnimationFrame(() => {
       autoPlayFrame.current = null
       if (stageIsVisible() && pendingAutoPlayToken.current !== null) {
@@ -126,7 +131,7 @@ export function Player({
     return () => {
       if (autoPlayFrame.current !== null) cancelAnimationFrame(autoPlayFrame.current)
     }
-  }, [autoPlayToken, stageIsVisible])
+  }, [autoPlayToken, stageIsVisible, revealOnPlay, recordedCommunication, root])
   useEffect(() => {
     if (!running) return
     active.current = true
@@ -277,16 +282,16 @@ export function Player({
           </div>
           <div className="deck">
             <button type="button" disabled={!cursor || historical} onClick={() => jump(-1)}>
-              Previous
+              {recordedCommunication ? 'Previous replay step' : 'Previous'}
             </button>
-            <button type="button" className="primary" disabled={historical} onClick={toggle}>
-              {running ? 'Pause' : 'Play'}
+            <button type="button" className={recordedCommunication ? undefined : 'primary'} disabled={historical} onClick={toggle}>
+              {recordedCommunication ? (running ? 'Pause replay' : 'Play replay') : running ? 'Pause' : 'Play'}
             </button>
             <button type="button" disabled={last || historical} onClick={() => jump(1)}>
-              Next
+              {recordedCommunication ? 'Replay step' : 'Next'}
             </button>
             <button type="button" disabled={historical} onClick={replay}>
-              Replay
+              {recordedCommunication ? 'Restart replay' : 'Replay'}
             </button>
           </div>
         </div>
@@ -431,7 +436,7 @@ export function Player({
           <div aria-live="polite" aria-atomic="true">
             <span className={`decision ${failed ? 'halt' : ''}`}>
               {recordedCommunication && step.decision === 'forward'
-                ? 'Forwarding at hop'
+                ? 'Passing the message along'
                 : step.decision.replaceAll('_', ' ')}
             </span>
             <h2>{step.title}</h2>

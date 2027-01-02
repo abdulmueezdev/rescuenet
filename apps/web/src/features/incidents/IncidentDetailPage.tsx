@@ -27,6 +27,7 @@ import {
   SCORE_REASON_LABELS,
   SEVERITY_LABELS,
   STATUS_LABELS,
+  SHORTAGE_REASON_LABELS,
   formatSimTime,
   formatUtc,
   labelFor,
@@ -38,6 +39,7 @@ import { sKey, useSession } from '../session/SessionContext'
 import { SessionGate } from '../session/SessionGate'
 import { CancelIncidentDialog } from './CancelIncidentDialog'
 import { EventTimeline } from './EventTimeline'
+import { IdleNetwork } from './IdleNetwork'
 import { IncidentNetworkView } from './IncidentNetworkView'
 import { NotificationCard } from './NotificationCard'
 import { ResourceAllocationTable } from './ResourceAllocationTable'
@@ -200,20 +202,28 @@ function IncidentDetailWorkspace({ incidentId }: { incidentId: string }) {
         const changes: string[] = [
           `Incident version updated to ${result.version} at topology rev ${result.topology_revision}.`,
         ]
+        const delivered = result.delivery_attempts
+          .filter((attempt) => attempt.status === 'delivered')
+          .map((attempt) => labelFor(DEPARTMENT_NAMES, attempt.department_id))
+        if (delivered.length) changes.push(`Message delivered to ${delivered.join(', ')}.`)
         for (const attempt of result.delivery_attempts) {
-          changes.push(
-            `${labelFor(DEPARTMENT_NAMES, attempt.department_id)} notification #${attempt.attempt_number}: ${attempt.status}.`,
-          )
+          if (attempt.status !== 'delivered') {
+            changes.push(`${labelFor(DEPARTMENT_NAMES, attempt.department_id)}: ${attempt.status}.`)
+          }
         }
+        const waiting = result.resources
+          .filter((r) => r.shortage_reason === 'notification_not_acknowledged')
+          .map((r) => labelFor(DEPARTMENT_NAMES, r.department_id))
+        if (waiting.length) changes.push(`Waiting for a reply from ${waiting.join(', ')} before reserving units.`)
         for (const r of result.resources) {
           if (r.newly_allocated_units > 0) {
             changes.push(
               `Allocated ${r.newly_allocated_units} ${r.resource_kind.replaceAll('_', ' ')} to ${labelFor(DEPARTMENT_NAMES, r.department_id)}.`,
             )
           }
-          if (r.shortage_reason) {
+          if (r.shortage_reason && r.shortage_reason !== 'notification_not_acknowledged') {
             changes.push(
-              `${labelFor(DEPARTMENT_NAMES, r.department_id)} shortage: ${r.shortage_reason.replaceAll('_', ' ')}.`,
+              `${labelFor(DEPARTMENT_NAMES, r.department_id)}: ${SHORTAGE_REASON_LABELS[r.shortage_reason]}`,
             )
           }
         }
@@ -387,6 +397,7 @@ function IncidentDetailWorkspace({ incidentId }: { incidentId: string }) {
       </div>
 
       <NextActionCard
+        busy={busy || (cancelOpen && step.terminal)}
         id="actions-heading"
         className="incident-controls"
         heading={step.terminal ? 'Incident closed' : 'Next action'}
@@ -592,7 +603,11 @@ function IncidentDetailWorkspace({ incidentId }: { incidentId: string }) {
         />
       </section>
 
-      <IncidentNetworkView incidentId={incident.id} playbackRequest={playbackRequest} />
+      {step.terminal ? (
+        <IdleNetwork key={incident.id} hasHistory incidentId={incident.id} disabledCount={topologyQuery.data?.disabled_links.length} />
+      ) : (
+        <IncidentNetworkView incidentId={incident.id} playbackRequest={playbackRequest} />
+      )}
 
       <section className="panel stack-md" aria-labelledby="timeline-heading">
         <div>
