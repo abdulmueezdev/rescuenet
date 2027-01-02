@@ -30,6 +30,69 @@ def _parse_utc_timestamp(raw):
     return parsed
 
 
+def _int_or_none(value):
+    return value if isinstance(value, int) and not isinstance(value, bool) else None
+
+
+def _str_or_none(value):
+    return value if isinstance(value, str) else None
+
+
+def _communication_item(row):
+    payload = row["payload"] if isinstance(row["payload"], dict) else {}
+    is_ack = row["event_type"] == "notification_acknowledged"
+    trace_raw = payload.get("ack_trace" if is_ack else "path_trace")
+    trace = trace_raw if isinstance(trace_raw, dict) else {}
+    path_class_raw = trace.get("path_class") or payload.get("path_class")
+    path_class = (
+        path_class_raw
+        if path_class_raw in ("primary", "backup", "local", "none")
+        else None
+    )
+    route_cost = _int_or_none(
+        trace.get("route_cost") if "route_cost" in trace else payload.get("route_cost")
+    )
+    topology_revision = _int_or_none(
+        trace.get("topology_revision")
+        if "topology_revision" in trace
+        else payload.get("topology_revision")
+    )
+    outcome_raw = (
+        "acknowledged" if is_ack else (payload.get("outcome") or trace.get("outcome"))
+    )
+    outcome = (
+        outcome_raw
+        if outcome_raw in ("delivered", "unreachable", "blocked", "acknowledged")
+        else "unknown"
+    )
+    return {
+        "event_seq": row["event_seq"],
+        "incident_id": str(row["incident_id"]),
+        "incident_type": row["incident_type"],
+        "incident_site": row["incident_site"],
+        "incident_location": row["incident_location"],
+        "incident_description": row["incident_description"],
+        "notification_id": _str_or_none(payload.get("notification_id")),
+        "direction": "acknowledgment" if is_ack else "delivery",
+        "department_id": _str_or_none(payload.get("department_id"))
+        or _str_or_none(trace.get("department_id"))
+        or row["incident_site"],
+        "attempt_number": None
+        if is_ack
+        else _int_or_none(payload.get("attempt_number")),
+        "outcome": outcome,
+        "origin": _str_or_none(trace.get("origin"))
+        or _str_or_none(payload.get("origin")),
+        "destination": _str_or_none(trace.get("destination"))
+        or _str_or_none(payload.get("destination")),
+        "path_class": path_class,
+        "route_cost": route_cost,
+        "topology_revision": topology_revision,
+        "simulated_s": row["simulated_s"],
+        "recorded_at": row["created_at"].isoformat(),
+    }
+
+
 @analytics.get("/analytics")
 @scoped
 def get_analytics(conn, session):
@@ -125,9 +188,33 @@ def get_analytics(conn, session):
         **params,
     ).one()
 
+    comm_rows = run(
+        conn,
+        f"""SELECT
+           e.event_seq,
+           e.incident_id,
+           e.event_type,
+           e.payload,
+           e.simulated_s,
+           e.created_at,
+           i.type AS incident_type,
+           i.site AS incident_site,
+           d.display_name AS incident_location,
+           i.description AS incident_description
+         FROM events e
+         JOIN incidents i ON i.session_id=e.session_id AND i.id=e.incident_id
+         JOIN departments d ON d.id=i.site
+         WHERE e.event_type IN ('notification_delivery_attempted','notification_acknowledged')
+           AND {where_sql}
+         ORDER BY e.event_seq ASC""",
+        **params,
+    ).all()
+
     attempt_total = attempt_row["total"]
     resp_included = inc_row["resp_included"]
     avg_resp = inc_row["avg_resp_sim_s"]
+    delivered_only = notif_row["delivered_count"]
+    acknowledged_count = notif_row["acknowledged_count"]
 
     return {
         "filters": {
@@ -141,6 +228,7 @@ def get_analytics(conn, session):
             "notifications": "filtered_incident_cohort",
             "delivery_attempts": "filtered_incident_cohort",
             "response_time": "filtered_incident_cohort",
+            "communications": "filtered_incident_cohort",
             "departments": "current_session_state",
         },
         "incidents": {
@@ -170,12 +258,15 @@ def get_analytics(conn, session):
         },
         "notifications": {
             "total": notif_row["total"],
+            "delivered_total": delivered_only + acknowledged_count,
+            "awaiting_reply_count": delivered_only,
+            "replied_count": acknowledged_count,
             "by_status": {
                 "pending": notif_row["pending_count"],
-                "delivered": notif_row["delivered_count"],
+                "delivered": delivered_only,
                 "blocked": notif_row["blocked_count"],
                 "unreachable": notif_row["unreachable_count"],
-                "acknowledged": notif_row["acknowledged_count"],
+                "acknowledged": acknowledged_count,
             },
         },
         "delivery_attempts": {
@@ -202,6 +293,7 @@ def get_analytics(conn, session):
             "denominator": resp_included,
             "unit": "simulated_seconds",
         },
+        "communications": [_communication_item(row) for row in comm_rows],
         "departments": department_states(conn, session),
         "topology_revision": session["topology_revision"],
         "sim_time_s": session["sim_time_s"],

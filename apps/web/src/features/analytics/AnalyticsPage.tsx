@@ -9,8 +9,13 @@ import {
   describeApiError,
   getAnalytics,
 } from '../../lib/api'
-import { formatRate, formatSimTime, formatUtc, utcDateRange } from '../../lib/format'
+import { formatSimTime, formatUtc, utcDateRange } from '../../lib/format'
 import { buildAnalyticsCsv } from './csv'
+import {
+  formatDeliveryAttemptsMetric,
+  formatNotificationsMetric,
+  formatResponseTimeMetric,
+} from './metrics'
 import { DepartmentStatusList } from '../departments/DepartmentStatusList'
 import { SessionBar } from '../session/SessionBar'
 import { sKey, useSession } from '../session/SessionContext'
@@ -206,37 +211,28 @@ function AnalyticsWorkspace() {
 
               <article className="metric-box">
                 <h3>Delivery success rate</h3>
-                <p className="metric-big">{formatRate(data.delivery_attempts.success_rate)}</p>
+                <p className="metric-big">
+                  {formatDeliveryAttemptsMetric(data.delivery_attempts).value}
+                </p>
                 <p className="meta-line">
-                  {data.delivery_attempts.succeeded} succeeded /{' '}
-                  {data.delivery_attempts.denominator} attempts ({data.delivery_attempts.failed}{' '}
-                  failed)
+                  {formatDeliveryAttemptsMetric(data.delivery_attempts).detail}
                 </p>
               </article>
 
               <article className="metric-box">
                 <h3>Avg simulated response</h3>
                 <p className="metric-big">
-                  {data.response_time.average_sim_s !== null
-                    ? `${data.response_time.average_sim_s}s`
-                    : 'Unavailable'}
+                  {formatResponseTimeMetric(data.response_time, data.incidents.total).value}
                 </p>
                 <p className="meta-line">
-                  Included: {data.response_time.included_count} · Excluded unresponded:{' '}
-                  {data.response_time.excluded_unresponded_count}
+                  {formatResponseTimeMetric(data.response_time, data.incidents.total).detail}
                 </p>
               </article>
 
               <article className="metric-box">
                 <h3>Notifications</h3>
-                <p className="metric-big">{data.notifications.total}</p>
-                <p className="meta-line">
-                  Ack: {data.notifications.by_status.acknowledged} · Delivered:{' '}
-                  {data.notifications.by_status.delivered} · Pending:{' '}
-                  {data.notifications.by_status.pending} · Unreachable:{' '}
-                  {data.notifications.by_status.unreachable} · Blocked:{' '}
-                  {data.notifications.by_status.blocked}
-                </p>
+                <p className="metric-big">{formatNotificationsMetric(data.notifications).value}</p>
+                <p className="meta-line">{formatNotificationsMetric(data.notifications).detail}</p>
               </article>
             </section>
 
@@ -244,7 +240,7 @@ function AnalyticsWorkspace() {
               <StateNotice
                 kind="empty"
                 title="No incidents in the selected cohort"
-                message="Undefined averages and delivery rates display as Unavailable rather than zero."
+                message="Zero-attempt delivery rates display as — (No attempts yet) and undefined response averages display as Unavailable."
               />
             )}
 
@@ -349,7 +345,7 @@ function AnalyticsWorkspace() {
                 total={data.delivery_attempts.denominator}
                 items={[
                   {
-                    label: 'Succeeded (delivered)',
+                    label: 'Delivered',
                     value: data.delivery_attempts.succeeded,
                     color: 'var(--color-mint-pop)',
                   },

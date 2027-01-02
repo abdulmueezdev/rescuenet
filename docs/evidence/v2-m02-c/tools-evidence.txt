@@ -1,0 +1,670 @@
+Updating code graph in . (no LLM needed)...
+  AST cache: 0/75 files served from cache (0%); 75 to extract
+  warning: 1 code file(s) yielded no symbols (0.00 MB) — a data file, or source this extractor models no symbols for: apps/web/src/lib/api/index.ts
+[graphify watch] Rebuilt (no clustering): 562 nodes, 1995 edges
+[graphify watch] graph.json updated in graphify-out
+Code graph updated. For doc/paper/image changes run /graphify --update in your AI assistant.
+Tip: set GEMINI_API_KEY or GOOGLE_API_KEY to use Gemini for semantic extraction.
+=== PRE-EDIT QUERIES ===
+Graph: graphify-out/graph.json (562 nodes) | Traversal: BFS depth=2 | Start: ['get_analytics()', 'get', 'AnalyticsPage.tsx'] | 202 nodes found
+
+[!] TRUNCATED: showing 74 of 202 nodes (~2000-token budget). The answer may be among the 128 cut nodes — raise the token budget to 5484 to get all 202 (CLI: --budget 5484, MCP: token_budget=5484) or narrow the query (e.g. context_filter=['call'], or get_node for a specific symbol).
+
+NODE get_analytics() [src=apps/api/rescuenet/analytics.py loc=L35 community=]
+NODE get [src= loc= community=]
+NODE AnalyticsPage.tsx [src=apps/web/src/features/analytics/AnalyticsPage.tsx loc=L1 community=]
+NODE analytics.py [src=apps/api/rescuenet/analytics.py loc=L1 community=]
+NODE _bad_analytics_query() [src=apps/api/rescuenet/analytics.py loc=L17 community=]
+NODE _parse_utc_timestamp() [src=apps/api/rescuenet/analytics.py loc=L21 community=]
+NODE getAnalytics() [src=apps/web/src/lib/api/endpoints.ts loc=L309 community=]
+NODE get [src= loc= community=]
+NODE AnalyticsWorkspace() [src=apps/web/src/features/analytics/AnalyticsPage.tsx loc=L26 community=]
+NODE AnalyticsPage() [src=apps/web/src/features/analytics/AnalyticsPage.tsx loc=L388 community=]
+NODE AppliedFilters [src=apps/web/src/features/analytics/AnalyticsPage.tsx loc=L19 community=]
+NODE applyFilters() [src=apps/web/src/features/analytics/AnalyticsPage.tsx loc=L46 community=]
+NODE downloadCsv() [src=apps/web/src/features/analytics/AnalyticsPage.tsx loc=L73 community=]
+NODE clearFilters() [src=apps/web/src/features/analytics/AnalyticsPage.tsx loc=L62 community=]
+NODE AnalyticsData [src=apps/web/src/lib/api/types.ts loc=L401 community=]
+NODE buildAnalyticsCsv() [src=apps/web/src/features/analytics/csv.ts loc=L13 community=]
+NODE csv.ts [src=apps/web/src/features/analytics/csv.ts loc=L1 community=]
+NODE escapeCsvCell() [src=apps/web/src/features/analytics/csv.ts loc=L3 community=]
+NODE csv.test.ts [src=apps/web/src/features/analytics/csv.test.ts loc=L1 community=]
+NODE index.ts [src=apps/web/src/lib/api/index.ts loc=L1 community=]
+NODE SessionContext.tsx [src=apps/web/src/features/session/SessionContext.tsx loc=L1 community=]
+NODE describeApiError() [src=apps/web/src/lib/api/errors.ts loc=L35 community=]
+NODE run() [src=apps/api/rescuenet/db.py loc=L47 community=]
+NODE useSession() [src=apps/web/src/features/session/SessionContext.tsx loc=L398 community=]
+NODE format.ts [src=apps/web/src/lib/format.ts loc=L1 community=]
+NODE ref_react [src= loc= community=]
+NODE scoped() [src=apps/api/rescuenet/sessions.py loc=L408 community=]
+NODE App.tsx [src=apps/web/src/app/App.tsx loc=L1 community=]
+NODE StateNotice() [src=apps/web/src/components/StateNotice.tsx loc=L3 community=]
+NODE usePageMeta() [src=apps/web/src/app/usePageMeta.ts loc=L3 community=]
+NODE SessionGate() [src=apps/web/src/features/session/SessionGate.tsx loc=L6 community=]
+NODE formatSimTime() [src=apps/web/src/lib/format.ts loc=L101 community=]
+NODE SessionBar.tsx [src=apps/web/src/features/session/SessionBar.tsx loc=L1 community=]
+NODE SessionBar() [src=apps/web/src/features/session/SessionBar.tsx loc=L7 community=]
+NODE DepartmentStatusList.tsx [src=apps/web/src/features/departments/DepartmentStatusList.tsx loc=L1 community=]
+NODE formatUtc() [src=apps/web/src/lib/format.ts loc=L106 community=]
+NODE sKey() [src=apps/web/src/features/session/SessionContext.tsx loc=L28 community=]
+NODE SessionGate.tsx [src=apps/web/src/features/session/SessionGate.tsx loc=L1 community=]
+NODE StateNotice.tsx [src=apps/web/src/components/StateNotice.tsx loc=L1 community=]
+NODE DepartmentStatusList() [src=apps/web/src/features/departments/DepartmentStatusList.tsx loc=L13 community=]
+NODE ref_tanstack_react_query [src= loc= community=]
+NODE usePageMeta.ts [src=apps/web/src/app/usePageMeta.ts loc=L1 community=]
+NODE IncidentStatus [src=apps/web/src/lib/api/types.ts loc=L5 community=]
+NODE events() [src=apps/api/rescuenet/incidents.py loc=L251 community=]
+NODE department_states() [src=apps/api/rescuenet/sessions.py loc=L556 community=]
+NODE by_id() [src=apps/api/rescuenet/incidents.py loc=L164 community=]
+NODE listing() [src=apps/api/rescuenet/incidents.py loc=L202 community=]
+NODE IncidentType [src=apps/web/src/lib/api/types.ts loc=L3 community=]
+NODE utcDateRange() [src=apps/web/src/lib/format.ts loc=L122 community=]
+NODE formatRate() [src=apps/web/src/lib/format.ts loc=L113 community=]
+NODE BarChart.tsx [src=apps/web/src/components/BarChart.tsx loc=L1 community=]
+NODE BarChart() [src=apps/web/src/components/BarChart.tsx loc=L8 community=]
+NODE IncidentDetailPage.tsx [src=apps/web/src/features/incidents/IncidentDetailPage.tsx loc=L1 community=]
+NODE IncidentNetworkView.tsx [src=apps/web/src/features/incidents/IncidentNetworkView.tsx loc=L1 community=]
+NODE sessions.py [src=apps/api/rescuenet/sessions.py loc=L1 community=]
+NODE CommandCenterPage.tsx [src=apps/web/src/features/incidents/CommandCenterPage.tsx loc=L1 community=]
+NODE endpoints.ts [src=apps/web/src/lib/api/endpoints.ts loc=L1 community=]
+NODE incidents.py [src=apps/api/rescuenet/incidents.py loc=L1 community=]
+NODE Problem [src=apps/api/rescuenet/sessions.py loc=L106 community=]
+NODE types.ts [src=apps/web/src/lib/api/types.ts loc=L1 community=]
+NODE IncidentDetailWorkspace() [src=apps/web/src/features/incidents/IncidentDetailPage.tsx loc=L61 community=]
+NODE IncidentNetworkView() [src=apps/web/src/features/incidents/IncidentNetworkView.tsx loc=L215 community=]
+NODE Labs.tsx [src=apps/web/src/features/labs/Labs.tsx loc=L1 community=]
+NODE __init__.py [src=apps/api/rescuenet/__init__.py loc=L1 community=]
+NODE RouteTracePanel.tsx [src=apps/web/src/features/network/RouteTracePanel.tsx loc=L1 community=]
+NODE NetworkPage.tsx [src=apps/web/src/features/network/NetworkPage.tsx loc=L1 community=]
+NODE labelFor() [src=apps/web/src/lib/format.ts loc=L118 community=]
+NODE CommandWorkspace() [src=apps/web/src/features/incidents/CommandCenterPage.tsx loc=L50 community=]
+NODE studioModel.ts [src=apps/web/src/features/incidents/studioModel.ts loc=L1 community=]
+NODE network.py [src=apps/api/rescuenet/network.py loc=L1 community=]
+NODE studio.test.ts [src=apps/web/src/features/incidents/studio.test.ts loc=L1 community=]
+NODE start() [src=apps/api/rescuenet/sessions.py loc=L337 community=]
+NODE requestJson() [src=apps/web/src/lib/api/client.ts loc=L51 community=]
+NODE model.ts [src=apps/web/src/features/labs/model.ts loc=L1 community=]
+... (truncated — 128 more nodes cut by ~2000-token budget. Narrow with context_filter=['call'] or use get_node for a specific symbol)
+---
+Graph: graphify-out/graph.json (562 nodes) | Traversal: BFS depth=2 | Start: ['buildAnalyticsCsv()'] | 42 nodes found
+
+[i] Complete answer over budget: all 42 nodes and 105 edges shown (~5573 tokens vs the requested ~2000-token budget). Edges are never dropped once every node fits, so this is already the full answer — raising --budget further will not shrink it. Narrow with context_filter=['call'] or use get_node for a specific symbol to reduce size instead.
+
+NODE buildAnalyticsCsv() [src=apps/web/src/features/analytics/csv.ts loc=L13 community=]
+NODE AnalyticsPage.tsx [src=apps/web/src/features/analytics/AnalyticsPage.tsx loc=L1 community=]
+NODE AnalyticsWorkspace() [src=apps/web/src/features/analytics/AnalyticsPage.tsx loc=L26 community=]
+NODE csv.ts [src=apps/web/src/features/analytics/csv.ts loc=L1 community=]
+NODE csv.test.ts [src=apps/web/src/features/analytics/csv.test.ts loc=L1 community=]
+NODE downloadCsv() [src=apps/web/src/features/analytics/AnalyticsPage.tsx loc=L73 community=]
+NODE escapeCsvCell() [src=apps/web/src/features/analytics/csv.ts loc=L3 community=]
+NODE index.ts [src=apps/web/src/lib/api/index.ts loc=L1 community=]
+NODE SessionContext.tsx [src=apps/web/src/features/session/SessionContext.tsx loc=L1 community=]
+NODE describeApiError() [src=apps/web/src/lib/api/errors.ts loc=L35 community=]
+NODE useSession() [src=apps/web/src/features/session/SessionContext.tsx loc=L398 community=]
+NODE format.ts [src=apps/web/src/lib/format.ts loc=L1 community=]
+NODE ref_react [src= loc= community=]
+NODE App.tsx [src=apps/web/src/app/App.tsx loc=L1 community=]
+NODE StateNotice() [src=apps/web/src/components/StateNotice.tsx loc=L3 community=]
+NODE usePageMeta() [src=apps/web/src/app/usePageMeta.ts loc=L3 community=]
+NODE SessionGate() [src=apps/web/src/features/session/SessionGate.tsx loc=L6 community=]
+NODE formatSimTime() [src=apps/web/src/lib/format.ts loc=L101 community=]
+NODE SessionBar.tsx [src=apps/web/src/features/session/SessionBar.tsx loc=L1 community=]
+NODE SessionBar() [src=apps/web/src/features/session/SessionBar.tsx loc=L7 community=]
+NODE DepartmentStatusList.tsx [src=apps/web/src/features/departments/DepartmentStatusList.tsx loc=L1 community=]
+NODE formatUtc() [src=apps/web/src/lib/format.ts loc=L106 community=]
+NODE sKey() [src=apps/web/src/features/session/SessionContext.tsx loc=L28 community=]
+NODE SessionGate.tsx [src=apps/web/src/features/session/SessionGate.tsx loc=L1 community=]
+NODE StateNotice.tsx [src=apps/web/src/components/StateNotice.tsx loc=L1 community=]
+NODE DepartmentStatusList() [src=apps/web/src/features/departments/DepartmentStatusList.tsx loc=L13 community=]
+NODE ref_tanstack_react_query [src= loc= community=]
+NODE usePageMeta.ts [src=apps/web/src/app/usePageMeta.ts loc=L1 community=]
+NODE IncidentStatus [src=apps/web/src/lib/api/types.ts loc=L5 community=]
+NODE AnalyticsPage() [src=apps/web/src/features/analytics/AnalyticsPage.tsx loc=L388 community=]
+NODE getAnalytics() [src=apps/web/src/lib/api/endpoints.ts loc=L309 community=]
+NODE ref_vitest [src= loc= community=]
+NODE IncidentType [src=apps/web/src/lib/api/types.ts loc=L3 community=]
+NODE utcDateRange() [src=apps/web/src/lib/format.ts loc=L122 community=]
+NODE AnalyticsData [src=apps/web/src/lib/api/types.ts loc=L401 community=]
+NODE formatRate() [src=apps/web/src/lib/format.ts loc=L113 community=]
+NODE BarChart.tsx [src=apps/web/src/components/BarChart.tsx loc=L1 community=]
+NODE BarChart() [src=apps/web/src/components/BarChart.tsx loc=L8 community=]
+NODE AppliedFilters [src=apps/web/src/features/analytics/AnalyticsPage.tsx loc=L19 community=]
+NODE applyFilters() [src=apps/web/src/features/analytics/AnalyticsPage.tsx loc=L46 community=]
+NODE clearFilters() [src=apps/web/src/features/analytics/AnalyticsPage.tsx loc=L62 community=]
+NODE sample [src=apps/web/src/features/analytics/csv.test.ts loc=L5 community=]
+EDGE AnalyticsPage.tsx --imports [EXTRACTED context=import]--> buildAnalyticsCsv() at=apps/web/src/features/analytics/AnalyticsPage.tsx:L13
+EDGE csv.test.ts --imports [EXTRACTED context=import]--> buildAnalyticsCsv() at=apps/web/src/features/analytics/csv.test.ts:L3
+EDGE csv.ts --contains [EXTRACTED]--> buildAnalyticsCsv() at=apps/web/src/features/analytics/csv.ts:L13
+EDGE buildAnalyticsCsv() --indirect_call [INFERRED context=argument]--> escapeCsvCell() at=apps/web/src/features/analytics/csv.ts:L72
+EDGE AnalyticsWorkspace() --calls [EXTRACTED context=call]--> buildAnalyticsCsv() at=apps/web/src/features/analytics/AnalyticsPage.tsx:L75
+EDGE downloadCsv() --calls [EXTRACTED context=call]--> buildAnalyticsCsv() at=apps/web/src/features/analytics/AnalyticsPage.tsx:L75
+EDGE App.tsx --imports_from [EXTRACTED context=import]--> AnalyticsPage.tsx at=apps/web/src/app/App.tsx:L3
+EDGE AnalyticsPage.tsx --imports_from [EXTRACTED context=import]--> ref_tanstack_react_query at=apps/web/src/features/analytics/AnalyticsPage.tsx:L1
+EDGE AnalyticsPage.tsx --imports_from [EXTRACTED context=import]--> ref_react at=apps/web/src/features/analytics/AnalyticsPage.tsx:L2
+EDGE AnalyticsPage.tsx --imports_from [EXTRACTED context=import]--> usePageMeta.ts at=apps/web/src/features/analytics/AnalyticsPage.tsx:L3
+EDGE AnalyticsPage.tsx --imports [EXTRACTED context=import]--> usePageMeta() at=apps/web/src/features/analytics/AnalyticsPage.tsx:L3
+EDGE AnalyticsPage.tsx --imports_from [EXTRACTED context=import]--> BarChart.tsx at=apps/web/src/features/analytics/AnalyticsPage.tsx:L4
+EDGE AnalyticsPage.tsx --imports [EXTRACTED context=import]--> BarChart() at=apps/web/src/features/analytics/AnalyticsPage.tsx:L4
+EDGE AnalyticsPage.tsx --imports_from [EXTRACTED context=import]--> StateNotice.tsx at=apps/web/src/features/analytics/AnalyticsPage.tsx:L5
+EDGE AnalyticsPage.tsx --imports [EXTRACTED context=import]--> StateNotice() at=apps/web/src/features/analytics/AnalyticsPage.tsx:L5
+EDGE AnalyticsPage.tsx --imports_from [EXTRACTED context=import]--> index.ts at=apps/web/src/features/analytics/AnalyticsPage.tsx:L6
+EDGE AnalyticsPage.tsx --imports_from [EXTRACTED context=import]--> format.ts at=apps/web/src/features/analytics/AnalyticsPage.tsx:L12
+EDGE AnalyticsPage.tsx --imports [EXTRACTED context=import]--> formatRate() at=apps/web/src/features/analytics/AnalyticsPage.tsx:L12
+EDGE AnalyticsPage.tsx --imports [EXTRACTED context=import]--> formatSimTime() at=apps/web/src/features/analytics/AnalyticsPage.tsx:L12
+EDGE AnalyticsPage.tsx --imports [EXTRACTED context=import]--> formatUtc() at=apps/web/src/features/analytics/AnalyticsPage.tsx:L12
+EDGE AnalyticsPage.tsx --imports [EXTRACTED context=import]--> utcDateRange() at=apps/web/src/features/analytics/AnalyticsPage.tsx:L12
+EDGE AnalyticsPage.tsx --imports_from [EXTRACTED context=import]--> DepartmentStatusList.tsx at=apps/web/src/features/analytics/AnalyticsPage.tsx:L14
+EDGE AnalyticsPage.tsx --imports [EXTRACTED context=import]--> DepartmentStatusList() at=apps/web/src/features/analytics/AnalyticsPage.tsx:L14
+EDGE AnalyticsPage.tsx --imports_from [EXTRACTED context=import]--> SessionBar.tsx at=apps/web/src/features/analytics/AnalyticsPage.tsx:L15
+EDGE AnalyticsPage.tsx --imports [EXTRACTED context=import]--> SessionBar() at=apps/web/src/features/analytics/AnalyticsPage.tsx:L15
+EDGE AnalyticsPage.tsx --imports_from [EXTRACTED context=import]--> SessionContext.tsx at=apps/web/src/features/analytics/AnalyticsPage.tsx:L16
+EDGE AnalyticsPage.tsx --imports [EXTRACTED context=import]--> sKey() at=apps/web/src/features/analytics/AnalyticsPage.tsx:L16
+EDGE AnalyticsPage.tsx --imports [EXTRACTED context=import]--> useSession() at=apps/web/src/features/analytics/AnalyticsPage.tsx:L16
+EDGE AnalyticsPage.tsx --imports_from [EXTRACTED context=import]--> SessionGate.tsx at=apps/web/src/features/analytics/AnalyticsPage.tsx:L17
+EDGE AnalyticsPage.tsx --imports [EXTRACTED context=import]--> SessionGate() at=apps/web/src/features/analytics/AnalyticsPage.tsx:L17
+EDGE AnalyticsPage.tsx --contains [EXTRACTED]--> AppliedFilters at=apps/web/src/features/analytics/AnalyticsPage.tsx:L19
+EDGE AnalyticsPage.tsx --contains [EXTRACTED]--> AnalyticsPage() at=apps/web/src/features/analytics/AnalyticsPage.tsx:L388
+EDGE AnalyticsPage.tsx --imports [EXTRACTED context=import]--> IncidentStatus at=apps/web/src/features/analytics/AnalyticsPage.tsx:L6
+EDGE AnalyticsPage.tsx --imports [EXTRACTED context=import]--> IncidentType at=apps/web/src/features/analytics/AnalyticsPage.tsx:L6
+EDGE AnalyticsPage.tsx --imports [EXTRACTED context=import]--> describeApiError() at=apps/web/src/features/analytics/AnalyticsPage.tsx:L6
+EDGE AnalyticsPage.tsx --imports [EXTRACTED context=import]--> getAnalytics() at=apps/web/src/features/analytics/AnalyticsPage.tsx:L6
+EDGE csv.test.ts --imports_from [EXTRACTED context=import]--> ref_vitest at=apps/web/src/features/analytics/csv.test.ts:L1
+EDGE csv.test.ts --imports_from [EXTRACTED context=import]--> index.ts at=apps/web/src/features/analytics/csv.test.ts:L2
+EDGE csv.test.ts --contains [EXTRACTED]--> sample at=apps/web/src/features/analytics/csv.test.ts:L5
+EDGE csv.test.ts --imports [EXTRACTED context=import]--> AnalyticsData at=apps/web/src/features/analytics/csv.test.ts:L2
+EDGE csv.ts --imports_from [EXTRACTED context=import]--> index.ts at=apps/web/src/features/analytics/csv.ts:L1
+EDGE csv.ts --imports [EXTRACTED context=import]--> AnalyticsData at=apps/web/src/features/analytics/csv.ts:L1
+EDGE AnalyticsWorkspace() --contains [EXTRACTED]--> applyFilters() at=apps/web/src/features/analytics/AnalyticsPage.tsx:L46
+EDGE AnalyticsWorkspace() --contains [EXTRACTED]--> clearFilters() at=apps/web/src/features/analytics/AnalyticsPage.tsx:L62
+EDGE AnalyticsPage() --calls [EXTRACTED context=call]--> AnalyticsWorkspace() at=apps/web/src/features/analytics/AnalyticsPage.tsx:L408
+EDGE AnalyticsWorkspace() --calls [EXTRACTED context=call]--> useSession() at=apps/web/src/features/analytics/AnalyticsPage.tsx:L27
+EDGE AnalyticsWorkspace() --calls [EXTRACTED context=call]--> sKey() at=apps/web/src/features/analytics/AnalyticsPage.tsx:L37
+EDGE AnalyticsWorkspace() --calls [EXTRACTED context=call]--> getAnalytics() at=apps/web/src/features/analytics/AnalyticsPage.tsx:L38
+EDGE AnalyticsWorkspace() --calls [EXTRACTED context=call]--> utcDateRange() at=apps/web/src/features/analytics/AnalyticsPage.tsx:L49
+EDGE AnalyticsWorkspace() --calls [EXTRACTED context=call]--> describeApiError() at=apps/web/src/features/analytics/AnalyticsPage.tsx:L181
+EDGE AnalyticsWorkspace() --calls [EXTRACTED context=call]--> formatSimTime() at=apps/web/src/features/analytics/AnalyticsPage.tsx:L194
+EDGE AnalyticsWorkspace() --calls [EXTRACTED context=call]--> formatUtc() at=apps/web/src/features/analytics/AnalyticsPage.tsx:L194
+EDGE AnalyticsWorkspace() --calls [EXTRACTED context=call]--> formatRate() at=apps/web/src/features/analytics/AnalyticsPage.tsx:L209
+EDGE AnalyticsWorkspace() --calls [EXTRACTED context=call]--> StateNotice() at=apps/web/src/features/analytics/AnalyticsPage.tsx:L172
+EDGE AnalyticsWorkspace() --calls [EXTRACTED context=call]--> BarChart() at=apps/web/src/features/analytics/AnalyticsPage.tsx:L252
+EDGE AnalyticsWorkspace() --calls [EXTRACTED context=call]--> DepartmentStatusList() at=apps/web/src/features/analytics/AnalyticsPage.tsx:L379
+EDGE App.tsx --imports_from [EXTRACTED context=import]--> ref_react at=apps/web/src/app/App.tsx:L1
+EDGE App.tsx --imports [EXTRACTED context=import]--> AnalyticsPage() at=apps/web/src/app/App.tsx:L3
+EDGE usePageMeta.ts --imports_from [EXTRACTED context=import]--> ref_react at=apps/web/src/app/usePageMeta.ts:L1
+EDGE usePageMeta.ts --contains [EXTRACTED]--> usePageMeta() at=apps/web/src/app/usePageMeta.ts:L3
+EDGE AnalyticsPage() --calls [EXTRACTED context=call]--> usePageMeta() at=apps/web/src/features/analytics/AnalyticsPage.tsx:L389
+EDGE BarChart.tsx --contains [EXTRACTED]--> BarChart() at=apps/web/src/components/BarChart.tsx:L8
+EDGE StateNotice.tsx --imports_from [EXTRACTED context=import]--> ref_react at=apps/web/src/components/StateNotice.tsx:L1
+EDGE StateNotice.tsx --contains [EXTRACTED]--> StateNotice() at=apps/web/src/components/StateNotice.tsx:L3
+EDGE SessionGate.tsx --imports_from [EXTRACTED context=import]--> StateNotice.tsx at=apps/web/src/features/session/SessionGate.tsx:L2
+EDGE SessionGate.tsx --imports [EXTRACTED context=import]--> StateNotice() at=apps/web/src/features/session/SessionGate.tsx:L2
+EDGE SessionGate() --calls [EXTRACTED context=call]--> StateNotice() at=apps/web/src/features/session/SessionGate.tsx:L56
+EDGE AnalyticsPage.tsx --imports_from [EXTRACTED context=import]--> csv.ts at=apps/web/src/features/analytics/AnalyticsPage.tsx:L13
+EDGE AnalyticsPage.tsx --contains [EXTRACTED]--> AnalyticsWorkspace() at=apps/web/src/features/analytics/AnalyticsPage.tsx:L26
+EDGE AnalyticsPage() --calls [EXTRACTED context=call]--> SessionBar() at=apps/web/src/features/analytics/AnalyticsPage.tsx:L401
+EDGE AnalyticsPage() --calls [EXTRACTED context=call]--> SessionGate() at=apps/web/src/features/analytics/AnalyticsPage.tsx:L404
+EDGE AnalyticsWorkspace() --contains [EXTRACTED]--> downloadCsv() at=apps/web/src/features/analytics/AnalyticsPage.tsx:L73
+EDGE applyFilters() --calls [EXTRACTED context=call]--> utcDateRange() at=apps/web/src/features/analytics/AnalyticsPage.tsx:L49
+EDGE AppliedFilters --references [EXTRACTED context=field]--> IncidentType at=apps/web/src/features/analytics/AnalyticsPage.tsx:L22
+EDGE AppliedFilters --references [EXTRACTED context=field]--> IncidentStatus at=apps/web/src/features/analytics/AnalyticsPage.tsx:L23
+EDGE csv.test.ts --imports_from [EXTRACTED context=import]--> csv.ts at=apps/web/src/features/analytics/csv.test.ts:L3
+EDGE csv.ts --contains [EXTRACTED]--> escapeCsvCell() at=apps/web/src/features/analytics/csv.ts:L3
+EDGE DepartmentStatusList.tsx --imports_from [EXTRACTED context=import]--> index.ts at=apps/web/src/features/departments/DepartmentStatusList.tsx:L3
+EDGE DepartmentStatusList.tsx --imports_from [EXTRACTED context=import]--> format.ts at=apps/web/src/features/departments/DepartmentStatusList.tsx:L4
+EDGE DepartmentStatusList.tsx --contains [EXTRACTED]--> DepartmentStatusList() at=apps/web/src/features/departments/DepartmentStatusList.tsx:L13
+EDGE SessionBar.tsx --imports_from [EXTRACTED context=import]--> ref_react at=apps/web/src/features/session/SessionBar.tsx:L1
+EDGE SessionBar.tsx --imports_from [EXTRACTED context=import]--> format.ts at=apps/web/src/features/session/SessionBar.tsx:L2
+EDGE SessionBar.tsx --imports [EXTRACTED context=import]--> formatSimTime() at=apps/web/src/features/session/SessionBar.tsx:L2
+EDGE SessionBar.tsx --imports_from [EXTRACTED context=import]--> SessionContext.tsx at=apps/web/src/features/session/SessionBar.tsx:L5
+EDGE SessionBar.tsx --imports [EXTRACTED context=import]--> useSession() at=apps/web/src/features/session/SessionBar.tsx:L5
+EDGE SessionBar.tsx --contains [EXTRACTED]--> SessionBar() at=apps/web/src/features/session/SessionBar.tsx:L7
+EDGE SessionBar() --calls [EXTRACTED context=call]--> useSession() at=apps/web/src/features/session/SessionBar.tsx:L8
+EDGE SessionBar() --calls [EXTRACTED context=call]--> formatSimTime() at=apps/web/src/features/session/SessionBar.tsx:L26
+EDGE SessionContext.tsx --imports_from [EXTRACTED context=import]--> ref_tanstack_react_query at=apps/web/src/features/session/SessionContext.tsx:L1
+EDGE SessionContext.tsx --imports_from [EXTRACTED context=import]--> ref_react at=apps/web/src/features/session/SessionContext.tsx:L2
+EDGE SessionContext.tsx --imports_from [EXTRACTED context=import]--> index.ts at=apps/web/src/features/session/SessionContext.tsx:L12
+EDGE SessionContext.tsx --contains [EXTRACTED]--> sKey() at=apps/web/src/features/session/SessionContext.tsx:L28
+EDGE SessionContext.tsx --contains [EXTRACTED]--> useSession() at=apps/web/src/features/session/SessionContext.tsx:L398
+EDGE SessionGate.tsx --imports_from [EXTRACTED context=import]--> SessionContext.tsx at=apps/web/src/features/session/SessionGate.tsx:L4
+EDGE SessionGate.tsx --imports [EXTRACTED context=import]--> useSession() at=apps/web/src/features/session/SessionGate.tsx:L4
+EDGE SessionGate() --calls [EXTRACTED context=call]--> useSession() at=apps/web/src/features/session/SessionGate.tsx:L15
+EDGE SessionGate.tsx --imports_from [EXTRACTED context=import]--> ref_react at=apps/web/src/features/session/SessionGate.tsx:L1
+EDGE SessionGate.tsx --imports_from [EXTRACTED context=import]--> index.ts at=apps/web/src/features/session/SessionGate.tsx:L3
+EDGE SessionGate.tsx --contains [EXTRACTED]--> SessionGate() at=apps/web/src/features/session/SessionGate.tsx:L6
+EDGE SessionGate.tsx --imports [EXTRACTED context=import]--> describeApiError() at=apps/web/src/features/session/SessionGate.tsx:L3
+EDGE SessionGate() --calls [EXTRACTED context=call]--> describeApiError() at=apps/web/src/features/session/SessionGate.tsx:L49
+EDGE format.ts --contains [EXTRACTED]--> formatSimTime() at=apps/web/src/lib/format.ts:L101
+EDGE format.ts --contains [EXTRACTED]--> formatUtc() at=apps/web/src/lib/format.ts:L106
+EDGE format.ts --contains [EXTRACTED]--> formatRate() at=apps/web/src/lib/format.ts:L113
+EDGE format.ts --contains [EXTRACTED]--> utcDateRange() at=apps/web/src/lib/format.ts:L122
+---
+Graph: graphify-out/graph.json (562 nodes) | Traversal: BFS depth=2 | Start: ['AnalyticsWorkspace()'] | 84 nodes found
+
+[!] TRUNCATED: showing 68 of 84 nodes (~2000-token budget). The answer may be among the 16 cut nodes — raise the token budget to 2471 to get all 84 (CLI: --budget 2471, MCP: token_budget=2471) or narrow the query (e.g. context_filter=['call'], or get_node for a specific symbol).
+
+NODE AnalyticsWorkspace() [src=apps/web/src/features/analytics/AnalyticsPage.tsx loc=L26 community=]
+NODE describeApiError() [src=apps/web/src/lib/api/errors.ts loc=L35 community=]
+NODE AnalyticsPage.tsx [src=apps/web/src/features/analytics/AnalyticsPage.tsx loc=L1 community=]
+NODE useSession() [src=apps/web/src/features/session/SessionContext.tsx loc=L398 community=]
+NODE StateNotice() [src=apps/web/src/components/StateNotice.tsx loc=L3 community=]
+NODE formatSimTime() [src=apps/web/src/lib/format.ts loc=L101 community=]
+NODE formatUtc() [src=apps/web/src/lib/format.ts loc=L106 community=]
+NODE sKey() [src=apps/web/src/features/session/SessionContext.tsx loc=L28 community=]
+NODE DepartmentStatusList() [src=apps/web/src/features/departments/DepartmentStatusList.tsx loc=L13 community=]
+NODE AnalyticsPage() [src=apps/web/src/features/analytics/AnalyticsPage.tsx loc=L388 community=]
+NODE getAnalytics() [src=apps/web/src/lib/api/endpoints.ts loc=L309 community=]
+NODE buildAnalyticsCsv() [src=apps/web/src/features/analytics/csv.ts loc=L13 community=]
+NODE utcDateRange() [src=apps/web/src/lib/format.ts loc=L122 community=]
+NODE formatRate() [src=apps/web/src/lib/format.ts loc=L113 community=]
+NODE BarChart() [src=apps/web/src/components/BarChart.tsx loc=L8 community=]
+NODE applyFilters() [src=apps/web/src/features/analytics/AnalyticsPage.tsx loc=L46 community=]
+NODE downloadCsv() [src=apps/web/src/features/analytics/AnalyticsPage.tsx loc=L73 community=]
+NODE clearFilters() [src=apps/web/src/features/analytics/AnalyticsPage.tsx loc=L62 community=]
+NODE IncidentDetailPage.tsx [src=apps/web/src/features/incidents/IncidentDetailPage.tsx loc=L1 community=]
+NODE IncidentNetworkView.tsx [src=apps/web/src/features/incidents/IncidentNetworkView.tsx loc=L1 community=]
+NODE CommandCenterPage.tsx [src=apps/web/src/features/incidents/CommandCenterPage.tsx loc=L1 community=]
+NODE endpoints.ts [src=apps/web/src/lib/api/endpoints.ts loc=L1 community=]
+NODE index.ts [src=apps/web/src/lib/api/index.ts loc=L1 community=]
+NODE IncidentDetailWorkspace() [src=apps/web/src/features/incidents/IncidentDetailPage.tsx loc=L61 community=]
+NODE SessionContext.tsx [src=apps/web/src/features/session/SessionContext.tsx loc=L1 community=]
+NODE IncidentNetworkView() [src=apps/web/src/features/incidents/IncidentNetworkView.tsx loc=L215 community=]
+NODE Labs.tsx [src=apps/web/src/features/labs/Labs.tsx loc=L1 community=]
+NODE RouteTracePanel.tsx [src=apps/web/src/features/network/RouteTracePanel.tsx loc=L1 community=]
+NODE NetworkPage.tsx [src=apps/web/src/features/network/NetworkPage.tsx loc=L1 community=]
+NODE labelFor() [src=apps/web/src/lib/format.ts loc=L118 community=]
+NODE format.ts [src=apps/web/src/lib/format.ts loc=L1 community=]
+NODE ref_react [src= loc= community=]
+NODE CommandWorkspace() [src=apps/web/src/features/incidents/CommandCenterPage.tsx loc=L50 community=]
+NODE requestJson() [src=apps/web/src/lib/api/client.ts loc=L51 community=]
+NODE App.tsx [src=apps/web/src/app/App.tsx loc=L1 community=]
+NODE StatusBadge() [src=apps/web/src/components/StatusBadge.tsx loc=L56 community=]
+NODE NotificationCard.tsx [src=apps/web/src/features/incidents/NotificationCard.tsx loc=L1 community=]
+NODE Player() [src=apps/web/src/features/labs/Player.tsx loc=L8 community=]
+NODE ReportIncidentDialog.tsx [src=apps/web/src/features/incidents/ReportIncidentDialog.tsx loc=L1 community=]
+NODE LinkControls.tsx [src=apps/web/src/features/network/LinkControls.tsx loc=L1 community=]
+NODE RouteTracePanel() [src=apps/web/src/features/network/RouteTracePanel.tsx loc=L31 community=]
+NODE usePageMeta() [src=apps/web/src/app/usePageMeta.ts loc=L3 community=]
+NODE Player.tsx [src=apps/web/src/features/labs/Player.tsx loc=L1 community=]
+NODE SessionGate() [src=apps/web/src/features/session/SessionGate.tsx loc=L6 community=]
+NODE SessionBar.tsx [src=apps/web/src/features/session/SessionBar.tsx loc=L1 community=]
+NODE SessionBar() [src=apps/web/src/features/session/SessionBar.tsx loc=L7 community=]
+NODE DepartmentStatusList.tsx [src=apps/web/src/features/departments/DepartmentStatusList.tsx loc=L1 community=]
+NODE EventTimeline.tsx [src=apps/web/src/features/incidents/EventTimeline.tsx loc=L1 community=]
+NODE api.test.ts [src=apps/web/src/lib/api/api.test.ts loc=L1 community=]
+NODE Workbench() [src=apps/web/src/features/labs/Labs.tsx loc=L182 community=]
+NODE LinkControls() [src=apps/web/src/features/network/LinkControls.tsx loc=L13 community=]
+NODE OperationalNetworkSection() [src=apps/web/src/features/network/NetworkPage.tsx loc=L14 community=]
+NODE SessionGate.tsx [src=apps/web/src/features/session/SessionGate.tsx loc=L1 community=]
+NODE StateNotice.tsx [src=apps/web/src/components/StateNotice.tsx loc=L1 community=]
+NODE ReportIncidentDialog() [src=apps/web/src/features/incidents/ReportIncidentDialog.tsx loc=L28 community=]
+NODE App() [src=apps/web/src/app/App.tsx loc=L12 community=]
+NODE NotificationCard() [src=apps/web/src/features/incidents/NotificationCard.tsx loc=L14 community=]
+NODE ResetSessionDialog.tsx [src=apps/web/src/features/session/ResetSessionDialog.tsx loc=L1 community=]
+NODE ClockControls.tsx [src=apps/web/src/features/simulation/ClockControls.tsx loc=L1 community=]
+NODE ref_tanstack_react_query [src= loc= community=]
+NODE usePageMeta.ts [src=apps/web/src/app/usePageMeta.ts loc=L1 community=]
+NODE IncidentStatus [src=apps/web/src/lib/api/types.ts loc=L5 community=]
+NODE NetworkPage() [src=apps/web/src/features/network/NetworkPage.tsx loc=L99 community=]
+NODE ResetSessionDialog() [src=apps/web/src/features/session/ResetSessionDialog.tsx loc=L6 community=]
+NODE ClockControls() [src=apps/web/src/features/simulation/ClockControls.tsx loc=L7 community=]
+NODE DepartmentIcon() [src=apps/web/src/components/DepartmentIcon.tsx loc=L30 community=]
+NODE EventTimeline() [src=apps/web/src/features/incidents/EventTimeline.tsx loc=L38 community=]
+NODE errors.ts [src=apps/web/src/lib/api/errors.ts loc=L1 community=]
+... (truncated — 16 more nodes cut by ~2000-token budget. Narrow with context_filter=['call'] or use get_node for a specific symbol)
+---
+Node: get_analytics()
+  ID:        apps_api_rescuenet_analytics_get_analytics
+  Source:    apps/api/rescuenet/analytics.py L35
+  Type:      code
+  Community:
+  Degree:    7
+
+Connections (7):
+  --> run() [calls] [EXTRACTED] apps/api/rescuenet/analytics.py:L72
+  --> scoped() [references] [EXTRACTED] apps/api/rescuenet/analytics.py:L34
+  <-- analytics.py [contains] [EXTRACTED] apps/api/rescuenet/analytics.py:L35
+  --> department_states() [calls] [EXTRACTED] apps/api/rescuenet/analytics.py:L205
+  --> _bad_analytics_query() [calls] [EXTRACTED] apps/api/rescuenet/analytics.py:L38
+  --> _parse_utc_timestamp() [calls] [EXTRACTED] apps/api/rescuenet/analytics.py:L46
+  --> get [references] [EXTRACTED] apps/api/rescuenet/analytics.py:L33
+---
+Node: buildAnalyticsCsv()
+  ID:        apps_web_src_features_analytics_csv_buildanalyticscsv
+  Source:    apps/web/src/features/analytics/csv.ts L13
+  Type:      code
+  Community:
+  Degree:    6
+
+Connections (6):
+  <-- AnalyticsPage.tsx [imports] [EXTRACTED] apps/web/src/features/analytics/AnalyticsPage.tsx:L13
+  <-- AnalyticsWorkspace() [calls] [EXTRACTED] apps/web/src/features/analytics/AnalyticsPage.tsx:L75
+  <-- csv.test.ts [imports] [EXTRACTED] apps/web/src/features/analytics/csv.test.ts:L3
+  <-- csv.ts [contains] [EXTRACTED] apps/web/src/features/analytics/csv.ts:L13
+  --> escapeCsvCell() [indirect_call] [INFERRED 0.85] apps/web/src/features/analytics/csv.ts:L72
+  <-- downloadCsv() [calls] [EXTRACTED] apps/web/src/features/analytics/AnalyticsPage.tsx:L75
+
+=== POST-EDIT GRAPHIFY REFRESH ===
+Updating code graph in . (no LLM needed)...
+  AST cache: 0/79 files served from cache (0%); 79 to extract
+  warning: 2 code file(s) yielded no symbols (0.00 MB) — a data file, or source this extractor models no symbols for: apps/web/src/features/analytics/metrics.test.ts, apps/web/src/lib/api/index.ts
+[graphify watch] Rebuilt (no clustering): 581 nodes, 2057 edges
+[graphify watch] graph.json updated in graphify-out
+Code graph updated. For doc/paper/image changes run /graphify --update in your AI assistant.
+Tip: set GEMINI_API_KEY or GOOGLE_API_KEY to use Gemini for semantic extraction.
+=== POST-EDIT QUERIES ===
+Graph: graphify-out/graph.json (581 nodes) | Traversal: BFS depth=2 | Start: ['buildSessionReportHtml()'] | 75 nodes found
+
+[!] TRUNCATED: showing 64 of 75 nodes (~2000-token budget). The answer may be among the 11 cut nodes — raise the token budget to 2325 to get all 75 (CLI: --budget 2325, MCP: token_budget=2325) or narrow the query (e.g. context_filter=['call'], or get_node for a specific symbol).
+
+NODE buildSessionReportHtml() [src=apps/web/src/features/analytics/sessionReport.ts loc=L90 community=]
+NODE IncidentNetworkView.tsx [src=apps/web/src/features/incidents/IncidentNetworkView.tsx loc=L1 community=]
+NODE IncidentNetworkView() [src=apps/web/src/features/incidents/IncidentNetworkView.tsx loc=L209 community=]
+NODE labelFor() [src=apps/web/src/lib/format.ts loc=L118 community=]
+NODE sessionReport.ts [src=apps/web/src/features/analytics/sessionReport.ts loc=L1 community=]
+NODE shortId() [src=apps/web/src/lib/format.ts loc=L97 community=]
+NODE attributedCommunicationRows() [src=apps/web/src/features/analytics/sessionReport.ts loc=L58 community=]
+NODE sessionReport.test.ts [src=apps/web/src/features/analytics/sessionReport.test.ts loc=L1 community=]
+NODE downloadSessionReport() [src=apps/web/src/features/incidents/IncidentNetworkView.tsx loc=L355 community=]
+NODE escapeHtml() [src=apps/web/src/features/analytics/sessionReport.ts loc=L12 community=]
+NODE IncidentDetailPage.tsx [src=apps/web/src/features/incidents/IncidentDetailPage.tsx loc=L1 community=]
+NODE CommandCenterPage.tsx [src=apps/web/src/features/incidents/CommandCenterPage.tsx loc=L1 community=]
+NODE index.ts [src=apps/web/src/lib/api/index.ts loc=L1 community=]
+NODE IncidentDetailWorkspace() [src=apps/web/src/features/incidents/IncidentDetailPage.tsx loc=L61 community=]
+NODE describeApiError() [src=apps/web/src/lib/api/errors.ts loc=L35 community=]
+NODE useSession() [src=apps/web/src/features/session/SessionContext.tsx loc=L398 community=]
+NODE RouteTracePanel.tsx [src=apps/web/src/features/network/RouteTracePanel.tsx loc=L1 community=]
+NODE format.ts [src=apps/web/src/lib/format.ts loc=L1 community=]
+NODE CommandWorkspace() [src=apps/web/src/features/incidents/CommandCenterPage.tsx loc=L50 community=]
+NODE studioModel.ts [src=apps/web/src/features/incidents/studioModel.ts loc=L1 community=]
+NODE NotificationCard.tsx [src=apps/web/src/features/incidents/NotificationCard.tsx loc=L1 community=]
+NODE Player() [src=apps/web/src/features/labs/Player.tsx loc=L8 community=]
+NODE StateNotice() [src=apps/web/src/components/StateNotice.tsx loc=L3 community=]
+NODE ResourceAllocationTable.tsx [src=apps/web/src/features/incidents/ResourceAllocationTable.tsx loc=L1 community=]
+NODE RouteTracePanel() [src=apps/web/src/features/network/RouteTracePanel.tsx loc=L31 community=]
+NODE formatSimTime() [src=apps/web/src/lib/format.ts loc=L101 community=]
+NODE DepartmentStatusList.tsx [src=apps/web/src/features/departments/DepartmentStatusList.tsx loc=L1 community=]
+NODE EventTimeline.tsx [src=apps/web/src/features/incidents/EventTimeline.tsx loc=L1 community=]
+NODE formatUtc() [src=apps/web/src/lib/format.ts loc=L106 community=]
+NODE deriveIncidentNextStep() [src=apps/web/src/features/incidents/studioModel.ts loc=L69 community=]
+NODE Diagram() [src=apps/web/src/features/network/Diagram.tsx loc=L174 community=]
+NODE sKey() [src=apps/web/src/features/session/SessionContext.tsx loc=L28 community=]
+NODE getTopologyState() [src=apps/web/src/lib/api/endpoints.ts loc=L321 community=]
+NODE topology() [src=apps/web/src/lib/api/endpoints.ts loc=L130 community=]
+NODE IncidentDetail [src=apps/web/src/lib/api/types.ts loc=L236 community=]
+NODE DepartmentStatusList() [src=apps/web/src/features/departments/DepartmentStatusList.tsx loc=L13 community=]
+NODE deliveryRecovery.ts [src=apps/web/src/features/incidents/deliveryRecovery.ts loc=L1 community=]
+NODE NotificationCard() [src=apps/web/src/features/incidents/NotificationCard.tsx loc=L14 community=]
+NODE listDepartments() [src=apps/web/src/lib/api/endpoints.ts loc=L176 community=]
+NODE DEPARTMENT_NAMES [src=apps/web/src/lib/format.ts loc=L1 community=]
+NODE deliveryRecovery() [src=apps/web/src/features/incidents/deliveryRecovery.ts loc=L4 community=]
+NODE STATUS_LABELS [src=apps/web/src/lib/format.ts loc=L22 community=]
+NODE csv.ts [src=apps/web/src/features/analytics/csv.ts loc=L1 community=]
+NODE IncidentDetailPage() [src=apps/web/src/features/incidents/IncidentDetailPage.tsx loc=L620 community=]
+NODE ref_vitest [src= loc= community=]
+NODE buildAnalyticsCsv() [src=apps/web/src/features/analytics/csv.ts loc=L17 community=]
+NODE EventTimeline() [src=apps/web/src/features/incidents/EventTimeline.tsx loc=L38 community=]
+NODE ResourceAllocationTable() [src=apps/web/src/features/incidents/ResourceAllocationTable.tsx loc=L41 community=]
+NODE getIncident() [src=apps/web/src/lib/api/endpoints.ts loc=L193 community=]
+NODE RESOURCE_LABELS [src=apps/web/src/lib/format.ts loc=L8 community=]
+NODE reportDocument() [src=apps/web/src/features/incidents/IncidentNetworkView.tsx loc=L201 community=]
+NODE INCIDENT_TYPE_LABELS [src=apps/web/src/lib/format.ts loc=L49 community=]
+NODE handleAck() [src=apps/web/src/features/incidents/IncidentDetailPage.tsx loc=L225 community=]
+NODE handleDispatch() [src=apps/web/src/features/incidents/IncidentDetailPage.tsx loc=L184 community=]
+NODE handleRetry() [src=apps/web/src/features/incidents/IncidentDetailPage.tsx loc=L250 community=]
+NODE communicationsFor() [src=apps/web/src/features/incidents/IncidentNetworkView.tsx loc=L126 community=]
+NODE deriveCommandNextStep() [src=apps/web/src/features/incidents/studioModel.ts loc=L306 community=]
+NODE EventItem [src=apps/web/src/lib/api/types.ts loc=L204 community=]
+NODE SEVERITY_LABELS [src=apps/web/src/lib/format.ts loc=L42 community=]
+NODE objectValue() [src=apps/web/src/features/incidents/IncidentNetworkView.tsx loc=L66 community=]
+NODE incidentLocationLabel() [src=apps/web/src/features/analytics/sessionReport.ts loc=L51 community=]
+NODE summarizePayload() [src=apps/web/src/features/incidents/EventTimeline.tsx loc=L13 community=]
+NODE allSessionEvents() [src=apps/web/src/features/incidents/IncidentNetworkView.tsx loc=L76 community=]
+NODE allSessionIncidents() [src=apps/web/src/features/incidents/IncidentNetworkView.tsx loc=L87 community=]
+... (truncated — 11 more nodes cut by ~2000-token budget. Narrow with context_filter=['call'] or use get_node for a specific symbol)
+---
+Graph: graphify-out/graph.json (581 nodes) | Traversal: BFS depth=2 | Start: ['formatDeliveryAttemptsMetric()'] | 44 nodes found
+
+[i] Complete answer over budget: all 44 nodes and 113 edges shown (~6068 tokens vs the requested ~2000-token budget). Edges are never dropped once every node fits, so this is already the full answer — raising --budget further will not shrink it. Narrow with context_filter=['call'] or use get_node for a specific symbol to reduce size instead.
+
+NODE formatDeliveryAttemptsMetric() [src=apps/web/src/features/analytics/metrics.ts loc=L8 community=]
+NODE AnalyticsPage.tsx [src=apps/web/src/features/analytics/AnalyticsPage.tsx loc=L1 community=]
+NODE AnalyticsWorkspace() [src=apps/web/src/features/analytics/AnalyticsPage.tsx loc=L31 community=]
+NODE metrics.ts [src=apps/web/src/features/analytics/metrics.ts loc=L1 community=]
+NODE metrics.test.ts [src=apps/web/src/features/analytics/metrics.test.ts loc=L1 community=]
+NODE index.ts [src=apps/web/src/lib/api/index.ts loc=L1 community=]
+NODE SessionContext.tsx [src=apps/web/src/features/session/SessionContext.tsx loc=L1 community=]
+NODE describeApiError() [src=apps/web/src/lib/api/errors.ts loc=L35 community=]
+NODE useSession() [src=apps/web/src/features/session/SessionContext.tsx loc=L398 community=]
+NODE format.ts [src=apps/web/src/lib/format.ts loc=L1 community=]
+NODE ref_react [src= loc= community=]
+NODE App.tsx [src=apps/web/src/app/App.tsx loc=L1 community=]
+NODE StateNotice() [src=apps/web/src/components/StateNotice.tsx loc=L3 community=]
+NODE usePageMeta() [src=apps/web/src/app/usePageMeta.ts loc=L3 community=]
+NODE SessionGate() [src=apps/web/src/features/session/SessionGate.tsx loc=L6 community=]
+NODE formatSimTime() [src=apps/web/src/lib/format.ts loc=L101 community=]
+NODE SessionBar.tsx [src=apps/web/src/features/session/SessionBar.tsx loc=L1 community=]
+NODE SessionBar() [src=apps/web/src/features/session/SessionBar.tsx loc=L7 community=]
+NODE DepartmentStatusList.tsx [src=apps/web/src/features/departments/DepartmentStatusList.tsx loc=L1 community=]
+NODE formatUtc() [src=apps/web/src/lib/format.ts loc=L106 community=]
+NODE sKey() [src=apps/web/src/features/session/SessionContext.tsx loc=L28 community=]
+NODE SessionGate.tsx [src=apps/web/src/features/session/SessionGate.tsx loc=L1 community=]
+NODE StateNotice.tsx [src=apps/web/src/components/StateNotice.tsx loc=L1 community=]
+NODE DepartmentStatusList() [src=apps/web/src/features/departments/DepartmentStatusList.tsx loc=L13 community=]
+NODE ref_tanstack_react_query [src= loc= community=]
+NODE usePageMeta.ts [src=apps/web/src/app/usePageMeta.ts loc=L1 community=]
+NODE IncidentStatus [src=apps/web/src/lib/api/types.ts loc=L5 community=]
+NODE csv.ts [src=apps/web/src/features/analytics/csv.ts loc=L1 community=]
+NODE ref_vitest [src= loc= community=]
+NODE AnalyticsPage() [src=apps/web/src/features/analytics/AnalyticsPage.tsx loc=L384 community=]
+NODE buildAnalyticsCsv() [src=apps/web/src/features/analytics/csv.ts loc=L17 community=]
+NODE getAnalytics() [src=apps/web/src/lib/api/endpoints.ts loc=L309 community=]
+NODE AnalyticsData [src=apps/web/src/lib/api/types.ts loc=L422 community=]
+NODE IncidentType [src=apps/web/src/lib/api/types.ts loc=L3 community=]
+NODE utcDateRange() [src=apps/web/src/lib/format.ts loc=L122 community=]
+NODE formatNotificationsMetric() [src=apps/web/src/features/analytics/metrics.ts loc=L50 community=]
+NODE formatResponseTimeMetric() [src=apps/web/src/features/analytics/metrics.ts loc=L28 community=]
+NODE BarChart.tsx [src=apps/web/src/components/BarChart.tsx loc=L1 community=]
+NODE BarChart() [src=apps/web/src/components/BarChart.tsx loc=L8 community=]
+NODE AppliedFilters [src=apps/web/src/features/analytics/AnalyticsPage.tsx loc=L24 community=]
+NODE applyFilters() [src=apps/web/src/features/analytics/AnalyticsPage.tsx loc=L51 community=]
+NODE downloadCsv() [src=apps/web/src/features/analytics/AnalyticsPage.tsx loc=L78 community=]
+NODE clearFilters() [src=apps/web/src/features/analytics/AnalyticsPage.tsx loc=L67 community=]
+NODE MetricDisplay [src=apps/web/src/features/analytics/metrics.ts loc=L3 community=]
+EDGE AnalyticsPage.tsx --imports [EXTRACTED context=import]--> formatDeliveryAttemptsMetric() at=apps/web/src/features/analytics/AnalyticsPage.tsx:L14
+EDGE metrics.test.ts --imports [EXTRACTED context=import]--> formatDeliveryAttemptsMetric() at=apps/web/src/features/analytics/metrics.test.ts:L2
+EDGE metrics.ts --contains [EXTRACTED]--> formatDeliveryAttemptsMetric() at=apps/web/src/features/analytics/metrics.ts:L8
+EDGE AnalyticsWorkspace() --calls [EXTRACTED context=call]--> formatDeliveryAttemptsMetric() at=apps/web/src/features/analytics/AnalyticsPage.tsx:L215
+EDGE App.tsx --imports_from [EXTRACTED context=import]--> AnalyticsPage.tsx at=apps/web/src/app/App.tsx:L3
+EDGE AnalyticsPage.tsx --imports_from [EXTRACTED context=import]--> ref_tanstack_react_query at=apps/web/src/features/analytics/AnalyticsPage.tsx:L1
+EDGE AnalyticsPage.tsx --imports_from [EXTRACTED context=import]--> ref_react at=apps/web/src/features/analytics/AnalyticsPage.tsx:L2
+EDGE AnalyticsPage.tsx --imports_from [EXTRACTED context=import]--> usePageMeta.ts at=apps/web/src/features/analytics/AnalyticsPage.tsx:L3
+EDGE AnalyticsPage.tsx --imports [EXTRACTED context=import]--> usePageMeta() at=apps/web/src/features/analytics/AnalyticsPage.tsx:L3
+EDGE AnalyticsPage.tsx --imports_from [EXTRACTED context=import]--> BarChart.tsx at=apps/web/src/features/analytics/AnalyticsPage.tsx:L4
+EDGE AnalyticsPage.tsx --imports [EXTRACTED context=import]--> BarChart() at=apps/web/src/features/analytics/AnalyticsPage.tsx:L4
+EDGE AnalyticsPage.tsx --imports_from [EXTRACTED context=import]--> StateNotice.tsx at=apps/web/src/features/analytics/AnalyticsPage.tsx:L5
+EDGE AnalyticsPage.tsx --imports [EXTRACTED context=import]--> StateNotice() at=apps/web/src/features/analytics/AnalyticsPage.tsx:L5
+EDGE AnalyticsPage.tsx --imports_from [EXTRACTED context=import]--> index.ts at=apps/web/src/features/analytics/AnalyticsPage.tsx:L6
+EDGE AnalyticsPage.tsx --imports_from [EXTRACTED context=import]--> format.ts at=apps/web/src/features/analytics/AnalyticsPage.tsx:L12
+EDGE AnalyticsPage.tsx --imports [EXTRACTED context=import]--> formatSimTime() at=apps/web/src/features/analytics/AnalyticsPage.tsx:L12
+EDGE AnalyticsPage.tsx --imports [EXTRACTED context=import]--> formatUtc() at=apps/web/src/features/analytics/AnalyticsPage.tsx:L12
+EDGE AnalyticsPage.tsx --imports [EXTRACTED context=import]--> utcDateRange() at=apps/web/src/features/analytics/AnalyticsPage.tsx:L12
+EDGE AnalyticsPage.tsx --imports_from [EXTRACTED context=import]--> csv.ts at=apps/web/src/features/analytics/AnalyticsPage.tsx:L13
+EDGE AnalyticsPage.tsx --imports [EXTRACTED context=import]--> buildAnalyticsCsv() at=apps/web/src/features/analytics/AnalyticsPage.tsx:L13
+EDGE AnalyticsPage.tsx --imports [EXTRACTED context=import]--> formatNotificationsMetric() at=apps/web/src/features/analytics/AnalyticsPage.tsx:L14
+EDGE AnalyticsPage.tsx --imports [EXTRACTED context=import]--> formatResponseTimeMetric() at=apps/web/src/features/analytics/AnalyticsPage.tsx:L14
+EDGE AnalyticsPage.tsx --imports_from [EXTRACTED context=import]--> DepartmentStatusList.tsx at=apps/web/src/features/analytics/AnalyticsPage.tsx:L19
+EDGE AnalyticsPage.tsx --imports [EXTRACTED context=import]--> DepartmentStatusList() at=apps/web/src/features/analytics/AnalyticsPage.tsx:L19
+EDGE AnalyticsPage.tsx --imports_from [EXTRACTED context=import]--> SessionBar.tsx at=apps/web/src/features/analytics/AnalyticsPage.tsx:L20
+EDGE AnalyticsPage.tsx --imports [EXTRACTED context=import]--> SessionBar() at=apps/web/src/features/analytics/AnalyticsPage.tsx:L20
+EDGE AnalyticsPage.tsx --imports_from [EXTRACTED context=import]--> SessionContext.tsx at=apps/web/src/features/analytics/AnalyticsPage.tsx:L21
+EDGE AnalyticsPage.tsx --imports [EXTRACTED context=import]--> sKey() at=apps/web/src/features/analytics/AnalyticsPage.tsx:L21
+EDGE AnalyticsPage.tsx --imports [EXTRACTED context=import]--> useSession() at=apps/web/src/features/analytics/AnalyticsPage.tsx:L21
+EDGE AnalyticsPage.tsx --imports_from [EXTRACTED context=import]--> SessionGate.tsx at=apps/web/src/features/analytics/AnalyticsPage.tsx:L22
+EDGE AnalyticsPage.tsx --imports [EXTRACTED context=import]--> SessionGate() at=apps/web/src/features/analytics/AnalyticsPage.tsx:L22
+EDGE AnalyticsPage.tsx --contains [EXTRACTED]--> AppliedFilters at=apps/web/src/features/analytics/AnalyticsPage.tsx:L24
+EDGE AnalyticsPage.tsx --contains [EXTRACTED]--> AnalyticsPage() at=apps/web/src/features/analytics/AnalyticsPage.tsx:L384
+EDGE AnalyticsPage.tsx --imports [EXTRACTED context=import]--> IncidentStatus at=apps/web/src/features/analytics/AnalyticsPage.tsx:L6
+EDGE AnalyticsPage.tsx --imports [EXTRACTED context=import]--> IncidentType at=apps/web/src/features/analytics/AnalyticsPage.tsx:L6
+EDGE AnalyticsPage.tsx --imports [EXTRACTED context=import]--> describeApiError() at=apps/web/src/features/analytics/AnalyticsPage.tsx:L6
+EDGE AnalyticsPage.tsx --imports [EXTRACTED context=import]--> getAnalytics() at=apps/web/src/features/analytics/AnalyticsPage.tsx:L6
+EDGE metrics.test.ts --imports_from [EXTRACTED context=import]--> ref_vitest at=apps/web/src/features/analytics/metrics.test.ts:L1
+EDGE metrics.test.ts --imports [EXTRACTED context=import]--> formatNotificationsMetric() at=apps/web/src/features/analytics/metrics.test.ts:L2
+EDGE metrics.test.ts --imports [EXTRACTED context=import]--> formatResponseTimeMetric() at=apps/web/src/features/analytics/metrics.test.ts:L2
+EDGE metrics.ts --imports_from [EXTRACTED context=import]--> index.ts at=apps/web/src/features/analytics/metrics.ts:L1
+EDGE metrics.ts --contains [EXTRACTED]--> MetricDisplay at=apps/web/src/features/analytics/metrics.ts:L3
+EDGE metrics.ts --contains [EXTRACTED]--> formatResponseTimeMetric() at=apps/web/src/features/analytics/metrics.ts:L28
+EDGE metrics.ts --contains [EXTRACTED]--> formatNotificationsMetric() at=apps/web/src/features/analytics/metrics.ts:L50
+EDGE metrics.ts --imports [EXTRACTED context=import]--> AnalyticsData at=apps/web/src/features/analytics/metrics.ts:L1
+EDGE AnalyticsWorkspace() --contains [EXTRACTED]--> applyFilters() at=apps/web/src/features/analytics/AnalyticsPage.tsx:L51
+EDGE AnalyticsWorkspace() --contains [EXTRACTED]--> clearFilters() at=apps/web/src/features/analytics/AnalyticsPage.tsx:L67
+EDGE AnalyticsWorkspace() --contains [EXTRACTED]--> downloadCsv() at=apps/web/src/features/analytics/AnalyticsPage.tsx:L78
+EDGE AnalyticsPage() --calls [EXTRACTED context=call]--> AnalyticsWorkspace() at=apps/web/src/features/analytics/AnalyticsPage.tsx:L404
+EDGE AnalyticsWorkspace() --calls [EXTRACTED context=call]--> useSession() at=apps/web/src/features/analytics/AnalyticsPage.tsx:L32
+EDGE AnalyticsWorkspace() --calls [EXTRACTED context=call]--> sKey() at=apps/web/src/features/analytics/AnalyticsPage.tsx:L42
+EDGE AnalyticsWorkspace() --calls [EXTRACTED context=call]--> getAnalytics() at=apps/web/src/features/analytics/AnalyticsPage.tsx:L43
+EDGE AnalyticsWorkspace() --calls [EXTRACTED context=call]--> utcDateRange() at=apps/web/src/features/analytics/AnalyticsPage.tsx:L54
+EDGE AnalyticsWorkspace() --calls [EXTRACTED context=call]--> buildAnalyticsCsv() at=apps/web/src/features/analytics/AnalyticsPage.tsx:L80
+EDGE AnalyticsWorkspace() --calls [EXTRACTED context=call]--> describeApiError() at=apps/web/src/features/analytics/AnalyticsPage.tsx:L186
+EDGE AnalyticsWorkspace() --calls [EXTRACTED context=call]--> formatSimTime() at=apps/web/src/features/analytics/AnalyticsPage.tsx:L199
+EDGE AnalyticsWorkspace() --calls [EXTRACTED context=call]--> formatUtc() at=apps/web/src/features/analytics/AnalyticsPage.tsx:L199
+EDGE AnalyticsWorkspace() --calls [EXTRACTED context=call]--> formatResponseTimeMetric() at=apps/web/src/features/analytics/AnalyticsPage.tsx:L225
+EDGE AnalyticsWorkspace() --calls [EXTRACTED context=call]--> formatNotificationsMetric() at=apps/web/src/features/analytics/AnalyticsPage.tsx:L234
+EDGE AnalyticsWorkspace() --calls [EXTRACTED context=call]--> StateNotice() at=apps/web/src/features/analytics/AnalyticsPage.tsx:L177
+EDGE AnalyticsWorkspace() --calls [EXTRACTED context=call]--> BarChart() at=apps/web/src/features/analytics/AnalyticsPage.tsx:L248
+EDGE AnalyticsWorkspace() --calls [EXTRACTED context=call]--> DepartmentStatusList() at=apps/web/src/features/analytics/AnalyticsPage.tsx:L375
+EDGE App.tsx --imports_from [EXTRACTED context=import]--> ref_react at=apps/web/src/app/App.tsx:L1
+EDGE App.tsx --imports [EXTRACTED context=import]--> AnalyticsPage() at=apps/web/src/app/App.tsx:L3
+EDGE usePageMeta.ts --imports_from [EXTRACTED context=import]--> ref_react at=apps/web/src/app/usePageMeta.ts:L1
+EDGE usePageMeta.ts --contains [EXTRACTED]--> usePageMeta() at=apps/web/src/app/usePageMeta.ts:L3
+EDGE AnalyticsPage() --calls [EXTRACTED context=call]--> usePageMeta() at=apps/web/src/features/analytics/AnalyticsPage.tsx:L385
+EDGE BarChart.tsx --contains [EXTRACTED]--> BarChart() at=apps/web/src/components/BarChart.tsx:L8
+EDGE StateNotice.tsx --imports_from [EXTRACTED context=import]--> ref_react at=apps/web/src/components/StateNotice.tsx:L1
+EDGE StateNotice.tsx --contains [EXTRACTED]--> StateNotice() at=apps/web/src/components/StateNotice.tsx:L3
+EDGE SessionGate.tsx --imports_from [EXTRACTED context=import]--> StateNotice.tsx at=apps/web/src/features/session/SessionGate.tsx:L2
+EDGE SessionGate.tsx --imports [EXTRACTED context=import]--> StateNotice() at=apps/web/src/features/session/SessionGate.tsx:L2
+EDGE SessionGate() --calls [EXTRACTED context=call]--> StateNotice() at=apps/web/src/features/session/SessionGate.tsx:L56
+EDGE AnalyticsPage.tsx --imports_from [EXTRACTED context=import]--> metrics.ts at=apps/web/src/features/analytics/AnalyticsPage.tsx:L14
+EDGE AnalyticsPage.tsx --contains [EXTRACTED]--> AnalyticsWorkspace() at=apps/web/src/features/analytics/AnalyticsPage.tsx:L31
+EDGE AnalyticsPage() --calls [EXTRACTED context=call]--> SessionBar() at=apps/web/src/features/analytics/AnalyticsPage.tsx:L397
+EDGE AnalyticsPage() --calls [EXTRACTED context=call]--> SessionGate() at=apps/web/src/features/analytics/AnalyticsPage.tsx:L400
+EDGE applyFilters() --calls [EXTRACTED context=call]--> utcDateRange() at=apps/web/src/features/analytics/AnalyticsPage.tsx:L54
+EDGE downloadCsv() --calls [EXTRACTED context=call]--> buildAnalyticsCsv() at=apps/web/src/features/analytics/AnalyticsPage.tsx:L80
+EDGE AppliedFilters --references [EXTRACTED context=field]--> IncidentType at=apps/web/src/features/analytics/AnalyticsPage.tsx:L27
+EDGE AppliedFilters --references [EXTRACTED context=field]--> IncidentStatus at=apps/web/src/features/analytics/AnalyticsPage.tsx:L28
+EDGE csv.ts --imports_from [EXTRACTED context=import]--> index.ts at=apps/web/src/features/analytics/csv.ts:L1
+EDGE csv.ts --imports_from [EXTRACTED context=import]--> format.ts at=apps/web/src/features/analytics/csv.ts:L2
+EDGE csv.ts --contains [EXTRACTED]--> buildAnalyticsCsv() at=apps/web/src/features/analytics/csv.ts:L17
+EDGE csv.ts --imports [EXTRACTED context=import]--> AnalyticsData at=apps/web/src/features/analytics/csv.ts:L1
+EDGE metrics.test.ts --imports_from [EXTRACTED context=import]--> metrics.ts at=apps/web/src/features/analytics/metrics.test.ts:L2
+EDGE DepartmentStatusList.tsx --imports_from [EXTRACTED context=import]--> index.ts at=apps/web/src/features/departments/DepartmentStatusList.tsx:L3
+EDGE DepartmentStatusList.tsx --imports_from [EXTRACTED context=import]--> format.ts at=apps/web/src/features/departments/DepartmentStatusList.tsx:L4
+EDGE DepartmentStatusList.tsx --contains [EXTRACTED]--> DepartmentStatusList() at=apps/web/src/features/departments/DepartmentStatusList.tsx:L13
+EDGE SessionBar.tsx --imports_from [EXTRACTED context=import]--> ref_react at=apps/web/src/features/session/SessionBar.tsx:L1
+EDGE SessionBar.tsx --imports_from [EXTRACTED context=import]--> format.ts at=apps/web/src/features/session/SessionBar.tsx:L2
+EDGE SessionBar.tsx --imports [EXTRACTED context=import]--> formatSimTime() at=apps/web/src/features/session/SessionBar.tsx:L2
+EDGE SessionBar.tsx --imports_from [EXTRACTED context=import]--> SessionContext.tsx at=apps/web/src/features/session/SessionBar.tsx:L5
+EDGE SessionBar.tsx --imports [EXTRACTED context=import]--> useSession() at=apps/web/src/features/session/SessionBar.tsx:L5
+EDGE SessionBar.tsx --contains [EXTRACTED]--> SessionBar() at=apps/web/src/features/session/SessionBar.tsx:L7
+EDGE SessionBar() --calls [EXTRACTED context=call]--> useSession() at=apps/web/src/features/session/SessionBar.tsx:L8
+EDGE SessionBar() --calls [EXTRACTED context=call]--> formatSimTime() at=apps/web/src/features/session/SessionBar.tsx:L26
+EDGE SessionContext.tsx --imports_from [EXTRACTED context=import]--> ref_tanstack_react_query at=apps/web/src/features/session/SessionContext.tsx:L1
+EDGE SessionContext.tsx --imports_from [EXTRACTED context=import]--> ref_react at=apps/web/src/features/session/SessionContext.tsx:L2
+EDGE SessionContext.tsx --imports_from [EXTRACTED context=import]--> index.ts at=apps/web/src/features/session/SessionContext.tsx:L12
+EDGE SessionContext.tsx --contains [EXTRACTED]--> sKey() at=apps/web/src/features/session/SessionContext.tsx:L28
+EDGE SessionContext.tsx --contains [EXTRACTED]--> useSession() at=apps/web/src/features/session/SessionContext.tsx:L398
+EDGE SessionGate.tsx --imports_from [EXTRACTED context=import]--> SessionContext.tsx at=apps/web/src/features/session/SessionGate.tsx:L4
+EDGE SessionGate.tsx --imports [EXTRACTED context=import]--> useSession() at=apps/web/src/features/session/SessionGate.tsx:L4
+EDGE SessionGate() --calls [EXTRACTED context=call]--> useSession() at=apps/web/src/features/session/SessionGate.tsx:L15
+EDGE SessionGate.tsx --imports_from [EXTRACTED context=import]--> ref_react at=apps/web/src/features/session/SessionGate.tsx:L1
+EDGE SessionGate.tsx --imports_from [EXTRACTED context=import]--> index.ts at=apps/web/src/features/session/SessionGate.tsx:L3
+EDGE SessionGate.tsx --contains [EXTRACTED]--> SessionGate() at=apps/web/src/features/session/SessionGate.tsx:L6
+EDGE SessionGate.tsx --imports [EXTRACTED context=import]--> describeApiError() at=apps/web/src/features/session/SessionGate.tsx:L3
+EDGE SessionGate() --calls [EXTRACTED context=call]--> describeApiError() at=apps/web/src/features/session/SessionGate.tsx:L49
+EDGE format.ts --contains [EXTRACTED]--> formatSimTime() at=apps/web/src/lib/format.ts:L101
+EDGE format.ts --contains [EXTRACTED]--> formatUtc() at=apps/web/src/lib/format.ts:L106
+EDGE format.ts --contains [EXTRACTED]--> utcDateRange() at=apps/web/src/lib/format.ts:L122
+---
+Graph: graphify-out/graph.json (581 nodes) | Traversal: BFS depth=2 | Start: ['_communication_item()', 'Communication', 'EventItem'] | 98 nodes found
+
+[!] TRUNCATED: showing 79 of 98 nodes (~2000-token budget). The answer may be among the 19 cut nodes — raise the token budget to 2456 to get all 98 (CLI: --budget 2456, MCP: token_budget=2456) or narrow the query (e.g. context_filter=['call'], or get_node for a specific symbol).
+
+NODE _communication_item() [src=apps/api/rescuenet/analytics.py loc=L41 community=]
+NODE Communication [src=apps/web/src/features/incidents/IncidentNetworkView.tsx loc=L39 community=]
+NODE EventItem [src=apps/web/src/lib/api/types.ts loc=L204 community=]
+NODE attributedCommunicationRows() [src=apps/web/src/features/analytics/sessionReport.ts loc=L58 community=]
+NODE AnalyticsCommunication [src=apps/web/src/lib/api/types.ts loc=L401 community=]
+NODE IncidentNetworkView.tsx [src=apps/web/src/features/incidents/IncidentNetworkView.tsx loc=L1 community=]
+NODE types.ts [src=apps/web/src/lib/api/types.ts loc=L1 community=]
+NODE sessionReport.ts [src=apps/web/src/features/analytics/sessionReport.ts loc=L1 community=]
+NODE analytics.py [src=apps/api/rescuenet/analytics.py loc=L1 community=]
+NODE EventTimeline.tsx [src=apps/web/src/features/incidents/EventTimeline.tsx loc=L1 community=]
+NODE get_analytics() [src=apps/api/rescuenet/analytics.py loc=L98 community=]
+NODE sessionReport.test.ts [src=apps/web/src/features/analytics/sessionReport.test.ts loc=L1 community=]
+NODE _int_or_none() [src=apps/api/rescuenet/analytics.py loc=L33 community=]
+NODE _str_or_none() [src=apps/api/rescuenet/analytics.py loc=L37 community=]
+NODE IncidentDetailPage.tsx [src=apps/web/src/features/incidents/IncidentDetailPage.tsx loc=L1 community=]
+NODE sessions.py [src=apps/api/rescuenet/sessions.py loc=L1 community=]
+NODE endpoints.ts [src=apps/web/src/lib/api/endpoints.ts loc=L1 community=]
+NODE Problem [src=apps/api/rescuenet/sessions.py loc=L106 community=]
+NODE index.ts [src=apps/web/src/lib/api/index.ts loc=L1 community=]
+NODE run() [src=apps/api/rescuenet/db.py loc=L47 community=]
+NODE labelFor() [src=apps/web/src/lib/format.ts loc=L118 community=]
+NODE __init__.py [src=apps/api/rescuenet/__init__.py loc=L1 community=]
+NODE format.ts [src=apps/web/src/lib/format.ts loc=L1 community=]
+NODE ref_react [src= loc= community=]
+NODE scoped() [src=apps/api/rescuenet/sessions.py loc=L408 community=]
+NODE formatSimTime() [src=apps/web/src/lib/format.ts loc=L101 community=]
+NODE db.py [src=apps/api/rescuenet/db.py loc=L1 community=]
+NODE formatUtc() [src=apps/web/src/lib/format.ts loc=L106 community=]
+NODE shortId() [src=apps/web/src/lib/format.ts loc=L97 community=]
+NODE client.ts [src=apps/web/src/lib/api/client.ts loc=L1 community=]
+NODE IncidentDetail [src=apps/web/src/lib/api/types.ts loc=L236 community=]
+NODE DEPARTMENT_NAMES [src=apps/web/src/lib/format.ts loc=L1 community=]
+NODE domain.py [src=apps/api/rescuenet/domain.py loc=L1 community=]
+NODE buildSessionReportHtml() [src=apps/web/src/features/analytics/sessionReport.ts loc=L90 community=]
+NODE IncidentStatus [src=apps/web/src/lib/api/types.ts loc=L5 community=]
+NODE Snapshot [src=apps/web/src/lib/api/types.ts loc=L85 community=]
+NODE STATUS_LABELS [src=apps/web/src/lib/format.ts loc=L22 community=]
+NODE re [src= loc= community=]
+NODE department_states() [src=apps/api/rescuenet/sessions.py loc=L556 community=]
+NODE Department [src=apps/web/src/lib/api/types.ts loc=L114 community=]
+NODE ref_vitest [src= loc= community=]
+NODE EventTimeline() [src=apps/web/src/features/incidents/EventTimeline.tsx loc=L38 community=]
+NODE Notification [src=apps/web/src/lib/api/types.ts loc=L180 community=]
+NODE RESOURCE_LABELS [src=apps/web/src/lib/format.ts loc=L8 community=]
+NODE flask [src= loc= community=]
+NODE INCIDENT_TYPE_LABELS [src=apps/web/src/lib/format.ts loc=L49 community=]
+NODE _bad_analytics_query() [src=apps/api/rescuenet/analytics.py loc=L17 community=]
+NODE AnalyticsData [src=apps/web/src/lib/api/types.ts loc=L422 community=]
+NODE Incident [src=apps/web/src/lib/api/types.ts loc=L214 community=]
+NODE IncidentType [src=apps/web/src/lib/api/types.ts loc=L3 community=]
+NODE TopologyState [src=apps/web/src/lib/api/types.ts loc=L322 community=]
+NODE SEVERITY_LABELS [src=apps/web/src/lib/format.ts loc=L42 community=]
+NODE AckTrace [src=apps/web/src/lib/api/types.ts loc=L163 community=]
+NODE DepartmentId [src=apps/web/src/lib/api/types.ts loc=L1 community=]
+NODE ResetResult [src=apps/web/src/lib/api/types.ts loc=L112 community=]
+NODE Session [src=apps/web/src/lib/api/types.ts loc=L101 community=]
+NODE Severity [src=apps/web/src/lib/api/types.ts loc=L4 community=]
+NODE TraceResult [src=apps/web/src/lib/api/types.ts loc=L375 community=]
+NODE _parse_utc_timestamp() [src=apps/api/rescuenet/analytics.py loc=L21 community=]
+NODE escapeHtml() [src=apps/web/src/features/analytics/sessionReport.ts loc=L12 community=]
+NODE incidentLocationLabel() [src=apps/web/src/features/analytics/sessionReport.ts loc=L51 community=]
+NODE summarizePayload() [src=apps/web/src/features/incidents/EventTimeline.tsx loc=L13 community=]
+NODE Device [src=apps/web/src/lib/api/types.ts loc=L31 community=]
+NODE DispatchResult [src=apps/web/src/lib/api/types.ts loc=L284 community=]
+NODE ModelProvenance [src=apps/web/src/lib/api/types.ts loc=L76 community=]
+NODE NotificationTrace [src=apps/web/src/lib/api/types.ts loc=L137 community=]
+NODE ReportPayload [src=apps/web/src/lib/api/types.ts loc=L252 community=]
+NODE ScenarioName [src=apps/web/src/lib/api/types.ts loc=L9 community=]
+NODE EVENT_TYPE_LABELS [src=apps/web/src/lib/format.ts loc=L80 community=]
+NODE datetime [src= loc= community=]
+NODE objectValue() [src=apps/web/src/features/analytics/sessionReport.ts loc=L26 community=]
+NODE pathLabel() [src=apps/web/src/features/analytics/sessionReport.ts loc=L36 community=]
+NODE stringList() [src=apps/web/src/features/analytics/sessionReport.ts loc=L32 community=]
+NODE makeIncident() [src=apps/web/src/features/analytics/sessionReport.test.ts loc=L5 community=]
+NODE AckResult [src=apps/web/src/lib/api/types.ts loc=L307 community=]
+NODE Allocation [src=apps/web/src/lib/api/types.ts loc=L193 community=]
+NODE ApiEnvelope [src=apps/web/src/lib/api/types.ts loc=L26 community=]
+NODE EventPage [src=apps/web/src/lib/api/types.ts loc=L247 community=]
+NODE IncidentPage [src=apps/web/src/lib/api/types.ts loc=L242 community=]
+... (truncated — 19 more nodes cut by ~2000-token budget. Narrow with context_filter=['call'] or use get_node for a specific symbol)
